@@ -38,7 +38,7 @@ echo "## By project (this week)"
 echo
 echo "| Project | Role | Runs | Failed / idle | PRs open | Merged |"
 echo "|---|---|---|---|---|---|"
-jq -r --slurpfile runs "$r" '.[] as $x | ($runs[0].week | map(select(.repo|endswith("/"+$x.project)))) as $w
+jq -r --slurpfile runs "$r" '.[] as $x | ($runs[0].week | map(select((.repo // "")|endswith("/"+$x.project)))) as $w
   | "| \($x.project) | \($x.role) | \([$w[]|select(.status=="ran")]|length) | \([$w[]|select(.status=="failed")]|length) / \([$w[]|select(.status=="idle")]|length) | \($x.open|length) | \($x.merged|length) |"' "$p"
 echo
 tokens="$(jq '[.week[] | .output_tokens // 0] | add // 0' "$r")"; mins="$(jq '[.week[] | .minutes // 0] | add // 0' "$r")"
