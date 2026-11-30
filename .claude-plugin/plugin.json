@@ -1,7 +1,7 @@
 {
   "name": "trellis",
   "description": "Keeps side projects moving on a Claude subscription: pstack does the work, Trellis schedules runs within your usage budget, keeps docs and findings indexed, guards the merge, and sends one visual weekly brief",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "author": {
     "name": "Daniel Koenawan"
   },

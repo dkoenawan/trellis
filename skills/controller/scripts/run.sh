@@ -64,7 +64,8 @@ if [[ $force -eq 0 ]]; then
       log_event failed reason="weekly brief"
     fi
   fi
-  done_today="$(grep -c "\"date\":\"$today\",[^}]*\"status\":\"\(ran\|failed\)\"" "$RUNS_LOG" 2>/dev/null || true)"
+  # Only project runs count (they carry a role); a failed weekly brief doesn't.
+  done_today="$(grep "\"date\":\"$today\",[^}]*\"status\":\"\(ran\|failed\)\"" "$RUNS_LOG" 2>/dev/null | grep -c '"role":' || true)"
   if (( ${done_today:-0} >= $(cfg .runs_per_day) )); then
     log_event skipped reason="daily limit reached"; exit 0
   fi

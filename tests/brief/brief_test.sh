@@ -75,4 +75,18 @@ grep -q '"status":"brief"' "$TRELLIS_STATE_DIR/runs.jsonl" || fail "the controll
 TRELLIS_NOW="2026-11-09 02:00" bash "$REPO_ROOT/skills/controller/scripts/run.sh" >/dev/null 2>&1
 assert_eq 1 "$(grep -c 'issue create' "$work/gh-writes")" "the brief is published once per day"
 
+# A failed brief is logged without a repo. It must not break the retry, show up
+# as a project run, or use up the day's runs (2026-11-30).
+cfg="$TRELLIS_CONTROLLER_CONFIG"
+jq '.slots=["02:00","05:00"] | .brief_repo="/nonexistent"' "$cfg" > "$cfg.new"
+good="$(cat "$cfg")"; mv "$cfg.new" "$cfg"
+: > "$work/gh-writes"
+TRELLIS_NOW="2026-11-16 02:00" bash "$REPO_ROOT/skills/controller/scripts/run.sh" >/dev/null 2>&1
+grep -q '"date":"2026-11-16".*"status":"failed","reason":"weekly brief"' "$TRELLIS_STATE_DIR/runs.jsonl" || fail "a publish failure should be logged"
+assert_not_contains "$(grep '"date":"2026-11-16"' "$TRELLIS_STATE_DIR/runs.jsonl")" "daily limit reached" "a failed brief must not count as a run"
+jq '.slots=["02:00","05:00"]' <<<"$good" > "$cfg"
+TRELLIS_NOW="2026-11-16 05:00" bash "$REPO_ROOT/skills/controller/scripts/run.sh" >/dev/null 2>&1
+grep -q '"date":"2026-11-16".*"status":"brief"' "$TRELLIS_STATE_DIR/runs.jsonl" || fail "the brief should be retried and published in the next slot"
+assert_contains "$(cat "$TRELLIS_STATE_DIR/brief-2026-11-16/brief.md")" "| mycelia | side | 0 |" "the retry renders the project table"
+
 echo "ok: brief validated"
