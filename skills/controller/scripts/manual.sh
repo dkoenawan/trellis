@@ -27,7 +27,13 @@ issue="${issue#\#}"
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || die "run this inside the repo the issue belongs to"
 # The main checkout names the project, also when you work in a worktree.
 repo="$(git -C "$top" worktree list --porcelain | sed -n '1s/^worktree //p')"
-claim="$CONTROLLER_STATE/claims/${repo//\//-}-$issue.json"
+claim="$(claim_file "$repo" "$issue")"
+mine() { [[ -f "$claim" ]] && [[ "$(jq -r .mode "$claim")" == manual ]]; }
+# Log the project under its configured path, which may be a symlink: the brief
+# matches runs to projects by name.
+while IFS= read -r p; do
+  [[ "$(realpath -m "$p")" != "$(realpath -m "$repo")" ]] || { repo="$p"; break; }
+done < <(jq -r '.projects[].repo, .compass_repo // empty' "$CONTROLLER_CONFIG")
 session="${CLAUDE_CODE_SESSION_ID:-}"
 
 # Output tokens the run's sessions wrote since the claim, from their transcripts.
@@ -48,10 +54,11 @@ start)
   IFS=$'\t' read -r state claimed title < <("$GH" issue view "$issue" --json state,labels,title \
     -q '[.state, any(.labels[]; .name == "'"$CLAIM_LABEL"'"), .title] | @tsv') || die "can't read issue #$issue"
   [[ "$state" == OPEN ]] || die "issue #$issue is not open"
-  if [[ -f "$claim" ]]; then
+  held_msg="#$issue is already claimed: a run is working on it. If that run is dead: manual.sh release $issue"
+  if mine; then
     branch="$(jq -r .branch "$claim")"
   else
-    [[ "$claimed" != true ]] || die "#$issue is already claimed ($CLAIM_LABEL): a run is working on it. If that run is dead: manual.sh release $issue"
+    [[ "$claimed" != true && ! -f "$claim" ]] || die "$held_msg"
     default="$(bash "$PLUGIN_ROOT/hooks/lib/default-branch.sh" "$top")" || die "can't name the default branch"
     git -C "$top" fetch -q origin || echo "[manual] fetch failed, using local refs" >&2
     # Carry on with an earlier run's branch if there is one, here or on origin.
@@ -62,10 +69,20 @@ start)
     [[ -n "$branch" ]] || branch="trellis/$issue-$(title_slug "$title")"
   fi
   current="$(git -C "$top" symbolic-ref --quiet --short HEAD || true)"
-  if [[ "$current" != "$branch" && -n "$(git -C "$top" status --porcelain)" ]]; then
-    die "working tree not clean; commit or stash before switching to $branch"
+  if [[ "$current" != "$branch" ]]; then
+    held="$(cd "$top" && checkout_held "$issue")"
+    [[ -z "$held" ]] || die "this checkout is in use by claimed issue #$held. Finish or release it, or use another worktree"
+    [[ -z "$(git -C "$top" status --porcelain)" ]] || die "working tree not clean; commit or stash before switching to $branch"
   fi
-  claim_issue "$issue" || die "could not claim #$issue"
+  fresh=0
+  if ! mine; then
+    take_claim "$claim" "$(jq -nc --arg r "$repo" --argjson i "$issue" --arg b "$branch" --arg t "$(now_local +%s)" \
+      '{mode:"manual", repo:$r, issue:$i, branch:$b, started:($t|tonumber), sessions:[]}')" || die "$held_msg"
+    fresh=1
+  fi
+  # Undo a claim this call made. A resumed claim stays.
+  undo() { [[ $fresh -eq 0 ]] || { release_issue "$issue" || true; rm -f "$claim"; }; }
+  label_claim "$issue" || { undo; die "could not claim #$issue"; }
   if [[ "$current" != "$branch" ]]; then
     if git -C "$top" rev-parse -q --verify "refs/heads/$branch" >/dev/null; then
       git -C "$top" switch -q "$branch"
@@ -73,23 +90,17 @@ start)
       git -C "$top" switch -q --track "origin/$branch"
     else
       git -C "$top" switch -q --no-track -c "$branch" "origin/$default" 2>/dev/null || git -C "$top" switch -q -c "$branch" "$default"
-    fi || { [[ -f "$claim" ]] || release_issue "$issue"; die "could not switch to $branch"; }
+    fi || { undo; die "could not switch to $branch"; }
   fi
-  mkdir -p "$(dirname "$claim")"
-  if [[ -f "$claim" ]]; then
-    jq --arg s "$session" '.sessions = (.sessions + [$s] | map(select(. != "")) | unique)' "$claim" > "$claim.tmp"
-  else
-    jq -n --arg r "$repo" --argjson i "$issue" --arg b "$branch" --arg t "$(now_local +%s)" --arg s "$session" \
-      '{repo:$r, issue:$i, branch:$b, started:($t|tonumber), sessions:([$s] | map(select(. != "")))}' > "$claim.tmp"
-  fi
-  mv "$claim.tmp" "$claim"
+  jq --arg s "$session" '.sessions = (.sessions + [$s] | map(select(. != "")) | unique)' "$claim" > "$claim.tmp" && mv "$claim.tmp" "$claim"
   jq -n --argjson i "$issue" --arg title "$title" --arg b "$branch" --arg trail "docs/trails/$(now_local +%F)-$issue-${branch#trellis/$issue-}.tsv" \
     '{issue:$i, title:$title, branch:$b, trail:$trail}'
   ;;
 finish)
-  [[ -f "$claim" ]] || die "no manual claim on #$issue in $repo (already finished?)"
+  mine || die "no manual claim on #$issue in $repo (already finished?)"
   branch="$(jq -r .branch "$claim")"; started="$(jq -r .started "$claim")"
-  pr="$("$GH" pr list --head "$branch" --state all --json number -q '.[0].number')" || die "can't list pull requests"
+  # A closed, unmerged PR is an abandoned attempt, not this run's result.
+  pr="$("$GH" pr list --head "$branch" --state all --json number,state -q 'map(select(.state != "CLOSED"))[0].number // empty')" || die "can't list pull requests"
   status=ran
   if [[ "$flag" == --failed ]]; then status=failed
   elif [[ -z "$pr" ]]; then die "no PR from $branch yet. Open it, or use: manual.sh finish $issue --failed"

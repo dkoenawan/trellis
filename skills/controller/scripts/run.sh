@@ -42,6 +42,8 @@ command -v jq >/dev/null || die "jq is required"
 mkdir -p "$CONTROLLER_STATE"
 
 today="$(now_local +%F)"
+# A run that crosses midnight still counts for the day it started.
+LOG_DATE="$today"
 hour="$(now_local +%H)"
 # 1. Slot and daily limit.
 if [[ $force -eq 0 ]]; then
@@ -91,12 +93,9 @@ if [[ $dry -eq 1 ]]; then
 fi
 
 # A manual run may be open in this checkout. Don't switch branches under it.
-current="$(git -C "$repo" symbolic-ref --quiet --short HEAD || true)"
-if [[ "$current" =~ ^trellis/([0-9]+)- ]]; then
-  held="${BASH_REMATCH[1]}"
-  if (cd "$repo" && "$GH" issue list --state open --label "$CLAIM_LABEL" --limit 100 --json number -q '.[].number') | grep -qx "$held"; then
-    log_event skipped mode=auto role="$role" repo="$repo" issue="$issue" reason="checkout in use by claimed issue #$held"; exit 0
-  fi
+held="$(cd "$repo" && checkout_held)"
+if [[ -n "$held" ]]; then
+  log_event skipped mode=auto role="$role" repo="$repo" issue="$issue" reason="checkout in use by claimed issue #$held"; exit 0
 fi
 
 if [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
@@ -106,8 +105,10 @@ default="$(bash "$PLUGIN_ROOT/hooks/lib/default-branch.sh" "$repo" 2>/dev/null)"
 orig="$(git -C "$repo" symbolic-ref --quiet --short HEAD || echo "$default")"
 git -C "$repo" fetch -q origin "$default" || true
 # Claim the issue, as a manual run does, and release it however this run ends.
-(cd "$repo" && claim_issue "$issue") || { log_event failed mode=auto role="$role" repo="$repo" issue="$issue" reason="could not claim the issue"; exit 1; }
-trap '(cd "$repo" && release_issue "$issue") || echo "[controller] could not release #$issue" >&2' EXIT
+claim="$(claim_file "$repo" "$issue")"
+take_claim "$claim" '{"mode":"auto"}' || { log_event skipped mode=auto role="$role" repo="$repo" issue="$issue" reason="claimed by another run (manual.sh release $issue if it is dead)"; exit 0; }
+(cd "$repo" && label_claim "$issue") || { rm -f "$claim"; log_event failed mode=auto role="$role" repo="$repo" issue="$issue" reason="could not claim the issue"; exit 1; }
+trap '(cd "$repo" && release_issue "$issue") && rm -f "$claim" || echo "[controller] could not release #$issue" >&2' EXIT
 if git -C "$repo" rev-parse -q --verify "refs/heads/$branch" >/dev/null; then
   git -C "$repo" switch -q "$branch"
 else

@@ -21,7 +21,7 @@ Use **auto** when the issue says enough to be worked unattended. Use **manual** 
 
 Start manual work with `/trellis:controller manual <n>`, not with pstack directly. A run started with pstack alone isn't claimed, so the controller can pick the same issue, and it isn't logged.
 
-A claim is the `trellis:in-progress` label. Both modes set it, the controller skips issues that have it, and it's removed when the run ends.
+A claim is the `trellis:in-progress` label plus a claim file in `~/.local/state/trellis/claims/`. Both modes set them, the controller skips claimed issues, and they're removed when the run ends. The claim file stops two runs on one machine taking the same issue. Across machines only the label protects, and two claims made in the same moment can both succeed.
 
 Scripts run through `${CLAUDE_PLUGIN_ROOT}/skills/controller/scripts/`:
 
@@ -66,8 +66,10 @@ Run these from the repo the issue belongs to. The config must exist.
 1. `manual.sh start <n>`. It claims the issue and switches to its branch, and prints the title, branch and trail path. If it refuses, stop and say why.
 2. Run `/trellis:problem-statement #<n>` for the brief.
 3. Hand over to the operator's pstack mode on this branch: the one they named, or ask which (`poteto-mode` by default). If you can't run it yourself, ask them to type it, for example `/pstack:poteto-mode #<n>`. They steer it. Keep the decision trail at the printed trail path.
-4. When they say the work is done: run `/trellis:close <branch>`, push the branch, and open a PR whose body ends with `Closes #<n>`. Check for one first, because pstack may have opened it.
+4. When they say the work is done: push the branch and open a PR whose body ends with `Closes #<n>`. Check for one first, because pstack may have opened it. Then run `/trellis:close <branch>`, which adds the drill-down to that PR and pushes.
 5. `manual.sh finish <n>`. It logs the run and releases the claim.
+
+If `start` refuses because another claimed issue holds the checkout, finish or release that run, or work in another git worktree.
 
 If the work ends without a PR, run `manual.sh finish <n> --failed`, which logs a failed run. To drop the claim and log nothing, run `manual.sh release <n>`. A session that stops midway keeps the claim, and `manual <n>` resumes it.
 
@@ -79,4 +81,4 @@ If the work ends without a PR, run `manual.sh finish <n> --failed`, which logs a
 - pstack runs under [`reference/run-rule.md`](reference/run-rule.md): branch only, stop at verified, post nothing outside the branch and its PR.
 - Tools are `acceptEdits` with Bash allowed, which the build and tests need. Point it only at repositories you trust it to run code in.
 - A run that can't start cleanly logs `skipped` and touches nothing: a dirty working tree, a checkout sitting on a claimed issue's branch (a manual run is open there), no ready issue (`idle`), or the daily limit already reached.
-- A killed auto run can leave its claim behind. `manual.sh release <n>` clears it.
+- A killed auto run can leave its claim behind. Clear any stale claim with `manual.sh release <n>`, not by removing the label, which would leave the claim file and keep the controller off the issue.
