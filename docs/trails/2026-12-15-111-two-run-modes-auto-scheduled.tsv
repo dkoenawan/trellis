@@ -1,0 +1,11 @@
+ts	phase	decision	why	evidence	result
+2026-12-15T01:02:06Z	frame	exit condition: tests/run.sh green with tests for all three Done-when boxes, both modes documented, one PR open	unattended run, maintainer merges	gh issue view 111	open
+2026-12-15T01:02:06Z	design	manual mode is /trellis:controller manual <issue>, not a new skill	issue allows either; one skill documents both modes side by side	skills/controller/SKILL.md	chosen
+2026-12-15T01:02:06Z	design	claim is the trellis:in-progress label, not branch existence	a failed auto run leaves its branch behind; skipping on branch would stop its retry	skills/controller/scripts/run.sh (branch reuse)	chosen
+2026-12-15T01:02:06Z	design	auto claims and logs through the same helpers as manual	issue table says the same steps; also lets manual refuse an issue auto is working	issue #111 table	chosen
+2026-12-15T01:02:06Z	assumption	manual runs do not count against runs_per_day	that budget limits unattended runs; an operator session should not use it up	skills/controller/scripts/run.sh	assumed
+2026-12-15T01:02:06Z	assumption	a manual run's role comes from its repo (compass_repo or side), not the week	the 3:1 split measures where the work went	skills/controller/scripts/cadence.sh	assumed
+2026-12-15T01:04:17Z	design	controller skips a repo whose checkout sits on a claimed issue's branch	an auto run would otherwise switch branches under an open manual session	skills/controller/scripts/run.sh	added
+2026-12-15T01:04:17Z	assumption	manual usage is the claiming and finishing sessions' output tokens since the claim, from their transcripts; minutes are claim to finish	an interactive session reports no per-run total	skills/controller/scripts/manual.sh session_tokens	assumed
+2026-12-15T01:04:17Z	assumption	version 4.0.1 to 4.1.0	new backward-compatible mode; repo bumps on the branch	.claude/deploy.json	bumped
+2026-12-15T01:04:17Z	verify	full suite, seven deliberate breaks of the new behaviour, read-only real gh query, real transcript token count	a first-run pass proves little	bash tests/run.sh; tests/controller/manual_test.sh	34 of 34 pass, 7 of 7 breaks caught
