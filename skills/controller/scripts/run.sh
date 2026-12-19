@@ -5,8 +5,9 @@
 #
 #   1. Cadence: in the last 7 days of the month the target is compass_repo
 #      (the trellis week); otherwise one of the side projects, rotating by day.
-#   2. Task: the oldest open issue labelled `label` without an open
-#      trellis/<n>-* PR (pick-task.sh). None: log "idle" and stop.
+#   2. Task: the oldest open issue labelled `label` that isn't claimed and has
+#      no open trellis/<n>-* PR (pick-task.sh). None: log "idle" and stop.
+#      The run claims it (trellis:in-progress) until it ends.
 #   3. Branch trellis/<n>-<slug> from the default branch, in a clean tree.
 #   4. In parallel: the problem brief (/trellis:problem-statement) and
 #      the pstack run (/pstack:poteto-mode + reference/run-rule.md), which
@@ -14,8 +15,9 @@
 #      into docs and findings and adds the PR's drill-down.
 #   0. On brief_day, the first slot publishes the weekly brief
 #      (skills/brief), with no model call.
-#   5. One JSON line per outcome in $RUNS_LOG (date, role, repo, issue, PR,
-#      exit codes, output tokens, minutes), read by the weekly brief.
+#   5. One JSON line per outcome in $RUNS_LOG (date, mode, role, repo, issue,
+#      PR, exit codes, output tokens, minutes), read by the weekly brief.
+#      Operator-led runs log to the same file through manual.sh.
 #
 # --dry-run prints the plan and changes nothing. --force ignores the slot
 # and the daily limit. The merge guard (hooks/merge-guard.sh) is active in
@@ -40,16 +42,9 @@ command -v jq >/dev/null || die "jq is required"
 mkdir -p "$CONTROLLER_STATE"
 
 today="$(now_local +%F)"
+# A run that crosses midnight still counts for the day it started.
+LOG_DATE="$today"
 hour="$(now_local +%H)"
-log_event() { # status, then key=value pairs (values are strings or numbers)
-  local status="$1"; shift
-  local args=(--arg date "$today" --arg status "$status" --arg at "$(now_local +%FT%T%z)")
-  local expr='{date:$date, at:$at, status:$status'
-  local kv k v
-  for kv in "$@"; do k="${kv%%=*}"; v="${kv#*=}"; args+=(--arg "$k" "$v"); expr+=", $k:(\$$k|tonumber? // \$$k)"; done
-  jq -nc "${args[@]}" "$expr}" >> "$RUNS_LOG"
-}
-
 # 1. Slot and daily limit.
 if [[ $force -eq 0 ]]; then
   jq -r '.slots[]' "$CONTROLLER_CONFIG" | cut -d: -f1 | grep -qx "$hour" || exit 0
@@ -64,8 +59,9 @@ if [[ $force -eq 0 ]]; then
       log_event failed reason="weekly brief"
     fi
   fi
-  # Only project runs count (they carry a role); a failed weekly brief doesn't.
-  done_today="$(grep "\"date\":\"$today\",[^}]*\"status\":\"\(ran\|failed\)\"" "$RUNS_LOG" 2>/dev/null | grep -c '"role":' || true)"
+  # Only the controller's own project runs count (they carry a role). A failed
+  # weekly brief doesn't, and neither does a manual run.
+  done_today="$(grep "\"date\":\"$today\",[^}]*\"status\":\"\(ran\|failed\)\"" "$RUNS_LOG" 2>/dev/null | grep -v '"mode":"manual"' | grep -c '"role":' || true)"
   if (( ${done_today:-0} >= $(cfg .runs_per_day) )); then
     log_event skipped reason="daily limit reached"; exit 0
   fi
@@ -77,16 +73,16 @@ if [[ "$role" == "compass" ]]; then
   repo="$(cfg .compass_repo)"
 else
   mapfile -t sides < <(jq -r '.projects[] | select(.role=="side") | .repo' "$CONTROLLER_CONFIG")
-  [[ ${#sides[@]} -gt 0 ]] || { log_event skipped role="$role" reason="no side project configured"; exit 0; }
+  [[ ${#sides[@]} -gt 0 ]] || { log_event skipped mode=auto role="$role" reason="no side project configured"; exit 0; }
   repo="${sides[$(( $(date -d "$today" +%-j) % ${#sides[@]} ))]}"
 fi
-[[ -d "$repo/.git" ]] || { log_event failed role="$role" repo="$repo" reason="not a git repository"; exit 1; }
+[[ -d "$repo/.git" ]] || { log_event failed mode=auto role="$role" repo="$repo" reason="not a git repository"; exit 1; }
 
 # 3. Task.
 task="$(bash "$SCRIPTS/pick-task.sh" "$repo" "$(cfg .label)")"
-if [[ -z "$task" ]]; then log_event idle role="$role" repo="$repo"; exit 0; fi
+if [[ -z "$task" ]]; then log_event idle mode=auto role="$role" repo="$repo"; exit 0; fi
 issue="${task%%$'\t'*}"; title="${task#*$'\t'}"
-slug="$(tr '[:upper:]' '[:lower:]' <<<"$title" | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//' | cut -d- -f1-5)"
+slug="$(title_slug "$title")"
 branch="trellis/$issue-$slug"
 trail="docs/trails/$today-$issue-$slug.tsv"
 
@@ -96,12 +92,23 @@ if [[ $dry -eq 1 ]]; then
   exit 0
 fi
 
-if [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
-  log_event skipped role="$role" repo="$repo" issue="$issue" reason="working tree not clean"; exit 0
+# A manual run may be open in this checkout. Don't switch branches under it.
+held="$(cd "$repo" && checkout_held)"
+if [[ -n "$held" ]]; then
+  log_event skipped mode=auto role="$role" repo="$repo" issue="$issue" reason="checkout in use by claimed issue #$held"; exit 0
 fi
-default="$(bash "$PLUGIN_ROOT/hooks/lib/default-branch.sh" "$repo" 2>/dev/null)" || { log_event failed role="$role" repo="$repo" issue="$issue" reason="no default branch"; exit 1; }
+
+if [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
+  log_event skipped mode=auto role="$role" repo="$repo" issue="$issue" reason="working tree not clean"; exit 0
+fi
+default="$(bash "$PLUGIN_ROOT/hooks/lib/default-branch.sh" "$repo" 2>/dev/null)" || { log_event failed mode=auto role="$role" repo="$repo" issue="$issue" reason="no default branch"; exit 1; }
 orig="$(git -C "$repo" symbolic-ref --quiet --short HEAD || echo "$default")"
 git -C "$repo" fetch -q origin "$default" || true
+# Claim the issue, as a manual run does, and release it however this run ends.
+claim="$(claim_file "$repo" "$issue")"
+take_claim "$claim" '{"mode":"auto"}' || { log_event skipped mode=auto role="$role" repo="$repo" issue="$issue" reason="claimed by another run (manual.sh release $issue if it is dead)"; exit 0; }
+(cd "$repo" && label_claim "$issue") || { rm -f "$claim"; log_event failed mode=auto role="$role" repo="$repo" issue="$issue" reason="could not claim the issue"; exit 1; }
+trap '(cd "$repo" && release_issue "$issue") && rm -f "$claim" || echo "[controller] could not release #$issue" >&2' EXIT
 if git -C "$repo" rev-parse -q --verify "refs/heads/$branch" >/dev/null; then
   git -C "$repo" switch -q "$branch"
 else
@@ -132,7 +139,7 @@ pr="$(cd "$repo" && "$GH" pr list --head "$branch" --state all --json number -q 
 tokens="$(cat "$run_dir"/*.jsonl 2>/dev/null | jq -s '[.[] | select(.type=="result") | (.modelUsage // {}) | to_entries[] | .value.outputTokens // 0] | add // 0' 2>/dev/null || echo 0)"
 status=ran
 [[ $pstack_exit -eq 0 && -n "$pr" ]] || status=failed
-log_event "$status" role="$role" repo="$repo" issue="$issue" branch="$branch" pr="${pr:-none}" \
+log_event "$status" mode=auto role="$role" repo="$repo" issue="$issue" branch="$branch" pr="${pr:-none}" \
   pstack_exit="$pstack_exit" brief_exit="$brief_exit" close_exit="$close_exit" output_tokens="$tokens" minutes="$minutes" run_dir="$run_dir"
 
 # Leave the user's checkout as it was, when that's safe.

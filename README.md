@@ -157,7 +157,7 @@ trellis/
 | Skill | Use it to |
 |---|---|
 | `/trellis:setup` | Install pstack's subscription-safe model settings, once after installing |
-| `/trellis:controller [status\|plan\|run\|install\|uninstall]` | Schedule unattended runs. `plan` shows what the next run would pick |
+| `/trellis:controller [status\|plan\|run\|manual <n>\|install\|uninstall]` | Schedule unattended (auto) runs, or lead one yourself (manual). `plan` shows what the next auto run would pick |
 | `/trellis:problem-statement <issue>` | Write a short problem brief (about 25 lines, one diagram) |
 | `/trellis:close [branch\|PR]` | After a run: update docs and the layer index, write findings, add PR drill-down |
 | `/trellis:brief [preview\|publish]` | The weekly brief: PRs to review, cadence pie, usage, findings |
@@ -165,12 +165,12 @@ trellis/
 | `/trellis:triage` | Stock-take of open issues, and the weekly report schedule ([how to](docs/how-to/run-triage.md)) |
 | `/trellis:adr` | Record a significant decision (MADR) |
 | `/trellis:init` | Scaffold a new project (default stack: [`stack-defaults.md`](skills/init/reference/stack-defaults.md)), or seed a registry from an existing one |
-| `/pstack:poteto-mode <task>` | (from pstack) Do one task by hand. Follow it with `/trellis:close` |
+| `/pstack:poteto-mode <task>` | (from pstack) Do one task by hand. Follow it with `/trellis:close`. For a GitHub issue, use `/trellis:controller manual <n>` instead |
 
 ### A week, by hand or scheduled
 
 1. **Label** what's ready: `gh issue edit <n> --add-label trellis:ready`.
-2. **Let it run.** The controller takes one issue per slot (`/trellis:controller install`), or you run `/pstack:poteto-mode #<n>` and then `/trellis:close`.
+2. **Let it run.** The controller takes one issue per slot (`/trellis:controller install`), or you lead the run yourself with `/trellis:controller manual <n>`.
 3. **Review** in your hour. Read the Monday brief, open the PRs, drill down where you need to, and merge.
 
 The retired gated Feature session, its standards and the skills that pstack or graphify now cover are documented in [`docs/archive/`](docs/archive/README.md). Past sessions stay in [`docs/sessions/`](docs/sessions/), and overridden ADRs are listed as Archived in the [ADR index](docs/registry/decisions/index.md).

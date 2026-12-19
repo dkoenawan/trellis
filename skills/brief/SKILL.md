@@ -21,4 +21,4 @@ One page a week, read in five minutes. It's built by scripts from the controller
 
 ## What it measures
 
-**Cadence:** the share of this month's completed runs that went to side projects, against the 75% target (weeks 1–3 side, the last week trellis). It's "on target" at 70% or more. `trellis` findings are counted separately: they're the work list for the trellis week.
+**Cadence:** the share of this month's completed runs that went to side projects, against the 75% target (weeks 1–3 side, the last week trellis). It's "on target" at 70% or more. Auto and manual runs both count. Manual runs are marked: "(n manual)" in the project table, their share of usage, and a Mode column in the run log. `trellis` findings are counted separately: they're the work list for the trellis week.

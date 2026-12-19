@@ -63,6 +63,20 @@ assert_contains "$out" "⚠ 1 new risk finding(s)" "a new risk is flagged in You
 assert_contains "$out" "<details><summary>Appendix: run log this week</summary>" "collapsed appendix"
 assert_contains "$out" "This week is a **side** week. Next week is **side**." "cadence roles"
 
+assert_not_contains "$out" "manual)" "nothing is marked manual without a manual run"
+assert_contains "$out" "| 2026-11-05 | mycelia | 4 | auto | ran |" "a line without a mode is an auto run"
+
+# A manual run is marked in the table, the usage line and the run log.
+cp "$TRELLIS_STATE_DIR/runs.jsonl" "$work/runs.bak"
+echo '{"date":"2026-11-08","status":"ran","mode":"manual","role":"side","repo":"'"$work"'/mycelia","issue":6,"pr":12,"output_tokens":100,"minutes":30}' >> "$TRELLIS_STATE_DIR/runs.jsonl"
+bash "$B/gather.sh" "$work/snap-manual" 2026-11-09 >/dev/null
+man="$(bash "$B/render.sh" "$work/snap-manual")"
+assert_contains "$man" "| mycelia | side | 3 (1 manual) |" "manual runs are marked per project"
+assert_contains "$man" "2000 output tokens over 74 run-minutes. Manual runs are 100 of those tokens and 30 of those minutes" "manual usage"
+assert_contains "$man" "| 2026-11-08 | mycelia | 6 | manual | ran | 12 |" "the run log shows the mode"
+assert_contains "$man" '"Side projects" : 3' "a manual run counts in the split"
+cp "$work/runs.bak" "$TRELLIS_STATE_DIR/runs.jsonl"
+
 echo "$out" > "$work/brief.md"
 url="$(bash "$B/publish.sh" "$work/brief.md" 2026-11-09)"
 assert_eq "https://x/issues/42" "$url" "publish returns the new issue"

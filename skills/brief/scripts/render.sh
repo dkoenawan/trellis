@@ -39,10 +39,18 @@ echo
 echo "| Project | Role | Runs | Failed / idle | PRs open | Merged |"
 echo "|---|---|---|---|---|---|"
 jq -r --slurpfile runs "$r" '.[] as $x | ($runs[0].week | map(select((.repo // "")|endswith("/"+$x.project)))) as $w
-  | "| \($x.project) | \($x.role) | \([$w[]|select(.status=="ran")]|length) | \([$w[]|select(.status=="failed")]|length) / \([$w[]|select(.status=="idle")]|length) | \($x.open|length) | \($x.merged|length) |"' "$p"
+  | ([$w[]|select(.status=="ran")]|length) as $ran | ([$w[]|select(.status=="ran" and .mode=="manual")]|length) as $man
+  | "| \($x.project) | \($x.role) | \($ran)\(if $man > 0 then " (\($man) manual)" else "" end) | \([$w[]|select(.status=="failed")]|length) / \([$w[]|select(.status=="idle")]|length) | \($x.open|length) | \($x.merged|length) |"' "$p"
 echo
 tokens="$(jq '[.week[] | .output_tokens // 0] | add // 0' "$r")"; mins="$(jq '[.week[] | .minutes // 0] | add // 0' "$r")"
-echo "**Usage this week:** $tokens output tokens over $mins run-minutes."
+man_n="$(jq '[.week[] | select(.mode=="manual")] | length' "$r")"
+if (( man_n > 0 )); then
+  man_tokens="$(jq '[.week[] | select(.mode=="manual") | .output_tokens // 0] | add // 0' "$r")"
+  man_mins="$(jq '[.week[] | select(.mode=="manual") | .minutes // 0] | add // 0' "$r")"
+  echo "**Usage this week:** $tokens output tokens over $mins run-minutes. Manual runs are $man_tokens of those tokens and $man_mins of those minutes (claim to finish)."
+else
+  echo "**Usage this week:** $tokens output tokens over $mins run-minutes."
+fi
 echo
 echo "## Findings this month"
 echo
@@ -52,8 +60,8 @@ jq -r 'sort_by(.date) | reverse | .[:10][] | "- \(.date) · **\(.type)** · \(.p
 echo
 echo "<details><summary>Appendix: run log this week</summary>"
 echo
-echo "| Date | Project | Issue | Status | PR | Tokens | Min |"
-echo "|---|---|---|---|---|---|---|"
-jq -r '.week[] | "| \(.date) | \((.repo // "-")|split("/")|last) | \(.issue // "-") | \(.status) | \(.pr // "-") | \(.output_tokens // "-") | \(.minutes // "-") |"' "$r"
+echo "| Date | Project | Issue | Mode | Status | PR | Tokens | Min |"
+echo "|---|---|---|---|---|---|---|---|"
+jq -r '.week[] | "| \(.date) | \((.repo // "-")|split("/")|last) | \(.issue // "-") | \(.mode // (if .issue then "auto" else "-" end)) | \(.status) | \(.pr // "-") | \(.output_tokens // "-") | \(.minutes // "-") |"' "$r"
 echo
 echo "</details>"
