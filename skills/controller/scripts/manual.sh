@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# manual.sh start <issue> | finish <issue> [--failed] | release <issue>
+# manual.sh start <issue> | build <issue> [pstack mode] | finish <issue> [--failed] | release <issue>
 # The bookkeeping for a manual run: the operator leads the session, and this
 # claims the issue and logs the run the way run.sh does for auto runs. Run it
 # from inside the repo.
@@ -7,6 +7,12 @@
 #   start    claim the issue (trellis:in-progress) and switch to its
 #            trellis/<n>-* branch. Refuses an issue another run holds. Safe to
 #            repeat, for example from a second session.
+#   build    run the pstack mode (poteto-mode by default) on the claimed branch
+#            as its own claude session. pstack modes start only from a typed
+#            command (disable-model-invocation), so the session that runs
+#            manual mode can't hand over by itself; this starts the mode the
+#            way run.sh does. The transcript is kept with the claim, so finish
+#            counts its tokens.
 #   finish   log the run with mode "manual" and release the claim. Needs the
 #            PR, unless --failed.
 #   release  drop a claim without logging, including one a killed run left.
@@ -16,13 +22,14 @@ PLUGIN_ROOT="$(cd "$SCRIPTS/../../.." && pwd)"
 # shellcheck source=lib.sh
 source "$SCRIPTS/lib.sh"
 GH="${GH_BIN:-gh}"
+CLAUDE="${CLAUDE_BIN:-claude}"
 
 die() { echo "[manual] $*" >&2; exit 1; }
-usage() { echo "usage: manual.sh start <issue> | finish <issue> [--failed] | release <issue>" >&2; exit 64; }
+usage() { echo "usage: manual.sh start <issue> | build <issue> [pstack mode] | finish <issue> [--failed] | release <issue>" >&2; exit 64; }
 cmd="${1:-}" issue="${2:-}" flag="${3:-}"
 issue="${issue#\#}"
-[[ "$cmd" =~ ^(start|finish|release)$ && "$issue" =~ ^[0-9]+$ ]] || usage
-[[ -z "$flag" || ( "$cmd" == finish && "$flag" == --failed ) ]] || usage
+[[ "$cmd" =~ ^(start|build|finish|release)$ && "$issue" =~ ^[0-9]+$ ]] || usage
+[[ -z "$flag" || ( "$cmd" == finish && "$flag" == --failed ) || ( "$cmd" == build && "$flag" =~ ^[a-z0-9-]+$ ) ]] || usage
 [[ -f "$CONTROLLER_CONFIG" ]] || die "no config at $CONTROLLER_CONFIG (/trellis:controller install writes it)"
 top="$(git rev-parse --show-toplevel 2>/dev/null)" || die "run this inside the repo the issue belongs to"
 # The main checkout names the project, also when you work in a worktree.
@@ -47,6 +54,14 @@ session_tokens() { # <since-epoch> <session-id>...
   # A message spans several lines that repeat its usage: count each id once.
   cat "${files[@]}" | jq -R 'fromjson? | select(.type == "assistant" and .timestamp >= "'"$since"'") | {id: .message.id, o: (.message.usage.output_tokens // 0)}' |
     jq -s 'group_by(.id) | map(map(.o) | max) | add // 0'
+}
+
+# Output tokens of the build transcripts manual.sh started, as run.sh counts them.
+transcript_tokens() { # <file>...
+  local f files=()
+  for f in "$@"; do [[ -f "$f" ]] && files+=("$f"); done
+  [[ ${#files[@]} -gt 0 ]] || return 0
+  cat "${files[@]}" | jq -R 'fromjson? | select(.type == "result") | (.modelUsage // {}) | to_entries[] | .value.outputTokens // 0' | jq -s 'add // 0'
 }
 
 case "$cmd" in
@@ -96,6 +111,27 @@ start)
   jq -n --argjson i "$issue" --arg title "$title" --arg b "$branch" --arg trail "docs/trails/$(now_local +%F)-$issue-${branch#trellis/$issue-}.tsv" \
     '{issue:$i, title:$title, branch:$b, trail:$trail}'
   ;;
+build)
+  mine || die "no manual claim on #$issue in $repo: run manual.sh start $issue first"
+  branch="$(jq -r .branch "$claim")"
+  [[ "$(git -C "$top" symbolic-ref --quiet --short HEAD || true)" == "$branch" ]] || die "not on $branch: run manual.sh start $issue to switch"
+  mode="${flag:-poteto-mode}"
+  title="$("$GH" issue view "$issue" --json title -q .title)" || die "can't read issue #$issue"
+  trail="docs/trails/$(now_local +%F)-$issue-${branch#trellis/$issue-}.tsv"
+  run_dir="$CONTROLLER_STATE/runs/$(now_local +%F)-$(basename "$repo")-$issue-manual"; mkdir -p "$run_dir"
+  out="$run_dir/build-$(now_local +%H%M%S).jsonl"
+  rule="$(sed -e "s|{issue}|$issue|g" -e "s|{repo}|$(basename "$repo")|g" -e "s|{branch}|$branch|g" -e "s|{trail}|$trail|g" "$PLUGIN_ROOT/skills/controller/reference/run-rule.md")"
+  rule="${rule//\{title\}/$title}"
+  jq --arg f "$out" '.transcripts = ((.transcripts // []) + [$f])' "$claim" > "$claim.tmp" && mv "$claim.tmp" "$claim"
+  echo "[manual] running /pstack:$mode on $branch; transcript $out" >&2
+  set +e
+  (cd "$top" && timeout "$(cfg .max_minutes)m" "$CLAUDE" -p "/pstack:$mode $rule" --model "$(cfg .model)" --permission-mode acceptEdits \
+     --allowedTools "Bash,Read,Edit,Write,Glob,Grep,Agent,TodoWrite,Skill" --output-format stream-json --verbose </dev/null >"$out" 2>"${out%.jsonl}.err")
+  rc=$?; set -e
+  jq -n --argjson i "$issue" --arg b "$branch" --arg t "$out" --argjson rc "$rc" --argjson o "$(transcript_tokens "$out")" \
+    '{issue:$i, branch:$b, transcript:$t, exit:$rc, output_tokens:($o // 0)}'
+  exit "$rc"
+  ;;
 finish)
   mine || die "no manual claim on #$issue in $repo (already finished?)"
   branch="$(jq -r .branch "$claim")"; started="$(jq -r .started "$claim")"
@@ -106,11 +142,13 @@ finish)
   elif [[ -z "$pr" ]]; then die "no PR from $branch yet. Open it, or use: manual.sh finish $issue --failed"
   fi
   mapfile -t sessions < <({ jq -r '.sessions[]' "$claim"; [[ -z "$session" ]] || echo "$session"; } | sort -u)
-  extra=()
-  if [[ ${#sessions[@]} -gt 0 ]]; then
-    tokens="$(session_tokens "$started" "${sessions[@]}")" || tokens=""
-    [[ -z "$tokens" ]] || extra+=(output_tokens="$tokens")
-  fi
+  mapfile -t transcripts < <(jq -r '.transcripts // [] | .[]' "$claim")
+  # The whole run: the operator's sessions since the claim, plus every build
+  # session manual.sh started.
+  extra=() tokens="" built=""
+  if [[ ${#sessions[@]} -gt 0 ]]; then tokens="$(session_tokens "$started" "${sessions[@]}")" || tokens=""; fi
+  if [[ ${#transcripts[@]} -gt 0 ]]; then built="$(transcript_tokens "${transcripts[@]}")" || built=""; fi
+  if [[ -n "$tokens$built" ]]; then extra+=(output_tokens="$(( ${tokens:-0} + ${built:-0} ))"); fi
   minutes=$(( ($(now_local +%s) - started + 59) / 60 ))
   role=side
   [[ "$(realpath -m "$(cfg .compass_repo)")" != "$(realpath -m "$repo")" ]] || role=compass

@@ -28,7 +28,7 @@ Scripts run through `${CLAUDE_PLUGIN_ROOT}/skills/controller/scripts/`:
 | Script | Does |
 |---|---|
 | `run.sh [--dry-run] [--force]` | One run: slot and daily-limit check, cadence, pick, claim, brief ∥ pstack, close, log, release |
-| `manual.sh start <n> \| finish <n> [--failed] \| release <n>` | A manual run's claim, branch and log line. Run it inside the repo |
+| `manual.sh start <n> \| build <n> [mode] \| finish <n> [--failed] \| release <n>` | A manual run's claim, branch, pstack build session and log line. Run it inside the repo |
 | `cadence.sh [YYYY-MM-DD]` | Prints `side` (weeks 1–3) or `compass` (last 7 days of the month) |
 | `pick-task.sh <repo> <label>` | The oldest ready issue that isn't claimed and has no open `trellis/<n>-*` PR |
 | `install-schedule.sh [--env-file F]` | One hourly crontab line. `run.sh` acts only in the configured local slots |
@@ -65,7 +65,7 @@ Run these from the repo the issue belongs to. The config must exist.
 
 1. `manual.sh start <n>`. It claims the issue and switches to its branch, and prints the title, branch and trail path. If it refuses, stop and say why.
 2. Run `/trellis:problem-statement #<n>` for the brief.
-3. Hand over to the operator's pstack mode on this branch: the one they named, or ask which (`poteto-mode` by default). If you can't run it yourself, ask them to type it, for example `/pstack:poteto-mode #<n>`. They steer it. Keep the decision trail at the printed trail path.
+3. `manual.sh build <n> [pstack mode]` (`poteto-mode` unless the operator named another). pstack modes start only from a typed command, so you can't invoke one with the Skill tool; this runs it on the claimed branch as its own claude session, under the same run rule as an auto run (branch only, decision trail at the printed path, stop at verified, push and open the PR). It can take up to `max_minutes`; tell the operator it has started. If the operator wants to steer the build themselves instead, they type the mode in this session, for example `/pstack:poteto-mode #<n>`.
 4. When they say the work is done: push the branch and open a PR whose body ends with `Closes #<n>`. Check for one first, because pstack may have opened it. Then run `/trellis:close <branch>`, which adds the drill-down to that PR and pushes.
 5. `manual.sh finish <n>`. It logs the run and releases the claim.
 
@@ -73,7 +73,7 @@ If `start` refuses because another claimed issue holds the checkout, finish or r
 
 If the work ends without a PR, run `manual.sh finish <n> --failed`, which logs a failed run. To drop the claim and log nothing, run `manual.sh release <n>`. A session that stops midway keeps the claim, and `manual <n>` resumes it.
 
-`finish` counts the output tokens that the claiming and finishing sessions wrote since the claim, and the minutes from claim to finish.
+`finish` counts the whole run's output tokens: what the claiming and finishing sessions wrote since the claim, plus every `build` session's transcript. Minutes are claim to finish.
 
 ## Safety
 

@@ -54,7 +54,9 @@ STUB
 cat > "$work/claude" <<STUB
 #!/usr/bin/env bash
 case "\$2" in /pstack:poteto-mode*)
-  jq -r '.[] | select(any(.labels[]; .name == "trellis:in-progress")) | .number' "$work/issues.json" > "$work/claimed-during-run" ;;
+  jq -r '.[] | select(any(.labels[]; .name == "trellis:in-progress")) | .number' "$work/issues.json" > "$work/claimed-during-run"
+  printf '%s\n' "\$2" > "$work/build-prompt"
+  echo '{"type":"result","modelUsage":{"sonnet":{"outputTokens":400}}}' ;;
 esac
 STUB
 chmod +x "$work/gh" "$work/claude"
@@ -91,6 +93,15 @@ p="$CLAUDE_CONFIG_DIR/projects/x"; mkdir -p "$p/sess-1/subagents"
 msg 2026-11-10T01:10:00.000Z sub 20 > "$p/sess-1/subagents/agent-1.jsonl"
 msg 2026-11-10T01:20:00.000Z b 3 > "$p/sess-2.jsonl"
 
+# build runs the pstack mode on the claimed branch and keeps its transcript.
+rm -f "$work/build-prompt"
+bout="$(manual build 7)" || fail "build should succeed"
+assert_contains "$(cat "$work/build-prompt")" "Task: GitHub issue #7" "build passes the run rule to the pstack mode"
+assert_contains "$(cat "$work/build-prompt")" "trellis/7-page-one-skips-items" "on the claimed branch"
+assert_eq 400 "$(jq -r .output_tokens <<<"$bout")" "build reports its transcript's tokens"
+manual build 9 >/dev/null 2>&1 && fail "build needs this run's claim"
+manual build 7 'bad mode!' >/dev/null 2>&1 && fail "a mode name is checked"
+
 pr 11 CLOSED
 manual finish 7 >/dev/null 2>&1 && fail "a closed, unmerged PR is not this run's result"
 pr 12 OPEN
@@ -101,7 +112,7 @@ rm "$work/edit-fails"
 TRELLIS_NOW="2026-11-10 02:30" manual finish 7 >/dev/null || fail "finish should succeed"
 last="$(tail -1 "$log")"
 assert_eq "manual ran side 7 12" "$(jq -r '"\(.mode) \(.status) \(.role) \(.issue) \(.pr)"' <<<"$last")" "the manual run is logged"
-assert_eq 123 "$(jq -r .output_tokens <<<"$last")" "tokens of both sessions and subagents since the claim"
+assert_eq 523 "$(jq -r .output_tokens <<<"$last")" "the whole run: both sessions and subagents since the claim, plus the build session"
 assert_eq 90 "$(jq -r .minutes <<<"$last")" "claim to finish"
 assert_not_contains "$(labels_of 7)" "trellis:in-progress" "finish releases the claim"
 manual finish 7 >/dev/null 2>&1 && fail "a second finish must not log twice"

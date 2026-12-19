@@ -34,7 +34,7 @@ Run inside the target repo. The controller config must exist.
 | `status` | `ran` or `failed` for both modes. The controller also writes `idle`, `skipped` and `brief` |
 | `role` | `side` or `compass`. Auto takes it from the week's cadence, manual from the repo |
 | `repo`, `issue`, `branch`, `pr` | `pr` is `none` when there isn't one |
-| `output_tokens`, `minutes` | Manual: tokens the claiming and finishing sessions wrote since the claim, including unrelated work in them. Minutes are claim to finish, idle time included |
+| `output_tokens`, `minutes` | Manual: the whole run's tokens, meaning what the claiming and finishing sessions wrote since the claim (including unrelated work in them) plus each `manual.sh build` session's transcript. Minutes are claim to finish, idle time included |
 
 ## Weekly brief
 
