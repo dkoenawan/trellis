@@ -1,15 +1,21 @@
 # 5. Architecture
 
-**Trellis is the standard and its checks. Everything else is borrowed.**
+**Trellis is the standard, and the skills and checks that hold work to it. Everything else is borrowed or provided.**
+
+This is the target. [Technical capabilities](06-technical-capabilities.md) says what exists today.
 
 ```mermaid
 flowchart LR
   M([Maintainer])
   subgraph Trellis[Trellis, the part we build]
-    SK[Skills<br/>T4 Write to the standard<br/>T7 Build the weekly page]
-    CK[Checks and guards<br/>T5 Test the standard<br/>T6 Guard merges, privacy]
+    ST[Standard]
+    SK[Skills<br/>T4 Write to the standard<br/>T7 Show the week on one page]
+    GD[Guards<br/>T6 Guard merges and<br/>private information]
+    CK[Checks<br/>T5 Fail a pull request that<br/>breaks the standard]
+    ST --> SK
+    ST --> CK
   end
-  H[Claude Project<br/>T1 Run and remember]
+  H[Claude Project<br/>T1 Run, schedule, remember]
   B[Borrowed skills<br/>T2 Shape, build, review]
   G[(GitHub<br/>T3 Issues, pull requests<br/>Each project's code, docs)]
   M -->|asks and decides| H
@@ -17,7 +23,8 @@ flowchart LR
   SK --> H
   B --> H
   H -->|proposes| G
-  CK -->|block a pull request<br/>that breaks a rule| G
+  GD -->|stop a push or merge<br/>before it happens| H
+  CK -->|test each pull request| G
 ```
 
 | | Pattern | What it means here |

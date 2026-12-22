@@ -1,5 +1,7 @@
 # 4. Functional capabilities
 
+This is the target. [Technical capabilities](06-technical-capabilities.md) says what exists today.
+
 | | Someone can | Goal it serves |
 |---|---|---|
 | **F1** | Onboard a project | G1 |
@@ -26,7 +28,7 @@ flowchart LR
 
 ## F2. Deliver a change (SDLC)
 
-**What it can do:** take an idea to a merged pull request, with the docs and decisions updated in the same pull request.
+**What it can do:** take an idea to a merged pull request, with the docs and decisions updated in the same pull request. The week's changes are gathered on one page (T7) for the maintainer's review.
 
 ```mermaid
 flowchart LR
@@ -42,7 +44,7 @@ flowchart LR
 
 ## F3. Teach a preference
 
-**What it can do:** turn something the maintainer asked for once into a rule that later work follows. This journey is a proposal.
+**What it can do:** turn something the maintainer asked for once into a rule that later work follows. The rule goes into Trellis's standard, so it reaches every project, with nothing private in it.
 
 ```mermaid
 flowchart LR
@@ -54,4 +56,4 @@ flowchart LR
   classDef you fill:#dbeafe,stroke:#1d4ed8,color:#111
 ```
 
-**Supported by:** T1, T3, T4, T5. **Patterns:** P1, P2.
+**Supported by:** T1, T3, T4, T5, T6. **Patterns:** P1, P2.

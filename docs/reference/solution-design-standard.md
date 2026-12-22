@@ -7,13 +7,13 @@
 | File | Answers | Holds |
 |---|---|---|
 | `01-about.md` | What is it? | The vision in one sentence, who it is for, and a diagram of what surrounds it |
-| `02-problem-and-goals.md` | Why does it exist? | What is wrong today, goals that can be checked (G1, G2), and what it will not do |
+| `02-problem-and-goals.md` | Why does it exist? | What is wrong today, goals and how to check each one (G1, G2), and what it will not do |
 | `03-constraints.md` | What limits it? | Time, money, platform and rules that the design cannot change |
 | `04-functional-capabilities.md` | What can someone do with it? | One block each (F1, F2): what it can do, its user journey, and what supports it |
 | `05-architecture.md` | What is it made of? | One diagram of the parts and who owns them, and the patterns used (P1, P2) |
-| `06-technical-capabilities.md` | What must each part be able to do? | One table (T1, T2): the part that provides it, what it supports, and its status |
+| `06-technical-capabilities.md` | What must each part be able to do? | One table (T1, T2): the part that provides it, what it supports, and its status: live, partly or planned |
 | `07-cross-cutting-rules.md` | What applies everywhere? | Privacy, security, cost, and what happens on failure |
-| `08-decisions.md` | What was chosen, and why? | One table row each (D1, D2): what was chosen, what was rejected, why, and what it costs |
+| `08-decisions.md` | What was chosen, and why? | One table row each (D1, D2): what was chosen, what was rejected, why, what it costs, and its status with a date |
 | `09-raid.md` | What could trip it up? | RAID: risks, assumptions, issues and dependencies. Open questions go under issues or assumptions |
 
 Architecture comes before technical capabilities because a technical capability needs a part to belong to.
@@ -30,7 +30,7 @@ Architecture comes before technical capabilities because a technical capability 
 
 - Every file keeps its number and name. One that does not apply says so in a line.
 - Every functional capability names a goal, and every technical one names what it supports.
-- A reversed decision keeps its row, marked "replaced by D7", so nobody argues it again.
+- A reversed decision keeps its row, with the status "replaced by D7", so nobody argues it again.
 - Decisions stay together in one table, not a file each.
 - Architecture starts as one diagram. Add deeper C4 levels when the system needs them, not before.
 - It holds nothing the code already states, such as class lists, signatures or schemas.

@@ -33,7 +33,7 @@ Claude can read the code and describe it. Docs hold what the code cannot say: pu
 
 ## Working records
 
-Briefs, plans and decision logs stay on the issue or pull request. A risk becomes an issue. A lesson worth keeping goes into `explanation/`.
+Briefs, plans and working notes stay on the issue or pull request. A risk goes in `solution-design/09-raid.md`, and gets a GitHub issue only when there is work to do. A lesson worth keeping goes into `explanation/`.
 
 ## Borrowed skills
 
@@ -43,7 +43,7 @@ A borrowed skill may work however it likes. Before the pull request, what is wor
 |---|---|
 | A glossary | `reference/glossary.md` |
 | A decision | A row in `solution-design/08-decisions.md` |
-| A design document | The choice becomes a row in `08-decisions.md`, the rest goes to the issue |
+| A design document | Changes to capabilities or architecture update those files, the choice becomes a row in `08-decisions.md`, and the rest goes to the issue |
 | A spec or tickets | GitHub issues, not `docs/` |
 | A working log | The pull request, not `docs/` |
 | A generated graph or interactive diagram | Outside `docs/`. A Mermaid version goes on the page that needs it |
