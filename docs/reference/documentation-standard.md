@@ -1,0 +1,55 @@
+# Documentation standard
+
+**Every project keeps its docs in four [Diátaxis](https://diataxis.fr) folders, and they explain what the code cannot.**
+
+```
+README.md            North Star, and where to start
+docs/
+  index.md           the map
+  tutorials/         learn it once
+  how-to/            do one task
+  reference/         what is true now
+  explanation/       why it is this way
+    what-and-why.md
+    how-it-works.md
+    decisions/       one decision per file
+```
+
+| Folder | Holds | The reviewer asks |
+|---|---|---|
+| `tutorials/` | A first run, start to finish | Could a newcomer follow it on a clean machine? |
+| `how-to/` | Steps for one task | Does it get the task done, with no theory in the way? |
+| `reference/` | Standards, dependencies, interfaces, settings | Is it true today? |
+| `explanation/` | What, why, how, and the decisions | Do I agree with the reason? |
+
+## Page rules
+
+- One page has one of the four types.
+- It opens with a summary that fits on one screen.
+- It has a diagram where something moves.
+- The pull request that changes behaviour also changes the page.
+
+## Do not repeat the code
+
+Claude can read the code and describe it. Docs hold what the code cannot say: purpose, capabilities, architecture, boundaries and decisions. Implementation detail stays in the code.
+
+## Working records
+
+Briefs, plans and decision logs stay on the issue or pull request. A risk becomes an issue. A lesson worth keeping goes into `explanation/`.
+
+## Borrowed skills
+
+A borrowed skill may work however it likes. Before the pull request, what is worth keeping moves into one of the four folders.
+
+| A skill produces | Where it ends up |
+|---|---|
+| A glossary | `reference/glossary.md` |
+| A decision | `explanation/decisions/` |
+| A design document | The choice goes to `explanation/decisions/`, the rest to the issue |
+| A spec or tickets | GitHub issues, not `docs/` |
+| A working log | The pull request, not `docs/` |
+| A generated graph or interactive diagram | Outside `docs/`. A Mermaid version goes on the page that needs it |
+
+## Enforcement
+
+Nothing checks this standard yet. A skill that applies it and a check that fails a pull request are the next steps.
