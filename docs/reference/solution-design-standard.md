@@ -1,36 +1,44 @@
 # Solution design standard
 
-**A good solution design says what the application is, why it exists and how it works, and stops where the code can speak for itself.**
+**A good solution design is one Markdown file with the same nine numbered sections in every project.** It says what the application is, why it exists and how it works, and leaves the detail to the code. It lives at `docs/explanation/solution-design.md`. Trellis's own [solution design](../explanation/solution-design.md) is the worked example.
 
-It lives in two pages that all other work refers to: `explanation/what-and-why.md` and `explanation/how-it-works.md`.
+## The structure
 
-## The order
-
-```mermaid
-flowchart LR
-  P[Problem] --> F[Functional capabilities<br/>what it does for someone]
-  F --> T[Technical capabilities<br/>what makes that possible]
-  T --> B[Containers and boundaries]
-  B --> D[Decision records]
-```
-
-| Section | Answers | Page |
+| Section | Answers | Holds |
 |---|---|---|
-| Application | What is it, and who and what does it talk to? ([C4](https://c4model.com) context diagram) | `what-and-why.md` |
-| Problem | What is wrong today, for whom, and what does success look like? | `what-and-why.md` |
-| Non-goals | What will it deliberately not do? | `what-and-why.md` |
-| Functional capabilities | What can someone do with it? | `how-it-works.md` |
-| Technical capabilities | What supports each functional capability? | `how-it-works.md` |
-| Containers and boundaries | What runs where, and who owns what? (C4 container diagram) | `how-it-works.md` |
-| Decisions | What was chosen, over what, and why? | `explanation/decisions/` |
+| **1. About** | What is it? | The vision in one sentence, who it is for, and a diagram of what surrounds it |
+| **2. Problem and goals** | Why does it exist? | What is wrong today, goals that can be checked (G1, G2), and what it will not do |
+| **3. Constraints** | What limits it? | Time, money, platform and rules that the design cannot change |
+| **4. Functional capabilities** | What can someone do with it? | One block each (F1, F2): what it can do, its user journey, and what supports it |
+| **5. Architecture** | What is it made of? | One diagram of the parts and who owns them, and the patterns used (P1, P2) |
+| **6. Technical capabilities** | What must each part be able to do? | One table (T1, T2): the part that provides it, what it supports, and its status |
+| **7. Cross-cutting rules** | What applies everywhere? | Privacy, security, cost, and what happens on failure |
+| **8. Decisions** | What was chosen, and why? | One table row each (D1, D2): what was chosen, what was rejected, why, and what it costs |
+| **9. Risks and open questions** | What could be wrong? | Known risks, debts and unanswered questions |
 
-The split between functional and technical capabilities follows the business and technology layers of [TOGAF](https://www.opengroup.org/togaf). The diagrams follow C4 levels 1 and 2.
+Architecture comes before technical capabilities because a technical capability needs a part to belong to.
 
-## A design is good when
+## What counts as a functional capability
 
-- Every technical capability names the functional capability it supports.
-- Every functional capability traces back to the problem.
-- Every boundary says what is on each side of it, and who owns it.
-- Every boundary that was a choice links to a decision record.
-- Each capability has a status: provided, built, or planned.
-- It has no class lists, function signatures or other detail the code already states.
+**It is something a person starts and finishes, with one user journey.**
+
+- "Draft a ticket" is too small. It is a step in a longer journey.
+- "Nothing merges by surprise" has no journey. It is a cross-cutting rule, so it goes in section 7.
+- "SDLC" names a method. "Deliver a change" names what the person gets, and the SDLC is its journey.
+
+## Rules that keep it good
+
+- Every section keeps its number. One that does not apply says so in a line.
+- Every functional capability names a goal, and every technical one names what it supports.
+- A reversed decision keeps its row, marked "replaced by D7", so nobody argues it again.
+- If decisions outgrow the rest of the file, the whole table moves to one `decisions.md`.
+- It holds nothing the code already states, such as class lists, signatures or schemas.
+- It reads in about ten minutes. Longer means it holds detail that belongs in the code or an issue.
+
+## Sources
+
+- [arc42](https://arc42.org/overview): most of the section list.
+- [C4](https://c4model.com/diagrams): the context diagram in section 1 and the container diagram in section 5.
+- [TOGAF on capabilities](https://pubs.opengroup.org/togaf-standard/business-architecture/business-capabilities.html): a capability says what, not how.
+- [Design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/): non-goals, rejected alternatives and no copied schemas.
+- [Michael Nygard on decision records](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions): keep reversed decisions. He recommends a file each. One row each is the lighter choice for one person.

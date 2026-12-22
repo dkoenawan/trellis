@@ -19,8 +19,7 @@ An opinionated standard, and the skills that hold a project to it, for a one-per
 
 | Question | Page |
 |---|---|
-| What is Trellis, and why? | [What and why](docs/explanation/what-and-why.md) |
-| How does it work? | [How it works](docs/explanation/how-it-works.md) |
-| What was decided? | [Decision records](docs/explanation/decisions/index.md) |
+| What is Trellis, why, how does it work, and what was decided? | [Solution design](docs/explanation/solution-design.md) |
+| What must never go public? | [Privacy](docs/explanation/privacy.md) |
 | What must every project's docs look like? | [Documentation standard](docs/reference/documentation-standard.md) |
 | What makes a good solution design? | [Solution design standard](docs/reference/solution-design-standard.md) |
