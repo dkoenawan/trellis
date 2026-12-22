@@ -10,9 +10,7 @@ docs/
   how-to/            do one task
   reference/         what is true now
   explanation/       why it is this way
-    what-and-why.md
-    how-it-works.md
-    decisions/       one decision per file
+    solution-design.md   what, why, how, and the decisions
 ```
 
 | Folder | Holds | The reviewer asks |
@@ -20,7 +18,7 @@ docs/
 | `tutorials/` | A first run, start to finish | Could a newcomer follow it on a clean machine? |
 | `how-to/` | Steps for one task | Does it get the task done, with no theory in the way? |
 | `reference/` | Standards, dependencies, interfaces, settings | Is it true today? |
-| `explanation/` | What, why, how, and the decisions | Do I agree with the reason? |
+| `explanation/` | The [solution design](solution-design-standard.md), and other reasons worth keeping | Do I agree with the reason? |
 
 ## Page rules
 
@@ -44,8 +42,8 @@ A borrowed skill may work however it likes. Before the pull request, what is wor
 | A skill produces | Where it ends up |
 |---|---|
 | A glossary | `reference/glossary.md` |
-| A decision | `explanation/decisions/` |
-| A design document | The choice goes to `explanation/decisions/`, the rest to the issue |
+| A decision | A row in section 8 of the solution design |
+| A design document | The choice becomes a row in section 8, the rest goes to the issue |
 | A spec or tickets | GitHub issues, not `docs/` |
 | A working log | The pull request, not `docs/` |
 | A generated graph or interactive diagram | Outside `docs/`. A Mermaid version goes on the page that needs it |
