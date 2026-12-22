@@ -1,34 +1,36 @@
 # 5. Architecture
 
-**Trellis is the standard, and the skills and checks that hold work to it. Everything else is borrowed or provided.**
+**Trellis is the standard, the skills that guide Claude to it, and the guardrails that stop what breaks it. Everything else is borrowed or provided.**
 
-This is the target. [Technical capabilities](06-technical-capabilities.md) says what exists today.
+This is the target. [Technical capabilities](06-technical-capabilities.md) says what exists today. Green parts are the ones we build.
 
 ```mermaid
 flowchart LR
   M([Maintainer])
-  subgraph Trellis[Trellis, the part we build]
-    ST[Standard]
-    SK[Skills<br/>T4 Write to the standard<br/>T7 Show the week on one page]
-    GD[Guards<br/>T6 Guard merges and<br/>private information]
-    CK[Checks<br/>T5 Fail a pull request that<br/>breaks the standard]
-    ST --> SK
-    ST --> CK
+  ST[Trellis standard]:::ours
+  subgraph Skills[Skills guide]
+    SK[Our skills<br/>T4]:::ours
+    B[Borrowed skills<br/>T2]
   end
-  H[Claude Project<br/>T1 Run, schedule, remember]
-  B[Borrowed skills<br/>T2 Shape, build, review]
-  G[(GitHub<br/>T3 Issues, pull requests<br/>Each project's code, docs)]
-  M -->|asks and decides| H
+  subgraph Harness[Harness: Claude Code and Claude Projects, T1 and T8]
+    CL[Model: Claude<br/>T9]
+  end
+  subgraph Guardrails[Guardrails stop]
+    GD[Guards<br/>T6]:::ours
+    CK[Checks<br/>T5]:::ours
+  end
+  G[(GitHub<br/>T3)]
+  M -->|asks and decides| CL
   M -->|reviews and merges| G
-  SK --> H
-  B --> H
-  H -->|proposes| G
-  GD -->|stop a push or merge<br/>before it happens| H
+  ST --> SK
+  ST --> CK
+  SK --> CL
+  B --> CL
+  CL -->|proposes| G
+  GD -->|stop a push or merge<br/>before it happens| CL
   CK -->|test each pull request| G
+  classDef ours fill:#dcfce7,stroke:#15803d,color:#111
 ```
 
-| | Pattern | What it means here |
-|---|---|---|
-| **P1** | Human gate | Work stops at a pull request until the maintainer merges it |
-| **P2** | Rule plus check | Claude reads each rule, and an automated check tests it |
-| **P3** | Fold in | A borrowed skill's output is moved into the standard's own places |
+- **Skills guide.** Claude can misread or skip one, because an instruction is ["a request, not a guarantee"](https://code.claude.com/docs/en/features-overview).
+- **Guardrails stop.** They fail or block what breaks a rule, even when Claude skips a skill.
