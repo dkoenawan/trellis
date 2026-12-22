@@ -10,7 +10,7 @@ docs/
   how-to/            do one task
   reference/         what is true now
   explanation/       why it is this way
-    solution-design.md   what, why, how, and the decisions
+    solution-design/ nine numbered files: what, why, how, and the decisions
 ```
 
 | Folder | Holds | The reviewer asks |
@@ -42,8 +42,8 @@ A borrowed skill may work however it likes. Before the pull request, what is wor
 | A skill produces | Where it ends up |
 |---|---|
 | A glossary | `reference/glossary.md` |
-| A decision | A row in section 8 of the solution design |
-| A design document | The choice becomes a row in section 8, the rest goes to the issue |
+| A decision | A row in `solution-design/08-decisions.md` |
+| A design document | The choice becomes a row in `08-decisions.md`, the rest goes to the issue |
 | A spec or tickets | GitHub issues, not `docs/` |
 | A working log | The pull request, not `docs/` |
 | A generated graph or interactive diagram | Outside `docs/`. A Mermaid version goes on the page that needs it |

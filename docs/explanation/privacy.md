@@ -21,4 +21,4 @@ Code, docs, commit messages, commit author and committer emails, branch names, i
 
 ## Why two layers
 
-A rule that people and models read can be missed. An automated check that knows the private terms catches what the rule misses. The previous version had such a check. **It has not been carried over yet, so for now this rule is checked by hand.** See decision D5 in the [solution design](solution-design.md#8-decisions).
+A rule that people and models read can be missed. An automated check that knows the private terms catches what the rule misses. The previous version had such a check. **It has not been carried over yet, so for now this rule is checked by hand.** See D5 in the [decisions](solution-design/08-decisions.md).
