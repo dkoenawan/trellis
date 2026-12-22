@@ -20,7 +20,7 @@ Every requirement needs the model (T9) and the harness (T1), and T4 always needs
 
 ### F4. Set up the environment
 
-**What it can do:** get a person ready to use Trellis, once: a Claude account, an always-on machine with Claude Code and Remote Control, and Trellis with the skills it borrows.
+**What it can do:** get a person ready to use Trellis, once: a Claude account, Trellis with the skills it borrows, and an optional always-on machine with Claude Code and Remote Control.
 
 Not designed yet, so it has no journey or functional requirements. **Also meets:** N1 to N4.
 
