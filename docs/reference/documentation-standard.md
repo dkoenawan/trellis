@@ -50,4 +50,4 @@ A borrowed skill may work however it likes. Before the pull request, what is wor
 
 ## Enforcement
 
-Nothing checks this standard yet. A skill that applies it and a check that fails a pull request are the next steps.
+The [docs check](docs-check.md) fails a pull request whose pages sit in the wrong folder, miss a design file, keep unfinished template text or link nowhere. The rules it cannot test are left to review. A skill that applies this standard is the next step.
