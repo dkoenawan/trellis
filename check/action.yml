@@ -1,0 +1,17 @@
+name: Trellis docs check
+description: Fail a pull request that breaks the Trellis documentation standard.
+inputs:
+  exceptions:
+    description: >-
+      Old folders or files under docs/ to skip for rules 1 and 4, one per line with an issue.
+      The script reads them from .github/workflows/trellis.yml, so that a local run gets the same result.
+    required: false
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        # On a pull request, HEAD is the merge commit, so its first parent is the branch it merges into.
+        BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        TRELLIS_EXCEPTIONS: ${{ inputs.exceptions }}
+      run: python3 "$GITHUB_ACTION_PATH/trellis_check.py" "$GITHUB_WORKSPACE" ${BASE:+--base "$BASE"}
