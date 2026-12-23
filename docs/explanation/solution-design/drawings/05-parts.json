@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "The parts of Trellis",
+    "locale": "en",
+    "output": "05-parts.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "Maintainer"
+        },
+        "backend": {
+          "label": "Trellis builds"
+        },
+        "database": {
+          "label": "Borrowed"
+        },
+        "external": {
+          "label": "Already there"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "st",
+      "type": "backend",
+      "label": "Standard",
+      "icon": "none",
+      "pos": [
+        20,
+        300
+      ],
+      "size": [
+        120,
+        56
+      ]
+    },
+    {
+      "id": "b",
+      "type": "database",
+      "label": "Borrowed skills",
+      "icon": "none",
+      "sublabel": "T2",
+      "pos": [
+        220,
+        176
+      ],
+      "size": [
+        160,
+        56
+      ]
+    },
+    {
+      "id": "sk",
+      "type": "backend",
+      "label": "Our skills",
+      "icon": "none",
+      "sublabel": "T4",
+      "pos": [
+        220,
+        250
+      ],
+      "size": [
+        160,
+        56
+      ]
+    },
+    {
+      "id": "gd",
+      "type": "backend",
+      "label": "Guards",
+      "icon": "none",
+      "sublabel": "T6",
+      "pos": [
+        220,
+        376
+      ],
+      "size": [
+        160,
+        56
+      ]
+    },
+    {
+      "id": "ck",
+      "type": "backend",
+      "label": "Checks",
+      "icon": "none",
+      "sublabel": "T5",
+      "pos": [
+        220,
+        450
+      ],
+      "size": [
+        160,
+        56
+      ]
+    },
+    {
+      "id": "m",
+      "type": "frontend",
+      "label": "Maintainer",
+      "icon": "none",
+      "pos": [
+        490,
+        40
+      ],
+      "size": [
+        170,
+        56
+      ]
+    },
+    {
+      "id": "cl",
+      "type": "external",
+      "label": "Model: Claude",
+      "icon": "none",
+      "sublabel": "T9",
+      "pos": [
+        490,
+        212
+      ],
+      "size": [
+        170,
+        56
+      ]
+    },
+    {
+      "id": "g",
+      "type": "external",
+      "label": "GitHub",
+      "icon": "none",
+      "sublabel": "T3",
+      "pos": [
+        790,
+        212
+      ],
+      "size": [
+        120,
+        56
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e0",
+      "from": "st",
+      "to": "sk",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "e1",
+      "from": "st",
+      "to": "ck",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "e2",
+      "from": "sk",
+      "to": "cl",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "e3",
+      "from": "b",
+      "to": "cl",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "orthogonal-h"
+    },
+    {
+      "id": "e4",
+      "from": "gd",
+      "to": "cl",
+      "label": "stop a push or merge",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e5",
+      "from": "ck",
+      "to": "g",
+      "label": "test each pull request",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e6",
+      "from": "m",
+      "to": "cl",
+      "label": "asks, decides"
+    },
+    {
+      "id": "e7",
+      "from": "cl",
+      "to": "g",
+      "label": "proposes"
+    },
+    {
+      "id": "e8",
+      "from": "m",
+      "to": "g",
+      "label": "reviews and merges",
+      "fromSide": "right",
+      "toSide": "top"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Skills guide",
+      "wraps": [
+        "sk",
+        "b"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Guardrails stop",
+      "wraps": [
+        "gd",
+        "ck"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Harness T1, T8",
+      "wraps": [
+        "cl"
+      ],
+      "pad": 20
+    }
+  ]
+}
