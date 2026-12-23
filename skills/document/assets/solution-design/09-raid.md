@@ -1,5 +1,7 @@
 # 9. RAID
 
+<!-- About 200 words: a line each. -->
+
 Risks, assumptions, issues and dependencies. Decisions are in [08-decisions.md](08-decisions.md).
 
 ## Risks

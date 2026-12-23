@@ -1,3 +1,4 @@
 # How-to guides
 
 - [Install the Trellis plugin](install-the-plugin.md)
+- [Onboard a project](onboard-a-project.md)
