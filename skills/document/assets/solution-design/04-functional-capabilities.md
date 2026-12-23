@@ -1,5 +1,7 @@
 # 4. Functional capabilities
 
+<!-- About 600 words: one sentence, one drawing and about five short requirements for each capability. A requirement needs another part only if the code shows it. -->
+
 Capabilities are grouped by domain, and every one works within the [constraints](02-problem-and-goals.md#constraints).
 
 | Domain | Looks after | Someone can | Goal it serves |

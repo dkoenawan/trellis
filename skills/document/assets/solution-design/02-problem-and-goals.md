@@ -1,5 +1,7 @@
 # 2. Problem, goals and constraints
 
+<!-- About 250 words. -->
+
 Not agreed yet: what is wrong today.
 
 | | Goal | How to check it |

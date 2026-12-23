@@ -60,7 +60,8 @@ Principles come before capabilities because the capabilities follow them. Archit
 - Decisions stay together in one table, not a file each.
 - Architecture starts as one diagram. Add deeper C4 levels when the system needs them, not before.
 - It holds nothing the code already states, such as class lists, signatures or schemas.
-- The whole folder reads in about ten minutes. Longer means it holds detail that belongs in the code or an issue.
+- The whole folder reads in about ten minutes, which is about 2,000 words besides the decisions. Longer means it holds detail that belongs in the code or an issue.
+- A row that Claude suggested and the maintainer has not agreed ends in `(proposed)`. A question they left unanswered stays `Not agreed yet`.
 
 ## Sources
 

@@ -7,7 +7,7 @@ description: Use when the person asks to onboard a named repository to Trellis, 
 
 One pull request brings a repository to the Trellis standard and switches the docs check on. The person reviews and merges it. Do the steps in order, and run every command shown.
 
-Named with the command: $ARGUMENTS
+Given with the command, a repository or answers: $ARGUMENTS
 
 ## 1. The repository
 
@@ -19,11 +19,13 @@ git fetch -q origin 2>/dev/null
 git branch --show-current
 git branch -a --list '*trellis-onboard'
 ls .github/workflows/trellis.yml 2>/dev/null
+cat "$(git rev-parse --git-path trellis-onboard.md)" 2>/dev/null
 ```
 
 Take the first that fits:
 
 - **The person merged the onboarding, or asks about blocking merges:** go to step 9.
+- **Questions are printed:** they are waiting for answers. Switch to `trellis-onboard`. If the person has now answered, read what step 3 names and go on from step 5. If not, send the questions again and wait.
 - **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it and carry on where it stopped. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered.
 - **`onboarded`:** do not onboard again. Run the check in step 3, tell the person only what has drifted, and stop.
 - **`not onboarded`, but `trellis.yml` exists:** it belongs to something else. Tell the person and stop.
@@ -70,15 +72,36 @@ trellis_map update . --no-cluster && trellis_map query "<the main parts of the p
 
 The map is a short list, so search the text too. If it cannot run, say so in the pull request. Do not run `graphify install`.
 
-Sort what you found into three lists:
+Every gap in the templates fails the check until it is filled. List them:
 
-- **The code answers it.** Also where the README and the code disagree.
-- **It does not fit.** Each file or folder, and where its content would go.
-- **Only the person knows.** Goals, limits, who it is for, and why a choice was made.
+```bash
+grep -n "Not agreed yet" "${CLAUDE_PLUGIN_ROOT}"/skills/document/assets/solution-design/*.md
+```
+
+Decide now how **each line** gets filled:
+
+- **The code or the docs answer it.** Take it from them, also where the README and the code disagree.
+- **Only the person can decide it,** and nothing written does: the problem, the goals and how to check them, what it will not do, and the constraints in `02`, and any other choice that changes the design. These you ask.
+- **Everything else you suggest yourself,** ending in `(proposed)`, or `Does not apply` and why. Targets for speed, cost, security and failure in `07` are usually these. Never make up a reason: a decision with none on record says `Not recorded`.
+
+Also list what **does not fit:** each file or folder, and where its content would go.
 
 ## 4. Ask, once
 
-Read [how to ask](references/interview.md) now, before you write a question. Then send **one message**: what does not fit, in a few lines, and at most ten questions, each with a suggested answer.
+Read [how to ask](references/interview.md) now, before you write a question. Then write **one message**:
+
+1. What does not fit, in a few lines.
+2. What you took from the docs as given, such as who it is for, so the person can correct it.
+3. The questions, each with a suggested answer. Ten at most, and fewer is better: never ask them to confirm what the docs already say.
+4. "Answer here. To answer in a new session, start it in this folder with `/trellis:onboard` and your answers."
+
+Save the message where git does not track it, so a new session can read it. Then send it.
+
+```bash
+cat > "$(git rev-parse --git-path trellis-onboard.md)" <<'EOT'
+(the whole message, as you send it)
+EOT
+```
 
 **Then stop and wait.** Never answer a question yourself, and write no page yet.
 
@@ -111,7 +134,9 @@ EOT
 
 **Invoke the `trellis:document` skill with the Skill tool.** It holds how to write, draw, check and review. Onboarding asks more of it:
 
-- All nine design files, filled from the code and the answers. You have had your one round, so ask nothing more.
+- All nine design files, filled as you decided in step 3. This replaces `document`'s rule for gaps: only a question the person did not answer stays `Not agreed yet`.
+- The round is over. **Ask nothing more,** and write a new doubt as `(proposed)`.
+- Say that one part needs, calls or feeds another only if you found that in the code: `git grep` for it. If it is only planned, mark it `(proposed)`. Ask the reviewer to check every such link.
 - A drawing of the surroundings in `01`, of the parts in `05`, citing the code, and of each user journey in `04`.
 - A decision with a record, such as an accepted ADR, keeps its number, status and date, as a row that links to it. A choice you read from the code is `Proposed`, never `Agreed`.
 - `docs/index.md` as the map, and a link to it from the README, which says what the project is for.
@@ -121,6 +146,14 @@ The exceptions from step 5 are agreed as part of onboarding, so they stay.
 When it is done, come back here for step 8.
 
 ## 8. Open the pull request
+
+Count the words:
+
+```bash
+wc -w docs/explanation/solution-design/0*.md
+```
+
+The nine files should read in about ten minutes: about 2,000 words, not counting `08`. Over that, cut what the code already says and what is said twice.
 
 Run the check as `document` shows, and the project's own tests if it has them, as some test their docs. Then read the whole diff. On a public repository, look for anything private, in the person's answers too.
 
@@ -138,6 +171,12 @@ Open **one** pull request. Make it a draft if the check or a test fails, or an a
 - That `trellis.yml` is new, so read it.
 
 With no remote, commit on the branch and give this as your reply instead.
+
+Then remove the saved questions:
+
+```bash
+rm -f "$(git rev-parse --git-path trellis-onboard.md)"
+```
 
 **Never merge it.**
 

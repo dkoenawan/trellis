@@ -10,8 +10,8 @@
 You need the [plugin](install-the-plugin.md), and access that lets Claude push to the repository.
 
 1. In Claude Code, type `/trellis:onboard` and the repository's name. In a Claude Project, ask for the repository to be onboarded to Trellis.
-2. Claude replies with what does not fit and at most ten questions, each with a suggested answer. Answer them in one message.
-3. Review the pull request. Start with `02-problem-and-goals.md`. An answer you left open shows as `Not agreed yet`, and the pull request stays a draft.
+2. Claude replies with what does not fit, what it took as given, and at most ten questions, each with a suggested answer. Answer them in one message, in the same session. To answer in a new session, start it in the same folder with `/trellis:onboard` and your answers.
+3. Review the pull request. Start with `02-problem-and-goals.md`. An answer you left open shows as `Not agreed yet`, and the pull request stays a draft. A row ending in `(proposed)` is Claude's suggestion.
 4. Merge it, then say whether a failed check should block a merge. Blocking needs a public repository or a paid plan.
 
 Old folders that do not fit stay, each with an issue. Clearing them is a later pull request.

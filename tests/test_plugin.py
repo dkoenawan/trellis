@@ -114,6 +114,20 @@ class Onboard(Sample):
         self.assertTrue(text.startswith("# acme-app\n\n## Docs\n"))
         self.assertEqual(self.failed(), [])
 
+    def test_it_lists_every_gap_the_check_would_fail(self):
+        listed = self.run_block(self.block('grep -n "Not agreed yet"'))
+        for name in NAMES:
+            self.assertIn(f"{name}:", listed)
+
+    def test_a_new_session_reads_the_questions_that_were_saved(self):
+        self.git("init", "-q")
+        self.run_block(self.block("cat > \"$(git rev-parse --git-path"))
+        saved = self.block("git branch --show-current").splitlines()[-1]
+        self.assertIn("the whole message", self.run_block(saved + "\n"))
+        self.assertNotIn("trellis-onboard", subprocess.run(["git", "-C", str(self.root), "status", "--porcelain"], capture_output=True, text=True).stdout)
+        self.run_block(self.block('rm -f "$(git rev-parse --git-path'))
+        self.assertEqual(self.run_block(saved + " || true\n"), "")
+
     def test_the_merge_rule_it_sends_is_json(self):
         script = self.block("rulesets")
         body = json.loads(script.split("<<'EOT'\n")[1].split("\nEOT")[0])
