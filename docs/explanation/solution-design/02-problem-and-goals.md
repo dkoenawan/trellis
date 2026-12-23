@@ -1,4 +1,4 @@
-# 2. Problem and goals
+# 2. Problem, goals and constraints
 
 A person with side projects has about an hour a week for them. Claude can do the work in between, but without a standard each project drifts. Docs end up anywhere, decisions are lost, and reviewing can take longer than the hour.
 
@@ -16,11 +16,13 @@ Trellis will not:
 
 What its principles rule out is in [principles and patterns](03-principles-and-patterns.md).
 
-## Limits
+## Constraints
 
-What the design cannot change.
+**The design cannot change these, and every capability works within them.** Later files name the constraint where it shapes something.
 
-- The maintainer has about an hour a week.
-- Work runs on a Claude subscription, so usage is limited.
-- Claude Projects are in beta, and their instructions are followed but not enforced.
-- GitHub's branch rules need a public repository or a paid plan.
+| | Constraint |
+|---|---|
+| **C1** | The maintainer has about an hour a week |
+| **C2** | Work runs on a Claude subscription, so usage is limited |
+| **C3** | Claude Projects are in beta, and their instructions are followed but not enforced |
+| **C4** | GitHub's branch rules need a public repository or a paid plan |

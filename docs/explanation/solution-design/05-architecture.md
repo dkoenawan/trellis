@@ -33,4 +33,4 @@ flowchart LR
 ```
 
 - **Skills guide.** Claude can misread or skip one, because an instruction is ["a request, not a guarantee"](https://code.claude.com/docs/en/features-overview).
-- **Guardrails stop.** They fail or block what breaks a rule, even when Claude skips a skill.
+- **Guardrails stop.** They fail or block what breaks a rule, even when Claude skips a skill. On a private repository without a paid plan, a failed check shows but does not stop the merge (C4).

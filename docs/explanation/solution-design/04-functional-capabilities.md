@@ -2,7 +2,7 @@
 
 This is the target. [Technical capabilities](06-technical-capabilities.md) says what exists today.
 
-Capabilities are grouped by [domain](../../reference/solution-design-standard.md#what-counts-as-a-domain).
+Capabilities are grouped by [domain](../../reference/solution-design-standard.md#what-counts-as-a-domain), and every one works within the [constraints](02-problem-and-goals.md#constraints).
 
 | Domain | Looks after | Someone can | Goal it serves |
 |---|---|---|---|

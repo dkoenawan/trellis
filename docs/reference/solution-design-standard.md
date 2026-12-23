@@ -7,7 +7,7 @@
 | File | Answers | Holds |
 |---|---|---|
 | `01-about.md` | What is it? | The vision in one sentence, who it is for, and a diagram of what surrounds it |
-| `02-problem-and-goals.md` | Why does it exist, and what limits it? | What is wrong today, goals and how to check each one (G1, G2), what it will not do, and the limits the design cannot change: time, money, platform and rules |
+| `02-problem-and-goals.md` | Why does it exist, and what limits it? | What is wrong today, goals and how to check each one (G1, G2), what it will not do, and under their own heading the constraints (C1, C2) that the design cannot change: time, money, platform and rules |
 | `03-principles-and-patterns.md` | What does every capability follow? | Principles, each with what it rules out, and design patterns (P1, P2) |
 | `04-functional-capabilities.md` | What can someone do with it? | Domains, and one block for each capability (F1, F2): what it can do, its user journey, its functional requirements (F1.1, F1.2) with what each needs, and the numbers of the non-functional ones it meets |
 | `05-architecture.md` | What is it made of? | One diagram of the parts and who owns them |
@@ -53,6 +53,7 @@ flowchart LR
 ## Rules that keep it good
 
 - Every file keeps its number and name. One that does not apply says so in a line.
+- Constraints keep their own heading and numbers. A file they shape names them, as in "a 20-minute review (C1)".
 - Every principle rules something out. One that never says no is a slogan.
 - Every functional capability names a goal, every functional requirement names the technical capabilities it needs, and every technical one names what it supports.
 - A project lists its own principles and links to Trellis's. It does not copy them.
