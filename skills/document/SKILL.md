@@ -7,7 +7,7 @@ description: Use when writing or changing docs, a solution design or a decision,
 
 ## 1. Only in an onboarded project
 
-This skill loads wherever the plugin does, including other people's work. Run this first:
+This skill loads wherever the plugin does, including other people's work. **Always run this command first, even if you have already seen the workflow file.** Another tool can use the same file name.
 
 ```bash
 grep -qsE "^[ -]*uses: *[\"']?(dkoenawan/trellis/check@|\./check[\"']?[[:space:]]*(#|\$))" "$(git rev-parse --show-toplevel)/.github/workflows/trellis.yml" && echo onboarded || echo not onboarded
@@ -29,9 +29,20 @@ The steps below are how to follow them.
 
 List what the change made new, different or untrue. For each one:
 
-- Search before you write. Run `git grep -in "<name>" -- docs README.md CLAUDE.md` for each name, command or setting you touched, then use [Graphify](references/tools.md#graphify-finds-pages). Neither finds everything.
+- Search before you write, for each name, command or setting you touched: `git grep -in "<name>" -- docs README.md CLAUDE.md`.
+- When a value changed, search for the **old** one too, in digits and in words: `git grep -inwE "10|ten" -- docs README.md CLAUDE.md`.
 - Change the page that already holds the fact, and link to it from elsewhere. Start a new page only when none does, and add it to `docs/index.md`.
-- A choice that shapes later work is a row in `solution-design/08-decisions.md`.
+- A choice that shapes later work is a row in `solution-design/08-decisions.md`. Its status is `Proposed` with the date. Write `Agreed` only after the person has agreed to that choice.
+
+**Then always run [Graphify](references/tools.md#graphify-finds-pages)**, which can find pages the text search missed:
+
+```bash
+export GRAPHIFY_OUT="$(mktemp -d)"
+if command -v graphify >/dev/null; then trellis_map() { graphify "$@"; }; else trellis_map() { uvx --from graphifyy==0.9.132 graphify "$@"; }; fi
+trellis_map update . --no-cluster && trellis_map query "<what changed, in words and file names>"
+```
+
+If it cannot run, carry on with the text search and say in your handover that Graphify did not run.
 
 If no page is wrong and there is nothing new to say, change nothing and say so.
 
@@ -47,7 +58,7 @@ If design files are missing, copy the missing ones from `${CLAUDE_PLUGIN_ROOT}/s
 
 Redraw every drawing the change made wrong, and add one where something moves. See [Archify](references/tools.md#archify-draws). Look at the picture before you commit it.
 
-## 6. Check, then review
+## 6. Check
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --base origin/main
@@ -55,8 +66,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --base origin/main
 
 Use the project's default branch if it is not `main`. Fix every failure, and read every warning. Do not add an exception or delete a page to get a pass unless the maintainer agrees.
 
-The check tests shape, not truth. For a new or rewritten page, have a fresh subagent that has not seen your reasoning test it: is each claim true of the code, is it one page type, does it answer its reader, and on a public project, does it give away anything private. For a small edit, reread it against the diff yourself.
+## 7. Review
 
-## 7. Hand over
+The check tests shape, not truth, so a passing check does not finish the work.
 
-The pages go in the same pull request as the change. Say which page to read first. While a gap or an out-of-date drawing is left, the pull request stays a draft and says which.
+- **A new or rewritten page:** start a fresh subagent that has not seen your reasoning. Ask it whether each claim is true of the code, the page is one type, it answers its reader, and on a public project, whether it gives away anything private. Fix what it finds. If you cannot start one, review the page yourself and say so.
+- **A small edit:** reread it against the diff yourself.
+
+## 8. Hand over
+
+The pages go in the same pull request as the change. Say which page to read first, and who reviewed each new page. While a gap or an out-of-date drawing is left, the pull request stays a draft and says which.

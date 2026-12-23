@@ -4,17 +4,9 @@ Use the installed tool if there is one. A cloud thread has neither, so fetch the
 
 ## Graphify: finds pages
 
-It maps which pages link to what. Build the map outside the project, so none of it is committed, and build it again before each use.
+It maps which pages link to what. The command is in the skill. It builds the map outside the project, so none of it is committed, and builds it fresh each time. To follow one file or symbol further, add `trellis_map affected "<file or symbol>"` to the same command.
 
-```bash
-export GRAPHIFY_OUT="$(mktemp -d)"
-graphify() { uvx --from graphifyy==0.9.132 graphify "$@"; }   # leave out if graphify is installed
-graphify update "$(git rev-parse --show-toplevel)" --no-cluster
-graphify query "<what changed, in words or file names>"
-graphify affected "<file or symbol>"
-```
-
-It gives a short list, not a full one: in one test it named 9 of 44 pages that changed. Always search the text too. Do not run `graphify install` or add its hooks, which write into the project.
+It gives a short list, not a full one: in one test it named 9 of 44 pages that changed. So always search the text too. Do not run `graphify install` or add its hooks, which write into the project.
 
 ## Archify: draws
 
