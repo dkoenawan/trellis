@@ -51,6 +51,8 @@ The page shows the picture that fits the reader's theme, and says in words what 
 </picture>
 ```
 
+A drawing whose parts cite code with `sources` also needs `--repo-root <project>` on that command.
+
 The pull request that makes a drawing wrong also redraws it.
 
 ## Do not repeat the code
@@ -76,4 +78,4 @@ A borrowed skill may work however it likes. Before the pull request, what is wor
 
 ## Enforcement
 
-The [docs check](docs-check.md) fails a pull request whose pages sit in the wrong folder, miss a design file, keep unfinished template text or link nowhere. The rules it cannot test are left to review. A skill that applies this standard is the next step.
+The [docs check](docs-check.md) fails a pull request whose pages sit in the wrong folder, miss a design file, keep unfinished template text or link nowhere. The rules it cannot test are left to review. The `document` skill in the [Trellis plugin](../how-to/install-the-plugin.md) guides Claude to it.

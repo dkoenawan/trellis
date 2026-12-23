@@ -1,3 +1,3 @@
 # How-to guides
 
-None yet. The first ones come with the first skill.
+- [Install the Trellis plugin](install-the-plugin.md)

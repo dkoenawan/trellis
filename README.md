@@ -2,7 +2,7 @@
 
 An opinionated standard, with skills that guide Claude and guardrails that hold a project to it, for a one-person team.
 
-> **Status:** being rebuilt from scratch. The documentation comes first. There is nothing to install yet.
+> **Status:** being rebuilt from scratch. There is a docs check and one skill, `document`, not yet used on another project.
 
 ## North Star
 
@@ -18,7 +18,13 @@ The principles behind it, and what each one rules out, are in [principles and pa
 | What must never go public? | [Privacy](docs/explanation/privacy.md) |
 | What must every project's docs look like? | [Documentation standard](docs/reference/documentation-standard.md) |
 | What makes a good solution design? | [Solution design standard](docs/reference/solution-design-standard.md) |
+| How do I install it? | [Install the Trellis plugin](docs/how-to/install-the-plugin.md) |
 
 ## Credits
 
-The drawings are made with [Archify](https://github.com/tt-a1i/archify) by tt-a1i.
+| From | What Trellis takes |
+|---|---|
+| [`documentation`](https://github.com/mcollina/skills/tree/80b0da77af6efaed18e8741d9905cac5b95ead08/skills/documentation) by Matteo Collina | A shortened copy: [how to write each kind of page](skills/document/references/page-types.md). [Licence](THIRD_PARTY_NOTICES.md) |
+| [`perfect-docs`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/in-progress/perfect-docs) by Matt Pocock | The idea that a script checks the shape and a review judges the prose |
+| [Archify](https://github.com/tt-a1i/archify) by tt-a1i | Draws, used as it is |
+| [Graphify](https://github.com/safishamsi/graphify) by safishamsi | Finds pages, used as it is |
