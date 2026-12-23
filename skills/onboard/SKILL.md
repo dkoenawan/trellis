@@ -25,7 +25,8 @@ cat "$(git rev-parse --git-path trellis-onboard.md)" 2>/dev/null
 Take the first that fits:
 
 - **The person merged the onboarding, or asks about blocking merges:** go to step 9.
-- **Questions are printed:** they are waiting for answers. Switch to `trellis-onboard`. If the person has now answered, read what step 3 names and go on from step 5. If not, send the questions again and wait.
+- **Questions are printed with no `## Answers` under them:** they are waiting. Switch to `trellis-onboard`. If the person has now answered, read what step 3 names and go on from step 5. If not, send the questions again and wait.
+- **Questions are printed with `## Answers`:** use those answers. Switch to `trellis-onboard` and carry on where the branch stopped.
 - **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it and carry on where it stopped. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered.
 - **`onboarded`:** do not onboard again. Run the check in step 3, tell the person only what has drifted, and stop.
 - **`not onboarded`, but `trellis.yml` exists:** it belongs to something else. Tell the person and stop.
@@ -103,12 +104,26 @@ cat > "$(git rev-parse --git-path trellis-onboard.md)" <<'EOT'
 EOT
 ```
 
+If the save is refused, do not save it anywhere else. Send the message with line 4 changed to: "To answer in a new session, paste these questions too."
+
 **Then stop and wait.** Never answer a question yourself, and write no page yet.
 
 - If you report to someone else and cannot reach the person, hand them the whole message unchanged, and wait.
 - Only if the person says they cannot answer now, carry on. Every answer you lack stays `Not agreed yet`, and your reply repeats the questions.
 
 ## 5. Switch on the check
+
+First keep the answers beside the questions, in the person's words. If that is refused, carry on.
+
+```bash
+cat >> "$(git rev-parse --git-path trellis-onboard.md)" <<'EOT'
+
+## Answers
+(their answers, as they sent them)
+EOT
+```
+
+Then add the workflow:
 
 ```bash
 mkdir -p .github/workflows && test ! -e .github/workflows/trellis.yml && awk '/^```yaml$/{f=1;next} f&&/^```$/{exit} f' "${CLAUDE_PLUGIN_ROOT}/docs/reference/docs-check.md" > .github/workflows/trellis.yml
@@ -135,25 +150,25 @@ EOT
 **Invoke the `trellis:document` skill with the Skill tool.** It holds how to write, draw, check and review. Onboarding asks more of it:
 
 - All nine design files, filled as you decided in step 3. This replaces `document`'s rule for gaps: only a question the person did not answer stays `Not agreed yet`.
-- The round is over. **Ask nothing more,** and write a new doubt as `(proposed)`.
-- Say that one part needs, calls or feeds another only if you found that in the code: `git grep` for it. If it is only planned, mark it `(proposed)`. Ask the reviewer to check every such link.
+- The round is over. **Ask nothing more.** A new doubt about a fact goes in `09`.
+- Say that one part needs, calls or feeds another only if you found that in the code: `git grep` for it. If the code does not show it, leave it out. If a document plans it, say `planned`. Ask the reviewer to check every such link.
 - A drawing of the surroundings in `01`, of the parts in `05`, citing the code, and of each user journey in `04`.
 - A decision with a record, such as an accepted ADR, keeps its number, status and date, as a row that links to it. A choice you read from the code is `Proposed`, never `Agreed`.
 - `docs/index.md` as the map, and a link to it from the README, which says what the project is for.
 
 The exceptions from step 5 are agreed as part of onboarding, so they stay.
 
-When it is done, come back here for step 8.
-
-## 8. Open the pull request
-
-Count the words:
+Before `document`'s review step, count the words:
 
 ```bash
-wc -w docs/explanation/solution-design/0*.md
+wc -w docs/explanation/solution-design/0[1-79]*.md
 ```
 
-The nine files should read in about ten minutes: about 2,000 words, not counting `08`. Over that, cut what the code already says and what is said twice.
+The nine files should read in about ten minutes. Aim for about 2,000 words besides the decisions. Over 2,300, cut what the code already says and what is said twice.
+
+When `document` is done, come back here for step 8.
+
+## 8. Open the pull request
 
 Run the check as `document` shows, and the project's own tests if it has them, as some test their docs. Then read the whole diff. On a public repository, look for anything private, in the person's answers too.
 

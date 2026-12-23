@@ -124,6 +124,9 @@ class Onboard(Sample):
         self.run_block(self.block("cat > \"$(git rev-parse --git-path"))
         saved = self.block("git branch --show-current").splitlines()[-1]
         self.assertIn("the whole message", self.run_block(saved + "\n"))
+        self.assertNotIn("## Answers", self.run_block(saved + "\n"))
+        self.run_block(self.block("cat >> \"$(git rev-parse --git-path"))
+        self.assertRegex(self.run_block(saved + "\n"), r"(?s)the whole message.*\n## Answers\n")
         self.assertNotIn("trellis-onboard", subprocess.run(["git", "-C", str(self.root), "status", "--porcelain"], capture_output=True, text=True).stdout)
         self.run_block(self.block('rm -f "$(git rev-parse --git-path'))
         self.assertEqual(self.run_block(saved + " || true\n"), "")

@@ -4,11 +4,11 @@ Shortened from Matt Pocock's [`grilling`](https://github.com/mattpocock/skills/t
 
 ## Facts and decisions
 
-**Finding facts is your job. Decisions are the person's.** Look up anything the code, the docs, the issues or the history can tell you, and do not ask it, not even to confirm it: state it as an assumption. Ask what the project is for, who it serves, what it will not do, what limits it, why a choice was made, and what should happen to what does not fit.
+**Finding facts is your job. Decisions are the person's.** Look up anything the code, the docs, the issues or the history can tell you, and do not ask it, not even to confirm it: state it as an assumption. Where nothing written says, ask what the project is for, who it serves, what it will not do and what limits it, and ask what should happen to what does not fit.
 
 ## Which questions
 
-Think of the decisions as a tree, where one hangs on another. Ask first the ones that others hang on: the problem, then goals and limits, then boundaries, then old files. When a question hangs on another in the same round, say in your suggestion what it assumes. When more than ten remain, ask the ten that change the design most, and suggest the rest yourself, marked `(proposed)`.
+Think of the decisions as a tree, where one hangs on another. Ask first the ones that others hang on: the problem, then goals and limits, then boundaries, then old files. When a question hangs on another in the same round, say in your suggestion what it assumes. When more than ten remain, combine them until ten cover the problem, goals, limits and constraints, and suggest only the rest, marked `(proposed)`. Never fill a goal or a reason you have not asked about.
 
 ## The shape of a question
 
