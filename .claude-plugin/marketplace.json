@@ -1,0 +1,12 @@
+{
+  "name": "trellis",
+  "description": "The Trellis plugin, served from its own repository.",
+  "owner": { "name": "dkoenawan" },
+  "plugins": [
+    {
+      "name": "trellis",
+      "source": "./",
+      "description": "Skills that write docs and designs to the Trellis standard."
+    }
+  ]
+}

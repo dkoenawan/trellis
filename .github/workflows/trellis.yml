@@ -24,3 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 -m unittest discover -s tests -v
+
+  plugin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # CLAUDE.md is for working on this repository. The validator warns that a plugin does not load it.
+      - run: |
+          mkdir "$RUNNER_TEMP/plugin"
+          git archive HEAD | tar x -C "$RUNNER_TEMP/plugin"
+          rm "$RUNNER_TEMP/plugin/CLAUDE.md"
+          npx --yes @anthropic-ai/claude-code@2.1.357 plugin validate "$RUNNER_TEMP/plugin" --strict

@@ -1,0 +1,35 @@
+# Graphify and Archify
+
+Use the installed tool if there is one. A cloud thread has neither, so fetch the versions below.
+
+## Graphify: finds pages
+
+It maps which pages link to what. Build the map outside the project, so none of it is committed, and build it again before each use.
+
+```bash
+export GRAPHIFY_OUT="$(mktemp -d)"
+graphify() { uvx --from graphifyy==0.9.132 graphify "$@"; }   # leave out if graphify is installed
+graphify update "$(git rev-parse --show-toplevel)" --no-cluster
+graphify query "<what changed, in words or file names>"
+graphify affected "<file or symbol>"
+```
+
+It gives a short list, not a full one: in one test it named 9 of 44 pages that changed. Always search the text too. Do not run `graphify install` or add its hooks, which write into the project.
+
+## Archify: draws
+
+```bash
+ARCHIFY="${TMPDIR:-/tmp}/archify-3.4.0/archify"   # or the folder of the installed archify skill
+V=50e924bcff4a9c89feb831b3ba94539e9cd84f72
+if [ ! -f "$ARCHIFY/bin/archify.mjs" ]; then
+  mkdir -p "${ARCHIFY%/archify}" && curl -fsSL "https://codeload.github.com/tt-a1i/archify/tar.gz/$V" |
+    tar xz -C "${ARCHIFY%/archify}" --strip-components=1 "archify-$V/archify"
+fi
+export ARCHIFY_UPDATE_CHECK_DISABLED=1
+```
+
+Read `$ARCHIFY/SKILL.md` to write the source. Export it with the command in the [documentation standard](../../../docs/reference/documentation-standard.md#drawings). It needs Node and Chrome.
+
+- **Cite code in an architecture drawing of the solution design.** Give a part `sources`, and `meta.repository` a `url` and the full commit `revision`. Then add `--repo-root <project>` to the export. The check warns when cited code changes.
+- If Archify 3.4.0 refuses its own output because a `note` is too long, delete that `note` and run it again.
+- If the download or Chrome is blocked, leave the drawing as it is, and say on the pull request which one is out of date.
