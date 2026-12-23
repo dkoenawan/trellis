@@ -12,8 +12,6 @@ Capabilities are grouped by [domain](../../reference/solution-design-standard.md
 | **Delivery** | A change | **F2** Deliver a change (SDLC) | G2 |
 | **Preferences** | A rule | **F3** Teach a preference | G3 |
 
-In the journeys below, rounded blue steps are the maintainer's and square steps are Claude's.
-
 Every requirement needs the model (T9) and the harness (T1), and T4 always needs T8 to load it. The tables list what else each one needs.
 
 ## Life cycle
@@ -28,15 +26,10 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 
 **What it can do:** bring a new or existing repository up to the standard, show what does not fit, and switch on the checks.
 
-```mermaid
-flowchart LR
-  A([Name the<br/>repository]):::you --> B[Compare it with<br/>the standard]
-  B --> C([Answer what the<br/>code cannot say]):::you
-  C --> D[Open one<br/>pull request]
-  D --> E([Review<br/>and merge]):::you
-  E -.->|ask for changes| D
-  classDef you fill:#dbeafe,stroke:#1d4ed8,color:#111
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="drawings/04-onboard-a-project-dark.svg">
+  <img alt="The maintainer names the repository. Claude compares it with the standard. The maintainer answers what the code cannot say. Claude opens one pull request. The maintainer reviews and merges it, or asks for changes." src="drawings/04-onboard-a-project-light.svg">
+</picture>
 
 | | It must | Also needs |
 |---|---|---|
@@ -60,15 +53,10 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 
 **What it can do:** take an idea to a merged pull request, with the docs and decisions updated in the same pull request.
 
-```mermaid
-flowchart LR
-  A([Bring<br/>an idea]):::you --> B[Ask questions,<br/>draft the issues]
-  B --> C([Agree what<br/>done means]):::you
-  C --> D[Build until<br/>the checks pass]
-  D --> E([Review<br/>and merge]):::you
-  E -.->|ask for changes| D
-  classDef you fill:#dbeafe,stroke:#1d4ed8,color:#111
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="drawings/04-deliver-a-change-dark.svg">
+  <img alt="The maintainer brings an idea. Claude asks questions and drafts the issues. The maintainer agrees what done means. Claude builds until the checks pass. The maintainer reviews and merges, or asks for changes." src="drawings/04-deliver-a-change-light.svg">
+</picture>
 
 | | It must | Also needs |
 |---|---|---|
@@ -86,15 +74,10 @@ flowchart LR
 
 **What it can do:** turn something the maintainer asked for once into a rule that later work follows, in every project.
 
-```mermaid
-flowchart LR
-  A([Say what you<br/>want to see]):::you --> B[Draft the rule<br/>and its check]
-  B --> C([Agree the<br/>wording]):::you
-  C --> D[Open one<br/>pull request]
-  D --> E([Review<br/>and merge]):::you
-  E -.->|ask for changes| D
-  classDef you fill:#dbeafe,stroke:#1d4ed8,color:#111
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="drawings/04-teach-a-preference-dark.svg">
+  <img alt="The maintainer says what they want to see. Claude drafts the rule and its check. The maintainer agrees the wording. Claude opens one pull request. The maintainer reviews and merges it, or asks for changes." src="drawings/04-teach-a-preference-light.svg">
+</picture>
 
 | | It must | Also needs |
 |---|---|---|

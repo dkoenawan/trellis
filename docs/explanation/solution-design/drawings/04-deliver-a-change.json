@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "F2. Deliver a change",
+    "locale": "en",
+    "output": "04-deliver-a-change.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "a",
+      "type": "frontend",
+      "label": "Bring",
+      "icon": "none",
+      "sublabel": "an idea",
+      "pos": [
+        30,
+        50
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "b",
+      "type": "external",
+      "label": "Ask questions",
+      "icon": "none",
+      "sublabel": "draft the issues",
+      "pos": [
+        190,
+        210
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "c",
+      "type": "frontend",
+      "label": "Agree",
+      "icon": "none",
+      "sublabel": "what done means",
+      "pos": [
+        350,
+        50
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "d",
+      "type": "external",
+      "label": "Build",
+      "icon": "none",
+      "sublabel": "until the checks pass",
+      "pos": [
+        510,
+        210
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "e",
+      "type": "frontend",
+      "label": "Review",
+      "icon": "none",
+      "sublabel": "and merge",
+      "pos": [
+        670,
+        50
+      ],
+      "size": [
+        190,
+        60
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e0",
+      "from": "a",
+      "to": "b",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "e1",
+      "from": "b",
+      "to": "c",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e2",
+      "from": "c",
+      "to": "d",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "e3",
+      "from": "d",
+      "to": "e",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e4",
+      "from": "e",
+      "to": "d",
+      "label": "ask for changes",
+      "fromSide": "left",
+      "toSide": "top",
+      "variant": "dashed"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Maintainer",
+      "wraps": [
+        "a",
+        "c",
+        "e"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Claude",
+      "wraps": [
+        "b",
+        "d"
+      ],
+      "pad": 20
+    }
+  ]
+}

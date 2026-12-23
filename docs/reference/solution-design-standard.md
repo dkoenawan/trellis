@@ -18,14 +18,10 @@
 
 Principles come before capabilities because the capabilities follow them. Architecture comes before technical capabilities because a technical capability needs a part to belong to.
 
-```mermaid
-flowchart LR
-  P[Principles<br/>and patterns] -->|shape| D[Domain]
-  D -->|holds| F[Functional<br/>capability]
-  F -->|must do| R[Functional<br/>requirements]
-  F -->|must meet| N[Non-functional<br/>requirements]
-  R -->|need| T[Technical<br/>capabilities]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="drawings/design-chain-dark.svg">
+  <img alt="Principles and patterns shape a domain. A domain holds functional capabilities. Each must do its functional requirements, which need technical capabilities, and must meet non-functional requirements." src="drawings/design-chain-light.svg">
+</picture>
 
 ## What counts as a domain
 

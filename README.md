@@ -18,3 +18,7 @@ The principles behind it, and what each one rules out, are in [principles and pa
 | What must never go public? | [Privacy](docs/explanation/privacy.md) |
 | What must every project's docs look like? | [Documentation standard](docs/reference/documentation-standard.md) |
 | What makes a good solution design? | [Solution design standard](docs/reference/solution-design-standard.md) |
+
+## Credits
+
+The drawings are made with [Archify](https://github.com/tt-a1i/archify) by tt-a1i.

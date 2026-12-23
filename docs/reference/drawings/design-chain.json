@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How a design fits together",
+    "locale": "en",
+    "output": "design-chain.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "p",
+      "type": "external",
+      "label": "Principles, patterns",
+      "icon": "none",
+      "pos": [
+        20,
+        40
+      ],
+      "size": [
+        200,
+        56
+      ]
+    },
+    {
+      "id": "d",
+      "type": "external",
+      "label": "Domain",
+      "icon": "none",
+      "pos": [
+        20,
+        160
+      ],
+      "size": [
+        200,
+        56
+      ]
+    },
+    {
+      "id": "f",
+      "type": "external",
+      "label": "Functional capability",
+      "icon": "none",
+      "pos": [
+        20,
+        280
+      ],
+      "size": [
+        200,
+        56
+      ]
+    },
+    {
+      "id": "r",
+      "type": "external",
+      "label": "Functional requirements",
+      "icon": "none",
+      "pos": [
+        330,
+        220
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "n",
+      "type": "external",
+      "label": "Non-functional requirements",
+      "icon": "none",
+      "pos": [
+        330,
+        340
+      ],
+      "size": [
+        220,
+        56
+      ]
+    },
+    {
+      "id": "t",
+      "type": "external",
+      "label": "Technical capabilities",
+      "icon": "none",
+      "pos": [
+        640,
+        220
+      ],
+      "size": [
+        200,
+        56
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "e0",
+      "from": "p",
+      "to": "d",
+      "label": "shape"
+    },
+    {
+      "id": "e1",
+      "from": "d",
+      "to": "f",
+      "label": "holds"
+    },
+    {
+      "id": "e2",
+      "from": "f",
+      "to": "r",
+      "label": "must do",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "e3",
+      "from": "f",
+      "to": "n",
+      "label": "must meet",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "e4",
+      "from": "r",
+      "to": "t",
+      "label": "need"
+    }
+  ]
+}

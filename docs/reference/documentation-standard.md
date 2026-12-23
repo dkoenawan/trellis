@@ -24,8 +24,34 @@ docs/
 
 - One page has one of the four types.
 - It opens with a summary that fits on one screen.
-- It has a diagram where something moves.
+- It has a [drawing](#drawings) where something moves.
 - The pull request that changes behaviour also changes the page.
+
+## Drawings
+
+**Pages are Markdown, and their drawings are made with [Archify](https://github.com/tt-a1i/archify).** Each drawing is three files in a `drawings/` folder next to its page:
+
+| File | What it is |
+|---|---|
+| `name.json` | The source. Change this one |
+| `name-light.svg`, `name-dark.svg` | The pictures, made from the source. Never edit them by hand |
+
+Ask Claude to install Archify 3.4.0 and write the source with it. To redraw, run this in the `drawings/` folder. `$ARCHIFY` is where Archify is installed, and `<type>` is the source's `diagram_type`:
+
+```bash
+node "$ARCHIFY/bin/archify.mjs" export-svg <type> name.json name --theme both
+```
+
+The page shows the picture that fits the reader's theme, and says in words what it shows:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="drawings/name-dark.svg">
+  <img alt="What connects to what, in words" src="drawings/name-light.svg">
+</picture>
+```
+
+The pull request that makes a drawing wrong also redraws it.
 
 ## Do not repeat the code
 
@@ -46,7 +72,7 @@ A borrowed skill may work however it likes. Before the pull request, what is wor
 | A design document | Changes to capabilities or architecture update those files, the choice becomes a row in `08-decisions.md`, and the rest goes to the issue |
 | A spec or tickets | GitHub issues, not `docs/` |
 | A working log | The pull request, not `docs/` |
-| A generated graph or interactive diagram | Outside `docs/`. A Mermaid version goes on the page that needs it |
+| A generated graph or interactive page | Outside `docs/` |
 
 ## Enforcement
 
