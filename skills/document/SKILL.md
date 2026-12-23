@@ -10,10 +10,12 @@ description: Use when writing or changing docs, a solution design or a decision,
 This skill loads wherever the plugin does, including other people's work. Run this first:
 
 ```bash
-grep -qsE 'uses: *(dkoenawan/trellis/check@|\./check *$)' "$(git rev-parse --show-toplevel)/.github/workflows/trellis.yml" && echo onboarded || echo not onboarded
+grep -qsE "^[ -]*uses: *[\"']?(dkoenawan/trellis/check@|\./check[\"']?[[:space:]]*(#|\$))" "$(git rev-parse --show-toplevel)/.github/workflows/trellis.yml" && echo onboarded || echo not onboarded
 ```
 
 **If it says `not onboarded`, stop here.** Carry on with the task by the project's own conventions. Add nothing from Trellis to it: no files, no layout, no mention in a commit or pull request. If the person asked for this skill by name, tell them in one line that the project is not onboarded.
+
+If it says `onboarded`, run every command below from the repository root.
 
 ## 2. Read the rules
 
@@ -37,7 +39,7 @@ If no page is wrong and there is nothing new to say, change nothing and say so.
 
 Read [page types](references/page-types.md) before you write or reshape a page.
 
-Write without asking first. Where only the maintainer knows the answer, and the code, the issue and the conversation do not say, put `Not agreed yet` where the answer goes. Then ask about all the gaps in one round, each with a suggested answer. Never make up a goal, a reason or a decision.
+Write without asking first. Where only the maintainer knows the answer, and the code, the issue and the conversation do not say, put `Not agreed yet` where the answer goes. Then ask in one round, ten questions at most, the ones that change the design first, each with a suggested answer. Other gaps stay marked. Never make up a goal, a reason or a decision.
 
 If design files are missing, copy the missing ones from `${CLAUDE_PLUGIN_ROOT}/skills/document/assets/solution-design/` into `docs/explanation/solution-design/`, never over a file that is there. Then fill them in.
 

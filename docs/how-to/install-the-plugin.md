@@ -15,11 +15,13 @@ Drawings need Node and Chrome. Maps need [uv](https://docs.astral.sh/uv/), unles
 
 ## Use it in a project
 
-The `document` skill works only in a project that runs the [docs check](../reference/docs-check.md#set-it-up). Everywhere else it stops before doing anything.
+The `document` skill is for projects that run the [docs check](../reference/docs-check.md#set-it-up). Anywhere else, its first step tells Claude to stop.
 
 ## Release a change
 
-Raise `version` in `.claude-plugin/plugin.json` and merge it. Installs keep the old copy until the version changes. If the new one does not arrive, select **Check for updates** on the Plugins page.
+Raise `version` in `.claude-plugin/plugin.json` and merge it, for any change to the skills, the check or the standards that your sessions should get. Projects run the check from `main`, so until then a session can hold older rules than the check that tests them.
+
+Not yet tried from a Claude account: whether a new version arrives by itself. If it does not, select **Check for updates** on the Plugins page.
 
 ## Remove it
 

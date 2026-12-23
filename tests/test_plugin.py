@@ -55,6 +55,12 @@ class Gate(unittest.TestCase):
     def test_trellis_itself(self):
         self.assertEqual(self.answer((ROOT / trellis_check.WORKFLOW).read_text()), "onboarded")
 
+    def test_the_ways_the_line_can_be_written(self):
+        for uses in ('"dkoenawan/trellis/check@main"', "'dkoenawan/trellis/check@v1'", "./check # local", "./check\r"):
+            with self.subTest(uses):
+                self.assertEqual(self.answer(f"    steps:\n      - uses: {uses}\n"), "onboarded")
+        self.assertEqual(self.answer("      # - uses: dkoenawan/trellis/check@main\n"), "not onboarded")
+
     def test_other_projects(self):
         self.assertEqual(self.answer(), "not onboarded")
         # Another tool called Trellis can have a workflow of the same name.

@@ -1,6 +1,6 @@
 # Graphify and Archify
 
-Use the installed tool if there is one. A cloud thread has neither, so fetch the versions below.
+Use the installed tool if there is one. A cloud thread has neither, so fetch the versions below. Variables and functions do not last from one command to the next, so run each block together with the commands that use it.
 
 ## Graphify: finds pages
 
@@ -28,7 +28,7 @@ fi
 export ARCHIFY_UPDATE_CHECK_DISABLED=1
 ```
 
-Read `$ARCHIFY/SKILL.md` to write the source. Export it with the command in the [documentation standard](../../../docs/reference/documentation-standard.md#drawings). It needs Node and Chrome.
+Read `$ARCHIFY/SKILL.md` for the source format only: make no HTML page and no `.archify/` folder, and keep just the three files the standard names. Export with the command in the [documentation standard](../../../docs/reference/documentation-standard.md#drawings). It needs Node and Chrome.
 
 - **Cite code in an architecture drawing of the solution design.** Give a part `sources`. Set `meta.repository` to the `url` of `origin` and the full `revision` of a commit that holds that code. Then add `--repo-root <project>` to the export. The check warns when cited code changes.
 - If Archify 3.4.0 refuses its own output because a `note` is too long, delete that `note` and run it again.
