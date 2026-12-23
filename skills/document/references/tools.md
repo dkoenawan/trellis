@@ -30,6 +30,6 @@ export ARCHIFY_UPDATE_CHECK_DISABLED=1
 
 Read `$ARCHIFY/SKILL.md` to write the source. Export it with the command in the [documentation standard](../../../docs/reference/documentation-standard.md#drawings). It needs Node and Chrome.
 
-- **Cite code in an architecture drawing of the solution design.** Give a part `sources`, and `meta.repository` a `url` and the full commit `revision`. Then add `--repo-root <project>` to the export. The check warns when cited code changes.
+- **Cite code in an architecture drawing of the solution design.** Give a part `sources`. Set `meta.repository` to the `url` of `origin` and the full `revision` of a commit that holds that code. Then add `--repo-root <project>` to the export. The check warns when cited code changes.
 - If Archify 3.4.0 refuses its own output because a `note` is too long, delete that `note` and run it again.
 - If the download or Chrome is blocked, leave the drawing as it is, and say on the pull request which one is out of date.
