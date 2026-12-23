@@ -50,7 +50,7 @@ If no page is wrong and there is nothing new to say, change nothing and say so.
 
 Read [page types](references/page-types.md) before you write or reshape a page.
 
-Write without asking first. Where only the maintainer knows the answer, and the code, the issue and the conversation do not say, put `Not agreed yet` where the answer goes. Then ask in one round, ten questions at most, the ones that change the design first, each with a suggested answer. Other gaps stay marked. Never make up a goal, a reason or a decision.
+Write without asking first. Where only the maintainer knows the answer, and the code, the issue and the conversation do not say, put `Not agreed yet` where the answer goes. Then, unless `onboard` has already asked its round, ask in one round, ten questions at most, the ones that change the design first, each with a suggested answer. Other gaps stay marked. Never make up a goal, a reason or a decision.
 
 If design files are missing, copy the missing ones from `${CLAUDE_PLUGIN_ROOT}/skills/document/assets/solution-design/` into `docs/explanation/solution-design/`, never over a file that is there. Then fill them in.
 

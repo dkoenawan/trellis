@@ -1,6 +1,7 @@
-"""The skill's templates and its gate stay in step with the standard and the check."""
+"""The skills' commands, templates and gate stay in step with the standard and the check."""
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -66,6 +67,73 @@ class Gate(unittest.TestCase):
         # Another tool called Trellis can have a workflow of the same name.
         self.assertEqual(self.answer("name: trellis\njobs:\n  deploy:\n    steps:\n      - uses: roots/setup-trellis-cli@v1\n"),
                          "not onboarded")
+
+
+class Onboard(Sample):
+    """The commands the onboard skill runs."""
+
+    SKILL = ROOT / "skills/onboard/SKILL.md"
+
+    def block(self, contains, skill=None):
+        blocks = re.findall(r"^```bash\n(.*?)^```$", (skill or self.SKILL).read_text(), re.M | re.S)
+        found = [b for b in blocks if contains in b]
+        self.assertEqual(len(found), 1, contains)
+        return found[0]
+
+    def run_block(self, script):
+        done = subprocess.run(["bash", "-c", script], cwd=self.root, capture_output=True, text=True,
+                              env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT)})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout
+
+    def test_it_asks_the_same_question_about_being_onboarded_as_document(self):
+        line = re.compile(r"^grep -qsE .*$", re.M)
+        self.assertEqual(line.search(self.SKILL.read_text()).group(0), line.search((SKILL / "SKILL.md").read_text()).group(0))
+
+    def test_it_maps_with_the_same_tool_as_document(self):
+        tool = re.compile(r"^if command -v graphify .*$", re.M)
+        self.assertEqual(tool.search(self.SKILL.read_text()).group(0), tool.search((SKILL / "SKILL.md").read_text()).group(0))
+
+    def test_the_workflow_it_adds_is_the_documented_one_and_is_never_overwritten(self):
+        script = self.block("> .github/workflows/trellis.yml")
+        self.run_block(script)
+        written = (self.root / trellis_check.WORKFLOW).read_text()
+        page = (ROOT / "docs/reference/docs-check.md").read_text()
+        self.assertEqual(written, re.search(r"```yaml\n(name: trellis.*?)```", page, re.S).group(1))
+        self.write({trellis_check.WORKFLOW: "name: something else\n"})
+        subprocess.run(["bash", "-c", script], cwd=self.root, capture_output=True, env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT)})
+        self.assertEqual((self.root / trellis_check.WORKFLOW).read_text(), "name: something else\n")
+
+    def test_the_lines_for_claude_are_added_once(self):
+        self.write({"CLAUDE.md": "# acme-app\n"})
+        script = self.block(">> CLAUDE.md")
+        self.run_block(script)
+        self.run_block(script)
+        text = (self.root / "CLAUDE.md").read_text()
+        self.assertEqual(text.count("trellis:document"), 1)
+        self.assertTrue(text.startswith("# acme-app\n\n## Docs\n"))
+        self.assertEqual(self.failed(), [])
+
+    def test_the_merge_rule_it_sends_is_json(self):
+        script = self.block("rulesets")
+        body = json.loads(script.split("<<'EOT'\n")[1].split("\nEOT")[0])
+        self.assertEqual(body["rules"][0]["parameters"]["required_status_checks"], [{"context": "docs"}])
+
+
+class Evals(unittest.TestCase):
+    """The tasks run before a release. Running them calls a model, so only their setup is tested here."""
+
+    def test_each_case_builds_its_repository_and_has_graders(self):
+        cases = sorted(p.parent for p in (ROOT / "evals").glob("*/case.yaml"))
+        self.assertEqual(len(cases), 3)
+        for case in cases:
+            with self.subTest(case.name), tempfile.TemporaryDirectory() as folder:
+                self.assertIn(f"name: {case.name}\n", (case / "case.yaml").read_text())
+                self.assertTrue(list((case / "graders").glob("*.md")))
+                subprocess.run(["bash", str(case / "fixture.sh")], cwd=folder, check=True, capture_output=True,
+                               env={**os.environ, "HOME": folder})
+                status = subprocess.run(["git", "-C", folder, "status", "--porcelain"], capture_output=True, text=True)
+                self.assertEqual(status.stdout, "")
 
 
 class Manifests(unittest.TestCase):

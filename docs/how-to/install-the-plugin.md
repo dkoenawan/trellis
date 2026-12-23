@@ -15,11 +15,17 @@ Drawings need Node and Chrome. Maps need [uv](https://docs.astral.sh/uv/), unles
 
 ## Use it in a project
 
-The `document` skill is for projects that run the [docs check](../reference/docs-check.md#set-it-up). Anywhere else, its first step tells Claude to stop.
+[Onboard the project](onboard-a-project.md) first. After that the `document` skill works there: it is for projects that run the [docs check](../reference/docs-check.md#set-it-up), and anywhere else its first step tells Claude to stop.
 
 ## Release a change
 
-Raise `version` in `.claude-plugin/plugin.json` and merge it, for any change to the skills, the check or the standards that your sessions should get. Projects run the check from `main`, so until then a session can hold older rules than the check that tests them.
+Before a release, run the three tasks in `evals/`, each with and without the plugin. It is 18 runs on your Claude subscription, and a skill that does no better than plain Claude is cut. The runs are sandboxed, so they need `bubblewrap` and `socat` on Linux, and Node and uv installed outside your home directory:
+
+```sh
+claude plugin eval . --model sonnet --scaffold --allow-tools Write Edit Bash
+```
+
+Then raise `version` in `.claude-plugin/plugin.json` and merge it, for any change to the skills, the check or the standards that your sessions should get. Projects run the check from `main`, so until then a session can hold older rules than the check that tests them.
 
 Not yet tried from a Claude account: whether a new version arrives by itself. If it does not, select **Check for updates** on the Plugins page.
 
