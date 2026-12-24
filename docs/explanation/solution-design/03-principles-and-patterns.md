@@ -1,6 +1,6 @@
 # 3. Principles and patterns
 
-**Every capability follows these, within the [constraints](02-problem-and-goals.md#constraints).** A constraint is given. A principle is chosen, and it settles a choice, so each one rules something out. A pattern is a way of working that several capabilities share.
+**Every capability follows these, within the [constraints](02-problem-and-goals.md#constraints).** A constraint is given. A principle is chosen, and it settles a choice, so each one rules something out. A [pattern](../../reference/solution-design-standard.md#what-counts-as-a-pattern) is an established way to structure software or knowledge, under its known name.
 
 ## Principles
 
@@ -11,13 +11,15 @@
 | **Domains first** | Capabilities are grouped by the maintainer's work, and each thing has one name everywhere | Capabilities named after a tool |
 | **Opinionated** | Every project follows the same [documentation](../../reference/documentation-standard.md) and [design](../../reference/solution-design-standard.md) standards, one [way to build](../../reference/good-code.md) for each part it has, and one way to review | A layout or stack chosen afresh for each project |
 | **Reviewable in minutes** | A summary comes first, with a picture where something moves, because time is short (C1) | A pull request that needs an evening |
-
-Domains first comes from [domain-driven design](https://www.thoughtworks.com/en-au/insights/blog/evolutionary-architecture/domain-driven-design-in-10-minutes-part-one). Every project uses its way of dividing and naming the work. Its code patterns, such as entities and aggregates, are for projects with complex business rules. Trellis has none.
+| **Rule plus check** | Claude reads each rule and an automated check tests it, because Claude can miss an instruction, and Claude Projects do not enforce theirs (C3) | A rule that nothing checks |
+| **Fold in** | A borrowed skill's output is moved into the standard's own places | Output left where the skill puts it |
 
 ## Patterns
 
-| | Pattern | What it means here |
+| | Pattern | Where it shows here |
 |---|---|---|
-| **P1** | Human gate | Work stops at a pull request until the maintainer merges it. GitHub enforces this only on a public repository or a paid plan (C4) |
-| **P2** | Rule plus check | Claude reads each rule and an automated check tests it, because a rule that nothing checks is a wish. Claude can miss an instruction, and Claude Projects do not enforce theirs (C3) |
-| **P3** | Fold in | A borrowed skill's output is moved into the standard's own places |
+| **P1** | [Human in the loop](https://en.wikipedia.org/wiki/Human-in-the-loop) | Work stops at a pull request until the maintainer merges it. GitHub enforces this only on a public repository or a paid plan (C4) |
+| **P4** | [Domain-driven design](https://www.thoughtworks.com/en-au/insights/blog/evolutionary-architecture/domain-driven-design-in-10-minutes-part-one) | [Capabilities](04-functional-capabilities.md) are grouped into domains with one name for each thing. Every project uses this way of dividing and naming the work. Its code patterns, such as entities and aggregates, are for projects with complex business rules, and Trellis has none |
+| **P5** | [Diátaxis](https://diataxis.fr) | Every project's docs sit in the four folders of the [documentation standard](../../reference/documentation-standard.md) |
+
+P2 and P3 are now principles: rule plus check, and fold in.

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "The main parts of Trellis",
+    "locale": "en",
+    "output": "01-main-parts.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "Maintainer"
+        },
+        "backend": {
+          "label": "Partly built"
+        },
+        "external": {
+          "label": "Planned"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "m",
+      "type": "frontend",
+      "label": "Maintainer",
+      "icon": "none",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        160,
+        60
+      ]
+    },
+    {
+      "id": "l",
+      "type": "backend",
+      "label": "Life cycle",
+      "icon": "none",
+      "pos": [
+        330,
+        40
+      ],
+      "size": [
+        250,
+        60
+      ],
+      "sublabel": "Set up, onboard, close"
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "label": "Delivery",
+      "icon": "none",
+      "pos": [
+        330,
+        170
+      ],
+      "size": [
+        250,
+        60
+      ],
+      "sublabel": "Take a change to deployed"
+    },
+    {
+      "id": "p",
+      "type": "external",
+      "label": "Preferences",
+      "icon": "none",
+      "pos": [
+        330,
+        300
+      ],
+      "size": [
+        250,
+        60
+      ],
+      "sublabel": "Teach a rule once"
+    }
+  ],
+  "connections": [
+    {
+      "id": "e0",
+      "from": "m",
+      "to": "d",
+      "label": "decides, reviews"
+    },
+    {
+      "id": "e1",
+      "from": "m",
+      "to": "l",
+      "label": "names a repository",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "id": "e2",
+      "from": "m",
+      "to": "p",
+      "label": "asks once",
+      "fromSide": "bottom",
+      "toSide": "left"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Trellis",
+      "wraps": [
+        "l",
+        "d",
+        "p"
+      ],
+      "pad": 24
+    }
+  ]
+}
