@@ -55,7 +55,7 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="drawings/04-deliver-a-change-dark.svg">
-  <img alt="Claude designs an idea. Gate 1: the maintainer agrees. Claude builds and tests. Gate 2: the maintainer merges. Then deploy. Either gate can send it back." src="drawings/04-deliver-a-change-light.svg">
+  <img alt="Lanes for the maintainer, Claude Projects and GitHub. The maintainer brings an idea and Claude opens a feature issue on GitHub. The maintainer says go and Claude designs it, back and forth until gate 1 agrees the brief. Claude builds, tests and opens a pull request. At gate 2 the maintainer merges it or sends it back. Then deploy; doing that on merge is proposed." src="drawings/04-deliver-a-change-light.svg">
 </picture>
 
 | | It must | Also needs |
@@ -68,7 +68,9 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 | **F2.7** | Deploy the change in the project's own way | T1 |
 | **F2.5** | Show the week's changes on one page. Parked (D25) | T4 |
 
-One feature at a time per project (D21). Gate 2 at the pull request, then deploy, is (proposed).
+Talk happens in the Claude Project. The epic, feature, brief and pull request are kept on GitHub. The maintainer starts each feature by hand by saying go in the project chat, which is not a gate. Its card goes to **Ready**, meaning ready to design, then **Design**. A scheduled run will pick up the next feature later, once the maintainer is comfortable. One feature at a time per project (D21).
+
+Gate 2 at the pull request, and deploy on merge, are (proposed).
 
 **Also meets:** N1 to N4. **Patterns:** P1, P2, P3.
 

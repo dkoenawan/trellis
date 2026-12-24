@@ -24,6 +24,7 @@ What is wrong or undecided now.
 - Only Trellis runs the check (T5) so far, so other projects can drift.
 - The guards are missing until T6 is carried over, so merges and privacy rely on the rule alone.
 - On a private repository without a paid plan, a failed check does not stop a merge (C4).
+- Cloud threads cannot reach the board, and nothing starts Claude when a card moves, so work starts by hand (D19).
 - The way to review is not written down yet, and [good code](../../reference/good-code.md) is only part agreed.
 - Where the parked weekly page (F2.5) would live is undecided. It cannot be public.
 - Open for F2: the pull request as gate 2, deploy on merge, real use before review, parallel features and architecture types.

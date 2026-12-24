@@ -12,14 +12,14 @@
   },
   "components": [
     {
-      "id": "a",
+      "id": "idea",
       "type": "frontend",
-      "label": "Bring",
+      "label": "Bring an idea",
       "icon": "none",
-      "sublabel": "an idea",
+      "sublabel": "talk it through",
       "pos": [
-        30,
-        50
+        40,
+        60
       ],
       "size": [
         190,
@@ -27,14 +27,59 @@
       ]
     },
     {
-      "id": "b",
+      "id": "open",
+      "type": "external",
+      "label": "Open the feature",
+      "icon": "none",
+      "sublabel": "under its epic",
+      "pos": [
+        290,
+        60
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "issue",
+      "type": "backend",
+      "label": "Feature issue",
+      "icon": "none",
+      "sublabel": "holds the brief",
+      "pos": [
+        540,
+        60
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "go",
+      "type": "frontend",
+      "label": "Say go",
+      "icon": "none",
+      "sublabel": "in the project chat",
+      "pos": [
+        40,
+        170
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "design",
       "type": "external",
       "label": "Design",
       "icon": "none",
-      "sublabel": "ask, then draw it",
+      "sublabel": "draft the brief",
       "pos": [
-        190,
-        210
+        290,
+        280
       ],
       "size": [
         190,
@@ -42,14 +87,14 @@
       ]
     },
     {
-      "id": "c",
+      "id": "gate1",
       "type": "frontend",
       "label": "Gate 1",
       "icon": "none",
       "sublabel": "agree the brief",
       "pos": [
-        350,
-        50
+        40,
+        380
       ],
       "size": [
         190,
@@ -57,14 +102,14 @@
       ]
     },
     {
-      "id": "d",
+      "id": "build",
       "type": "external",
       "label": "Build and test",
       "icon": "none",
-      "sublabel": "until checks pass",
+      "sublabel": "code and docs",
       "pos": [
-        510,
-        210
+        290,
+        480
       ],
       "size": [
         190,
@@ -72,14 +117,29 @@
       ]
     },
     {
-      "id": "e",
+      "id": "pr",
+      "type": "backend",
+      "label": "Pull request",
+      "icon": "none",
+      "sublabel": "checks run",
+      "pos": [
+        540,
+        480
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "gate2",
       "type": "frontend",
       "label": "Gate 2",
       "icon": "none",
       "sublabel": "review and merge",
       "pos": [
-        670,
-        50
+        40,
+        590
       ],
       "size": [
         190,
@@ -87,14 +147,14 @@
       ]
     },
     {
-      "id": "f",
-      "type": "external",
+      "id": "deploy",
+      "type": "database",
       "label": "Deploy",
       "icon": "none",
-      "sublabel": "the project's way",
+      "sublabel": "on merge: proposed",
       "pos": [
-        830,
-        210
+        290,
+        700
       ],
       "size": [
         190,
@@ -104,57 +164,85 @@
   ],
   "connections": [
     {
-      "id": "e0",
-      "from": "a",
-      "to": "b",
+      "id": "idea-open",
+      "from": "idea",
+      "to": "open",
       "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "open-issue",
+      "from": "open",
+      "to": "issue",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "issue-go",
+      "from": "issue",
+      "to": "go",
+      "fromSide": "bottom",
+      "toSide": "right"
+    },
+    {
+      "id": "go-design",
+      "from": "go",
+      "to": "design",
+      "fromSide": "bottom",
       "toSide": "top"
     },
     {
-      "id": "e1",
-      "from": "b",
-      "to": "c",
-      "fromSide": "right",
-      "toSide": "bottom"
-    },
-    {
-      "id": "e2",
-      "from": "c",
-      "to": "d",
-      "fromSide": "right",
-      "toSide": "top"
-    },
-    {
-      "id": "e3",
-      "from": "d",
-      "to": "e",
-      "fromSide": "right",
-      "toSide": "bottom"
-    },
-    {
-      "id": "e4",
-      "from": "e",
-      "to": "f",
-      "fromSide": "right",
-      "toSide": "top"
-    },
-    {
-      "id": "e5",
-      "from": "c",
-      "to": "b",
+      "id": "design-gate1",
+      "from": "design",
+      "to": "gate1",
       "fromSide": "left",
-      "toSide": "top",
+      "toSide": "top"
+    },
+    {
+      "id": "gate1-design",
+      "from": "gate1",
+      "to": "design",
+      "fromSide": "right",
+      "toSide": "bottom",
       "label": "changes",
       "variant": "dashed"
     },
     {
-      "id": "e6",
-      "from": "e",
-      "to": "d",
-      "fromSide": "left",
-      "toSide": "top",
+      "id": "gate1-build",
+      "from": "gate1",
+      "to": "build",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "id": "build-pr",
+      "from": "build",
+      "to": "pr",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "pr-gate2",
+      "from": "pr",
+      "to": "gate2",
+      "fromSide": "bottom",
+      "toSide": "right"
+    },
+    {
+      "id": "gate2-build",
+      "from": "gate2",
+      "to": "build",
+      "fromSide": "top",
+      "toSide": "bottom",
       "label": "changes",
       "variant": "dashed"
+    },
+    {
+      "id": "gate2-deploy",
+      "from": "gate2",
+      "to": "deploy",
+      "fromSide": "bottom",
+      "toSide": "left"
     }
   ],
   "boundaries": [
@@ -162,18 +250,29 @@
       "kind": "region",
       "label": "Maintainer",
       "wraps": [
-        "a",
-        "c",
-        "e"
+        "idea",
+        "go",
+        "gate1",
+        "gate2"
       ],
       "pad": 20
     },
     {
       "kind": "region",
-      "label": "Claude",
+      "label": "Claude Projects",
       "wraps": [
-        "b",
-        "d"
+        "open",
+        "design",
+        "build"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "GitHub",
+      "wraps": [
+        "issue",
+        "pr"
       ],
       "pad": 20
     }
