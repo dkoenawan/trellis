@@ -135,12 +135,22 @@ class Onboard(Sample):
     def test_it_counts_only_the_words_a_reader_sees(self):
         self.write({f"{DESIGN}/{name}": "" for name in NAMES})
         self.write({f"{DESIGN}/01-about.md": "# One two\n\n| three | four |\n|---|:--:|\n| **five** | [six](https://a.b/c d) |\n"
-                                             '<img alt="not seen" src="x.svg">\n',
+                                             '<img alt="not seen" src="x.svg">\n\n- **seven**, `eight`\n',
                     f"{DESIGN}/08-decisions.md": "decisions are not counted\n"})
-        self.assertEqual(self.run_block(self.block("| wc -w")).strip(), "7")
+        self.assertEqual(self.run_block(self.block("| wc -w")).strip(), "9")
 
     def test_it_reads_the_merge_rule_back(self):
-        self.assertRegex(self.block("rulesets"), r"EOT\ngh api repos/OWNER/REPO/rulesets --jq .*enforcement")
+        after = self.block("rulesets").split("\nEOT\n")[1]
+        find, read = re.findall(r"--jq '([^']*)'", after)
+        rules = [{"id": 1, "name": "other"}, {"id": 2, "name": "trellis-docs"}]
+        rule = {"enforcement": "active", "rules": [{"type": "deletion"}, {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "docs"}]}}]}
+        for filtered, sample, printed in ((find, rules, "2\n"), (read, rule, "active\ndocs\n")):
+            done = subprocess.run(["jq", "-r", filtered], input=json.dumps(sample), capture_output=True, text=True)
+            self.assertEqual(done.stdout, printed, done.stderr)
+
+    def test_an_open_pull_request_is_looked_for_before_a_branch(self):
+        text = (ROOT / "skills/onboard/SKILL.md").read_text()
+        self.assertLess(text.index("- **An open pull request is titled"), text.index("- **A `trellis-onboard` branch is listed"))
 
     def test_the_merge_rule_it_sends_is_json(self):
         script = self.block("rulesets")

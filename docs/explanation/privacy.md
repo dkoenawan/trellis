@@ -6,7 +6,7 @@
 
 - Names of private repositories, their issues, their designs, and private board names or numbers.
 - Home directory paths, machine user names and personal email addresses.
-- People's names. Write the role, such as the maintainer.
+- People's names in docs. Write the role, such as the maintainer. A licence, a credit and a commit author keep the name.
 - Client or employer information.
 - Secrets and tokens.
 
