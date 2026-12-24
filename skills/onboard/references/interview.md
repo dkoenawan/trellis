@@ -36,7 +36,7 @@ The session is done when the frontier is empty: every branch of the design tree 
 
 **The order wins over asking everything that is open.** Settle one topic before the next, even when a later question could already be asked. A topic can take several rounds.
 
-1. **What the project is:** the vision, every main part, the patterns, and what it will never be.
+1. **What the project is:** the vision, what it is meant to become, every main part, the patterns, and what it will never be.
 2. **Each part:** what it is for, how the person would know it works, and where it stops.
 3. **Limits and trade-offs:** money, time, private data, and what may break.
 
@@ -48,7 +48,7 @@ The session is done when the frontier is empty: every branch of the design tree 
 
 ### Ending
 
-- The person can say "wrap up". The vision and the parts still need their yes. Anything else they were asked and left is `Not agreed yet`.
+- The person can say "wrap up". The summary comes next, and the vision and the parts still need their yes. Anything else they were asked and left is `Not agreed yet`.
 - What you fill in yourself ends in `(proposed)`, and the last summary lists each one. That is how nothing is silently assumed.
 - The last round is that summary. Their yes to it is the confirmation grilling waits for.
 

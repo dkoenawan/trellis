@@ -11,7 +11,7 @@
 | **Domains first** | Capabilities are grouped by the maintainer's work, and each thing has one name everywhere | Capabilities named after a tool |
 | **Opinionated** | Every project follows the same [documentation](../../reference/documentation-standard.md) and [design](../../reference/solution-design-standard.md) standards, one [way to build](../../reference/good-code.md) for each part it has, and one way to review | A layout or stack chosen afresh for each project |
 | **Reviewable in minutes** | A summary comes first, with a picture where something moves, because time is short (C1) | A pull request that needs an evening |
-| **Rule plus check** | Claude reads each rule and an automated check tests it, because Claude can miss an instruction, and Claude Projects do not enforce theirs (C3) | A rule that nothing checks |
+| **Rule plus check** | Claude reads each rule and an automated check tests it, because Claude can miss an instruction, and Claude Projects do not enforce theirs (C3) | Relying on a rule alone when a check is possible |
 | **Fold in** | A borrowed skill's output is moved into the standard's own places | Output left where the skill puts it |
 
 ## Patterns

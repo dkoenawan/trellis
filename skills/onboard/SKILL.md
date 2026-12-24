@@ -30,7 +30,8 @@ Take the first that fits:
 - **The last heading is `## Round N`:** that round is waiting. Switch to `trellis-onboard`. If the person has now answered it, save the answers as step 4 shows, read what step 3 names and go on with step 4. If not, send the round again and wait.
 - **The last heading is `## Answers N`:** switch to `trellis-onboard`, read what step 3 names and go on with step 4.
 - **The last heading is `## Agreed`:** asking is over. Switch to `trellis-onboard` and carry on where the branch stopped, from step 5.
-- **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered. With no saved file and no commit of its own, nothing is agreed: go to step 3.
+- **The person pasted earlier rounds and answers:** treat them as the saved file, and go by the same cases.
+- **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered. If it has commits or changes of its own, carry on from there. With neither, and no rounds saved or pasted, nothing is agreed: go to step 3.
 - **`onboarded`:** do not onboard again. Run the check in step 3, tell the person only what has drifted, and stop.
 - **`not onboarded`, but `trellis.yml` exists:** it belongs to something else. Tell the person and stop.
 
@@ -92,20 +93,25 @@ Also list what **does not fit:** each file or folder, and where its content woul
 
 ## 4. Ask, in rounds, until agreed
 
-Read [how to ask](references/interview.md) now, before you write a question. **Write nothing in the repository until the person agrees the vision and the parts.**
+Read [how to ask](references/interview.md) now, before you write a question. **Write nothing in the repository until the person says yes to the last summary,** which holds the vision and the parts.
 
 **Round 1 is what the project is.** Before its questions, show:
 
 1. **The vision,** in one sentence, with the line it rests on and the file that line is in.
-2. **Every main part,** one line each, marked built, partly or planned. A main part is something the project looks after, in the project's own words. It is not a piece of its software, such as the API or the database: the design calls the main parts domains, and `05` keeps the software parts. A part that is only planned, or named only in `CLAUDE.md` or a design file, still counts.
+2. **Every main part,** one line each, marked built, partly or planned. A main part is something the project looks after, in the project's own words. It is not a piece of its software, such as the API or the database: the design calls the main parts domains, and `05` keeps the software parts. A part that is only planned, or named only in `CLAUDE.md` or a design file, still counts. **Use the project's own names, and do not regroup them.** Where its files name or lay out the things it keeps, or does for someone, list each one on its own line, even when it is small or shares its code with another. A broader part of your own hides what is missing from it. The person can merge them.
 3. **The patterns,** each with where it shows. A pattern is an established way to structure software or knowledge, under its [known name](${CLAUDE_PLUGIN_ROOT}/docs/reference/solution-design-standard.md#what-counts-as-a-pattern). Never coin one. With none, say so.
 4. What else you took from the docs as given, such as who it is for, and what does not fit, in a few lines.
 
-Then ask the round's questions. Ask **which part is missing or wrongly named**, not whether the list is right.
+Then ask the round's questions. Always include these four, each as its own question:
+
+1. Is the vision right?
+2. What is the project meant to become? The files show what was built, and the aim may have moved past them. Recommend your best reading.
+3. **Which part is missing or wrongly named?** Do not ask whether the list is right. Under the question, say what you left out or were unsure of, so there is something to correct.
+4. What will it never be?
 
 **Each later round** follows from the answers, in the order [how to ask](references/interview.md) gives: each part, then limits and trade-offs. Carry on until nothing is open.
 
-**The last round is the summary of what will be written:** the vision, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. If they have already agreed the vision and the parts and say "wrap up", that is the yes.
+**The last round is the summary of what will be written:** the vision, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. Only a yes to the summary is agreement, so send it even when they have already agreed the vision and the parts.
 
 End every round with: "Answer here. To answer in a new session, start it in this folder with `/trellis:onboard` and your answers."
 
@@ -118,7 +124,7 @@ cat > "$(git rev-parse --git-path trellis-onboard.md)" <<'EOT'
 EOT
 ```
 
-Add everything later to it the same way, under its own heading: the person's answers as `## Answers 1` in their words, the next message as `## Round 2`, and after their yes to the summary, `## Agreed`.
+Add everything later to it the same way, under its own heading: the person's answers as `## Answers 1` in their words, the next message as `## Round 2`, and after their yes to the summary, `## Agreed`. Write each heading alone on its line, exactly so. No line inside a saved message may start with `## Round`, `## Answers` or `## Agreed`, or a later session reads it as the state.
 
 ```bash
 cat >> "$(git rev-parse --git-path trellis-onboard.md)" <<'EOT'
@@ -137,7 +143,7 @@ If a save is refused, do not save it anywhere else. End the round with this inst
 
 ## 5. Switch on the check
 
-Only once the person has agreed the vision and the parts. Add the workflow:
+Only after the person's yes to the last summary. Add the workflow:
 
 ```bash
 mkdir -p .github/workflows && test ! -e .github/workflows/trellis.yml && awk '/^```yaml$/{f=1;next} f&&/^```$/{exit} f' "${CLAUDE_PLUGIN_ROOT}/docs/reference/docs-check.md" > .github/workflows/trellis.yml
@@ -180,7 +186,7 @@ wc -w docs/explanation/solution-design/0[1-79]*.md
 
 The nine files should read in about ten minutes. Aim for about 2,000 words besides the decisions. Over 2,300, cut what the code already says and what is said twice.
 
-Its reviewer needs the agreed summary. Give it the path that `git rev-parse --git-path trellis-onboard.md` prints.
+Its reviewer needs the agreed summary. Give it the path that `git rev-parse --git-path trellis-onboard.md` prints, or the summary itself if it was not saved.
 
 When `document` is done, come back here for step 8.
 

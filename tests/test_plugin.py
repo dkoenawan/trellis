@@ -143,7 +143,7 @@ class Evals(unittest.TestCase):
 
     def test_each_case_builds_its_repository_and_has_graders(self):
         cases = sorted(p.parent for p in (ROOT / "evals").glob("*/case.yaml"))
-        self.assertEqual(len(cases), 4)
+        self.assertEqual(len(cases), 5)
         for case in cases:
             with self.subTest(case.name), tempfile.TemporaryDirectory() as folder:
                 self.assertIn(f"name: {case.name}\n", (case / "case.yaml").read_text())

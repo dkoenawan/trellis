@@ -92,4 +92,4 @@ Gate 2 at the pull request, and deploy on merge, are (proposed).
 | **F3.3** | Put the rule in Trellis's own standard, so it reaches every project | T4 |
 | **F3.4** | Open one pull request | T3, T6 |
 
-**Also meets:** N1 to N4. **Patterns:** P1, P5.
+**Also meets:** N1 to N4. **Patterns:** P1.
