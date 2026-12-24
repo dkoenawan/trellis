@@ -66,7 +66,7 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 | **F2.3** | Update the docs and decisions in the same pull request | T4 |
 | **F2.4** | Open a pull request that waits for the maintainer | T3, T6 |
 | **F2.7** | Deploy the change in the project's own way | T1 |
-| **F2.5** | Show the week's changes on one page | T4 |
+| **F2.5** | Show the week's changes on one page. Parked (D25) | T4 |
 
 One feature at a time per project (D21). Gate 2 at the pull request, then deploy, is (proposed).
 

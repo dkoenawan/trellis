@@ -25,7 +25,7 @@ What is wrong or undecided now.
 - The guards are missing until T6 is carried over, so merges and privacy rely on the rule alone.
 - On a private repository without a paid plan, a failed check does not stop a merge (C4).
 - The way to review is not written down yet, and [good code](../../reference/good-code.md) is only part agreed.
-- Where the weekly page (F2.5) lives is undecided, and parking it is (proposed). It cannot be public.
+- Where the parked weekly page (F2.5) would live is undecided. It cannot be public.
 - Open for F2: the pull request as gate 2, deploy on merge, real use before review, parallel features and architecture types.
 - Setting up the environment (F4) and closing a project (F5) are named but not designed.
 - Whether Trellis should hold work back when usage runs low is undecided (C2).
