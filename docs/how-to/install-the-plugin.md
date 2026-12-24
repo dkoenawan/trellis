@@ -27,7 +27,7 @@ claude plugin eval . --model sonnet --scaffold --allow-tools Write Edit Bash
 
 Then raise `version` in `.claude-plugin/plugin.json` and merge it, for any change to the skills, the check or the standards that your sessions should get. Projects run the check from `main`, so until then a session can hold older rules than the check that tests them.
 
-Not yet tried from a Claude account: whether a new version arrives by itself. If it does not, select **Check for updates** on the Plugins page.
+With **Sync automatically** on, a new version arrives by itself. Start a new session to use it. If it has not arrived, select **Check for updates** on the Plugins page.
 
 ## Remove it
 

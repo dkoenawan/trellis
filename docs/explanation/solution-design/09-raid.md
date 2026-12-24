@@ -16,7 +16,6 @@ What the design takes as true, and has not tested.
 
 - Plugin hooks run in a Claude Project's cloud sessions. T6 depends on this if it is built as a hook.
 - Borrowed skills work as they come, with their output folded in afterwards.
-- A plugin on the maintainer's account reaches every project and picks up updates (D10).
 
 ## Issues
 
@@ -25,8 +24,9 @@ What is wrong or undecided now.
 - Only Trellis runs the check (T5) so far, so other projects can drift.
 - The guards are missing until T6 is carried over, so merges and privacy rely on the rule alone.
 - On a private repository without a paid plan, a failed check does not stop a merge (C4).
-- The "One standard" principle promises one default stack and one way to review. The stack is only proposed, and the way to review is not written down yet.
-- Where the weekly page (F2.5) lives is undecided. It covers private projects, so it cannot be public.
+- The way to review is not written down yet, and [good code](../../reference/good-code.md) is only part agreed.
+- Where the weekly page (F2.5) lives is undecided, and parking it is (proposed). It cannot be public.
+- Open for F2: the pull request as gate 2, deploy on merge, real use before review, parallel features and architecture types.
 - Setting up the environment (F4) and closing a project (F5) are named but not designed.
 - Whether Trellis should hold work back when usage runs low is undecided (C2).
 

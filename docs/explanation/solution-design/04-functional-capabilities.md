@@ -51,20 +51,24 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 
 ### F2. Deliver a change (SDLC)
 
-**What it can do:** take an idea to a merged pull request, with the docs and decisions updated in the same pull request.
+**What it can do:** take one [feature](../../reference/solution-design-standard.md#what-counts-as-an-epic-and-a-feature) from requirements to design, build, test and deploy, with its docs and decisions updated in the same pull request.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="drawings/04-deliver-a-change-dark.svg">
-  <img alt="The maintainer brings an idea. Claude asks questions and drafts the issues. The maintainer agrees what done means. Claude builds until the checks pass. The maintainer reviews and merges, or asks for changes." src="drawings/04-deliver-a-change-light.svg">
+  <img alt="Claude designs an idea. Gate 1: the maintainer agrees. Claude builds and tests. Gate 2: the maintainer merges. Then deploy. Either gate can send it back." src="drawings/04-deliver-a-change-light.svg">
 </picture>
 
 | | It must | Also needs |
 |---|---|---|
-| **F2.1** | Turn an idea into issues that say what done means | T2, T3, T4 |
-| **F2.2** | Build until the checks pass | T2, T5 |
+| **F2.1** | Turn an idea into a brief on the issue: problem, design and what done means | T2, T3, T4 |
+| **F2.6** | Build only from a brief the maintainer agreed | T3, T4 |
+| **F2.2** | Build and test until the checks pass | T2, T5 |
 | **F2.3** | Update the docs and decisions in the same pull request | T4 |
 | **F2.4** | Open a pull request that waits for the maintainer | T3, T6 |
+| **F2.7** | Deploy the change in the project's own way | T1 |
 | **F2.5** | Show the week's changes on one page | T4 |
+
+One feature at a time per project (D21). Gate 2 at the pull request, then deploy, is (proposed).
 
 **Also meets:** N1 to N4. **Patterns:** P1, P2, P3.
 

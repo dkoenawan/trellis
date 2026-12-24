@@ -29,9 +29,9 @@
     {
       "id": "b",
       "type": "external",
-      "label": "Ask questions",
+      "label": "Design",
       "icon": "none",
-      "sublabel": "draft the issues",
+      "sublabel": "ask, then draw it",
       "pos": [
         190,
         210
@@ -44,9 +44,9 @@
     {
       "id": "c",
       "type": "frontend",
-      "label": "Agree",
+      "label": "Gate 1",
       "icon": "none",
-      "sublabel": "what done means",
+      "sublabel": "agree the brief",
       "pos": [
         350,
         50
@@ -59,9 +59,9 @@
     {
       "id": "d",
       "type": "external",
-      "label": "Build",
+      "label": "Build and test",
       "icon": "none",
-      "sublabel": "until the checks pass",
+      "sublabel": "until checks pass",
       "pos": [
         510,
         210
@@ -74,12 +74,27 @@
     {
       "id": "e",
       "type": "frontend",
-      "label": "Review",
+      "label": "Gate 2",
       "icon": "none",
-      "sublabel": "and merge",
+      "sublabel": "review and merge",
       "pos": [
         670,
         50
+      ],
+      "size": [
+        190,
+        60
+      ]
+    },
+    {
+      "id": "f",
+      "type": "external",
+      "label": "Deploy",
+      "icon": "none",
+      "sublabel": "the project's way",
+      "pos": [
+        830,
+        210
       ],
       "size": [
         190,
@@ -119,10 +134,26 @@
     {
       "id": "e4",
       "from": "e",
-      "to": "d",
-      "label": "ask for changes",
+      "to": "f",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "e5",
+      "from": "c",
+      "to": "b",
       "fromSide": "left",
       "toSide": "top",
+      "label": "changes",
+      "variant": "dashed"
+    },
+    {
+      "id": "e6",
+      "from": "e",
+      "to": "d",
+      "fromSide": "left",
+      "toSide": "top",
+      "label": "changes",
       "variant": "dashed"
     }
   ],
