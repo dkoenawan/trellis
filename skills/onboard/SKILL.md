@@ -184,7 +184,7 @@ Before `document`'s review step, count the words:
 wc -w docs/explanation/solution-design/0[1-79]*.md
 ```
 
-The nine files should read in about ten minutes. Aim for about 2,000 words besides the decisions. Over 2,300, cut what the code already says and what is said twice.
+The nine files should read in about ten minutes. Aim for about 2,000 words besides the decisions. Over 2,300, cut what the code already says and what is said twice, and count again before the review.
 
 Its reviewer needs the agreed summary. Give it the path that `git rev-parse --git-path trellis-onboard.md` prints, or the summary itself if it was not saved.
 

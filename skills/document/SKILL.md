@@ -71,7 +71,7 @@ Use the project's default branch if it is not `main`. Fix every failure, and rea
 The check tests shape, not truth, so a passing check does not finish the work.
 
 - **A new or rewritten page:** start a fresh subagent that has not seen your reasoning. Ask it whether each claim is true of the code, the page is one type, it answers its reader, and on a public project, whether it gives away anything private. Fix what it finds. If you cannot start one, review the page yourself and say so.
-- **A new or rewritten design:** the same reviewer also says what is missing, so tell it to work in this order. First read the README, `CLAUDE.md`, the files they point to and, after an onboarding, the agreed summary, and list the main parts and patterns those name. Only then open the design. Report every part or pattern that is missing from it, and name every pattern in it that could not be looked up elsewhere.
+- **A new or rewritten design:** the same reviewer also says what is missing, so tell it to work in this order. First read the README, `CLAUDE.md`, the files they point to and, after an onboarding, the agreed summary, and list the main parts and patterns those name. Main parts are the things the project looks after, not its software: list each under the project's own name. Only then open the design, and mark each one found or missing in `01` and in `04`. Report every part or pattern that is missing, and name every pattern in it that could not be looked up elsewhere.
 - **A small edit:** reread it against the diff yourself.
 
 ## 8. Hand over
