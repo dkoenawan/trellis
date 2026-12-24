@@ -9,7 +9,7 @@
 | **Light harness** | Claude Code and Claude Projects run the work | Our own runner, scheduler, threads or memory |
 | **Borrow first** | Skills that others maintain do the work, with credit. Trellis says what the result must look like | Writing a skill when a good one exists |
 | **Domains first** | Capabilities are grouped by the maintainer's work, and each thing has one name everywhere | Capabilities named after a tool |
-| **One standard** | Every project follows the same [documentation](../../reference/documentation-standard.md) and [design](../../reference/solution-design-standard.md) standards, one [default stack](../../reference/good-code.md) and one way to review | A special layout for one project |
+| **Opinionated** | Every project follows the same [documentation](../../reference/documentation-standard.md) and [design](../../reference/solution-design-standard.md) standards, one [way to build](../../reference/good-code.md) for each part it has, and one way to review | A layout or stack chosen afresh for each project |
 | **Reviewable in minutes** | A summary comes first, with a picture where something moves, because time is short (C1) | A pull request that needs an evening |
 
 Domains first comes from [domain-driven design](https://www.thoughtworks.com/en-au/insights/blog/evolutionary-architecture/domain-driven-design-in-10-minutes-part-one). Every project uses its way of dividing and naming the work. Its code patterns, such as entities and aggregates, are for projects with complex business rules. Trellis has none.

@@ -25,7 +25,7 @@ Principles come before capabilities because the capabilities follow them. Archit
 
 ## What counts as a domain
 
-**It looks after one thing and follows it from start to end.** In Trellis, Delivery looks after a change, from idea to merged.
+**It looks after one thing and follows it from start to end.** In Trellis, Delivery looks after a change, from idea to deployed.
 
 - A second domain needs a different thing to look after. A small project can have one.
 - Its name, and the names inside it, are the words people use for the work. Docs, issues and code use the same words.
@@ -37,6 +37,22 @@ Principles come before capabilities because the capabilities follow them. Archit
 - "Draft a ticket" is too small. It is a step in a longer journey.
 - "Nothing merges by surprise" has no journey. It is a non-functional requirement, so it goes in `07-non-functional-requirements.md`.
 - "SDLC" names a method. "Deliver a change" names what the person gets, and the SDLC is its journey.
+
+## What counts as an epic and a feature
+
+**An epic is one business capability, which is a functional capability of the design. A feature is one complete set of its functional requirements.** Work is planned and reviewed this way. For example, in a library app:
+
+| | What it is | In the example |
+|---|---|---|
+| **Epic** | One business capability | Borrow a book |
+| **Feature** | One complete set of functional requirements | See what I have on loan |
+| **Inside the feature** | Everything it needs to work | The page, the API, the database and the what-ifs, such as having no loans |
+| **Pull request** | One whole feature, with its docs | The maintainer tries it on a real loan, then merges |
+
+- A feature is never split by layer. A database with nothing that uses it is not a feature.
+- A feature too big to review in one sitting is narrowed by what the person can do: see current loans before past ones. Each still works through every layer it needs.
+- A feature can be about a non-functional requirement instead.
+- An epic does not have to be finished.
 
 ## What counts as a requirement
 

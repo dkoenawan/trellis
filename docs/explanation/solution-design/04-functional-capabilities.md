@@ -51,20 +51,26 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 
 ### F2. Deliver a change (SDLC)
 
-**What it can do:** take an idea to a merged pull request, with the docs and decisions updated in the same pull request.
+**What it can do:** take one [feature](../../reference/solution-design-standard.md#what-counts-as-an-epic-and-a-feature) from requirements to design, build, test and deploy, with its docs and decisions updated in the same pull request.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="drawings/04-deliver-a-change-dark.svg">
-  <img alt="The maintainer brings an idea. Claude asks questions and drafts the issues. The maintainer agrees what done means. Claude builds until the checks pass. The maintainer reviews and merges, or asks for changes." src="drawings/04-deliver-a-change-light.svg">
+  <img alt="Lanes for the maintainer, Claude Projects and GitHub. The maintainer brings an idea and Claude opens a feature issue on GitHub. The maintainer says go and Claude designs it, back and forth until gate 1 agrees the brief. Claude builds, tests and opens a pull request. At gate 2 the maintainer merges it or sends it back. Then deploy; doing that on merge is proposed." src="drawings/04-deliver-a-change-light.svg">
 </picture>
 
 | | It must | Also needs |
 |---|---|---|
-| **F2.1** | Turn an idea into issues that say what done means | T2, T3, T4 |
-| **F2.2** | Build until the checks pass | T2, T5 |
+| **F2.1** | Turn an idea into a brief on the issue: problem, design and what done means | T2, T3, T4 |
+| **F2.6** | Build only from a brief the maintainer agreed | T3, T4 |
+| **F2.2** | Build and test until the checks pass | T2, T5 |
 | **F2.3** | Update the docs and decisions in the same pull request | T4 |
 | **F2.4** | Open a pull request that waits for the maintainer | T3, T6 |
-| **F2.5** | Show the week's changes on one page | T4 |
+| **F2.7** | Deploy the change in the project's own way | T1 |
+| **F2.5** | Show the week's changes on one page. Parked (D25) | T4 |
+
+Talk happens in the Claude Project. The epic, feature, brief and pull request are kept on GitHub. The maintainer starts each feature by hand by saying go in the project chat, which is not a gate. Its card goes to **Ready**, meaning ready to design, then **Design**. A scheduled run will pick up the next feature later, once the maintainer is comfortable. One feature at a time per project (D21).
+
+Gate 2 at the pull request, and deploy on merge, are (proposed).
 
 **Also meets:** N1 to N4. **Patterns:** P1, P2, P3.
 
