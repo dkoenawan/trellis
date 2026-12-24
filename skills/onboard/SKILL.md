@@ -18,9 +18,12 @@ grep -qsE "^[ -]*uses: *[\"']?(dkoenawan/trellis/check@|\./check[\"']?[[:space:]
 git fetch -q origin 2>/dev/null
 git branch --show-current
 git branch -a --list '*trellis-onboard'
+gh pr list --state open --search '"Onboard to Trellis" in:title' --json url,headRefName,isCrossRepository --jq 'map(select(.isCrossRepository | not))'
 ls .github/workflows/trellis.yml 2>/dev/null
 cat "$(git rev-parse --git-path trellis-onboard.md)" 2>/dev/null
 ```
+
+**In a cloud thread you were given a branch: use it wherever this says `trellis-onboard`.** Until it holds commits of yours, saved rounds or changes, no `trellis-onboard` branch is there yet. A half-done onboarding may be on another thread's branch, so its pull request matters: `[]` means none is open, and an error from `gh` means the lookup did not happen, so look with your GitHub tools. A pull request from a fork is not an onboarding.
 
 The saved file records the asking. Its **last heading** of the form `## Round N`, `## Answers N` or `## Agreed` says where it stands.
 
@@ -31,6 +34,7 @@ Take the first that fits:
 - **The last heading is `## Answers N`:** switch to `trellis-onboard`, read what step 3 names and go on with step 4.
 - **The last heading is `## Agreed`:** asking is over. Switch to `trellis-onboard` and carry on where the branch stopped, from step 5.
 - **The person pasted earlier rounds and answers:** treat them as the saved file, and go by the same cases.
+- **An open pull request is titled "Onboard to Trellis":** an onboarding is under way. Work from its branch, or merge that branch into the one you were given, and carry on there. Do not open a second one: push your commits to its branch (`git push origin HEAD:BRANCH`). Only if that is refused, open one from your branch and ask the person to close the old one.
 - **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered. If it has commits or changes of its own, carry on from there. With neither, and no rounds saved or pasted, nothing is agreed: go to step 3.
 - **`onboarded`:** do not onboard again. Run the check in step 3, tell the person only what has drifted, and stop.
 - **`not onboarded`, but `trellis.yml` exists:** it belongs to something else. Tell the person and stop.
@@ -59,6 +63,8 @@ Then branch from the default branch. With no remote, leave out the fetch and the
 git fetch origin && git switch --no-track -c trellis-onboard origin/DEFAULT_BRANCH
 ```
 
+In a cloud thread, stay on the branch you were given.
+
 ## 3. Compare
 
 Change nothing yet. First see what the check says. It fails on a project that is not onboarded, and that list is the start of the gap:
@@ -86,10 +92,10 @@ grep -n "Not agreed yet" "${CLAUDE_PLUGIN_ROOT}"/skills/document/assets/solution
 Decide now how **each line** gets filled:
 
 - **The code or the docs answer it.** Take it from them, also where the README and the code disagree.
-- **Only the person can decide it,** and nothing written does: the problem, the goals and how to check them, what it will not do, the constraints in `02`, and any other choice that changes the design. These you ask.
+- **Only the person can decide it,** and nothing written does: the problem, the goals and how to check them, what it will not do, the constraints in `02`, and any other choice that changes the design. These you ask. **If the project holds data about people,** also ask how long it is kept, for `07`, and where agents may work on it, for the constraints in `02`. If they wrap up before you asked, both stay `Not agreed yet`.
 - **Everything else you suggest yourself,** ending in `(proposed)`, or `Does not apply` and why. Targets for speed, cost, security and failure in `07` are usually these. Never make up a reason: a decision with none on record says `Not recorded`.
 
-Also list what **does not fit:** each file or folder, and where its content would go.
+Also list what **does not fit:** each file or folder, and where its content would go. Architecture notes in a long `CLAUDE.md` do not fit either: list them, and the design file each belongs in. Leave them where they are.
 
 ## 4. Ask, in rounds, until agreed
 
@@ -114,6 +120,8 @@ Then ask the round's questions. Always include these four, each as its own quest
 **The last round is the summary of what will be written:** the vision, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. Only a yes to the summary is agreement, so send it even when they have already agreed the vision and the parts.
 
 End every round with: "Answer here. To answer in a new session, start it in this folder with `/trellis:onboard` and your answers."
+
+A cloud thread's saved file does not reach the next thread, so there end with this instead: "Answer here. To answer in a new thread, paste these questions and your earlier answers too."
 
 Save each round where git does not track it, so a new session can read it. Then send it. The first round starts the file:
 
@@ -181,10 +189,10 @@ The exceptions from step 5 are agreed as part of onboarding, so they stay.
 Before `document`'s review step, count the words:
 
 ```bash
-wc -w docs/explanation/solution-design/0[1-79]*.md
+sed -E 's/<[^>]*>//g; s/\]\([^)]*\)/]/g; s/^[[:space:]]*[-+] //; s/[][`*]//g; s/[|#>]|:?-{3,}:?/ /g' docs/explanation/solution-design/0[1-79]*.md | wc -w
 ```
 
-The nine files should read in about ten minutes. Aim for about 2,000 words besides the decisions. Over 2,300, cut what the code already says and what is said twice, and count again before the review.
+That counts the words a reader sees, without table borders, tags or link addresses. The nine files should read in about ten minutes. Aim for about 2,000 words besides the decisions. Over 2,300, cut what the code already says and what is said twice, and count again before the review.
 
 Its reviewer needs the agreed summary. Give it the path that `git rev-parse --git-path trellis-onboard.md` prints, or the summary itself if it was not saved.
 
@@ -194,16 +202,17 @@ When `document` is done, come back here for step 8.
 
 Run the check as `document` shows, and the project's own tests if it has them, as some test their docs. Then read the whole diff. On a public repository, look for anything private, in the person's answers too.
 
-Commit with the identity and rules the project already has, and change no git setting. On a public repository the email must be a GitHub `noreply` address: if it is not, stop and ask.
+Commit with the identity and rules the project already has, and change no git setting. **In a cloud thread, commit with the maintainer as author** (`--author`, with their GitHub `noreply` address, as their own commits show it) and leave the committer as it is. On a public repository the author email must be a GitHub `noreply` address: if it is not, stop and ask.
 
 ```bash
 git push -u origin trellis-onboard
 ```
 
-Open **one** pull request. Make it a draft if the check or a test fails, or an answer or a drawing is missing. It says, briefly:
+Open **one** pull request, titled "Onboard to Trellis". Make it a draft if the check or a test fails, or an answer or a drawing is missing. It says, briefly:
 
+- What the check's result means. **A red check may only be waiting for the person's answers. A green one says the docs have the right shape, and nothing about whether what they say is right.**
 - Read `02` first, then the rest.
-- What does not fit, where it would go, and the issue for each.
+- What does not fit, where it would go, and its issue if it has one.
 - The questions still open, and what else is left.
 - That `trellis.yml` is new, so read it.
 
@@ -229,6 +238,8 @@ gh api -X POST repos/OWNER/REPO/rulesets --input - <<'EOT'
    "strict_required_status_checks_policy": false,
    "required_status_checks": [{"context": "docs"}]}}]}
 EOT
+id=$(gh api repos/OWNER/REPO/rulesets --jq '.[] | select(.name == "trellis-docs") | .id')
+gh api "repos/OWNER/REPO/rulesets/$id" --jq '.enforcement, (.rules[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context)'
 ```
 
-A private repository without a paid plan cannot block a merge. If GitHub refuses, say why and leave it.
+**Read the rule back before you say it is on:** the last command must print `active` and `docs`. If GitHub refuses the rule, or it reads back as anything else, say it is not on and why. If you cannot read it back, say it is not confirmed, not that it is off. Either way, give the person the step to check or do: in the repository's Settings, under Rules, add a branch ruleset for the default branch that requires the status check `docs`. A private repository without a paid plan cannot block a merge at all: say so.

@@ -11,9 +11,9 @@ You need the [plugin](install-the-plugin.md), and access that lets Claude push t
 
 1. In Claude Code, type `/trellis:onboard` and the repository's name. In a Claude Project, ask for the repository to be onboarded to Trellis.
 2. Claude shows what it thinks the project is: the vision, every main part and the patterns, with the first round of questions. Say which part is missing or wrongly named. Each question has a recommended answer, and "yes" accepts it.
-3. Answer round by round. The questions move from what the project is, to each part, to limits and trade-offs. Say "wrap up" to stop early. To answer in a new session, start it in the same folder with `/trellis:onboard` and your answers.
+3. Answer round by round. The questions move from what the project is, to each part, to limits and trade-offs. Say "wrap up" to stop early. To answer in a new session, start it in the same folder with `/trellis:onboard` and your answers. A new cloud thread needs the questions and your earlier answers pasted in too.
 4. Claude sums up what you agreed, and lists what it filled in itself as `(proposed)`. Nothing is written until you say yes to that summary.
 5. Review the pull request. Start with `02-problem-and-goals.md`. An answer you left open shows as `Not agreed yet`, and the pull request stays a draft.
-6. Merge it, then say whether a failed check should block a merge. Blocking needs a public repository or a paid plan.
+6. Merge it, then say whether a failed check should block a merge. Blocking needs a public repository or a paid plan. Claude reads the rule back before it says it is on, and otherwise gives you the step to do yourself.
 
 Old folders that do not fit stay, each with an issue. Clearing them is a later pull request.
