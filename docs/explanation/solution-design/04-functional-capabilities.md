@@ -28,18 +28,18 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="drawings/04-onboard-a-project-dark.svg">
-  <img alt="The maintainer names the repository. Claude compares it with the standard. The maintainer answers what the code cannot say. Claude opens one pull request. The maintainer reviews and merges it, or asks for changes." src="drawings/04-onboard-a-project-light.svg">
+  <img alt="The maintainer names the repository. Claude shows what it thinks the project is. The maintainer answers round by round. Claude sums up what was agreed and the maintainer says yes. Claude writes one pull request. The maintainer reviews and merges it, or asks for changes." src="drawings/04-onboard-a-project-light.svg">
 </picture>
 
 | | It must | Also needs |
 |---|---|---|
 | **F1.1** | Compare the repository with the standard, and show what does not fit | T4 |
-| **F1.2** | Ask only what the code cannot say | T4 |
+| **F1.2** | Ask in rounds until the maintainer agrees the vision and the main parts, asking only what they alone can decide or confirm | T4 |
 | **F1.3** | Write the docs to the standard | T2, T4 |
 | **F1.4** | Switch on the checks | T3, T5 |
 | **F1.5** | Open one pull request | T3, T6 |
 
-**Also meets:** N1 to N6. **Patterns:** P1, P2, P3.
+**Also meets:** N1 to N6. **Patterns:** P1, P4, P5.
 
 ### F5. Close a project
 
@@ -72,7 +72,7 @@ Talk happens in the Claude Project. The epic, feature, brief and pull request ar
 
 Gate 2 at the pull request, and deploy on merge, are (proposed).
 
-**Also meets:** N1 to N4. **Patterns:** P1, P2, P3.
+**Also meets:** N1 to N4. **Patterns:** P1, P4, P5.
 
 ## Preferences
 
@@ -92,4 +92,4 @@ Gate 2 at the pull request, and deploy on merge, are (proposed).
 | **F3.3** | Put the rule in Trellis's own standard, so it reaches every project | T4 |
 | **F3.4** | Open one pull request | T3, T6 |
 
-**Also meets:** N1 to N4. **Patterns:** P1, P2.
+**Also meets:** N1 to N4. **Patterns:** P1.

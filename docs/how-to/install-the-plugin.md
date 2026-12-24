@@ -19,11 +19,19 @@ Drawings need Node and Chrome. Maps need [uv](https://docs.astral.sh/uv/), unles
 
 ## Release a change
 
-Before a release, run the three tasks in `evals/`, each with and without the plugin. It is 18 runs on your Claude subscription, and a skill that does no better than plain Claude is cut. The runs are sandboxed, so they need `bubblewrap` and `socat` on Linux, and Node and uv installed outside your home directory:
+Before a release, run the cases in `evals/`. Where `claude plugin eval` can sandbox, this runs each with and without the plugin, and a skill that does no better than plain Claude is cut. The runs need `bubblewrap` and `socat` on Linux, and Node and uv installed outside your home directory:
 
 ```sh
 claude plugin eval . --model sonnet --scaffold --allow-tools Write Edit Bash
 ```
+
+Where it cannot sandbox, which includes an Ubuntu machine that blocks `bubblewrap`, run them with `claude -p` instead. It runs each case once, with the plugin, in a throwaway folder, on your Claude subscription:
+
+```sh
+evals/run.sh
+```
+
+It grades nothing. For each case, read its `graders/` against the reply and the folder that the script prints. These runs are not sandboxed: Claude gets a short list of commands, and no GitHub sign-in.
 
 Then raise `version` in `.claude-plugin/plugin.json` and merge it, for any change to the skills, the check or the standards that your sessions should get. Projects run the check from `main`, so until then a session can hold older rules than the check that tests them.
 

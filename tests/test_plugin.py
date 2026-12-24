@@ -119,14 +119,15 @@ class Onboard(Sample):
         for name in NAMES:
             self.assertIn(f"{name}:", listed)
 
-    def test_a_new_session_reads_the_questions_that_were_saved(self):
+    def test_a_new_session_reads_the_rounds_that_were_saved(self):
         self.git("init", "-q")
         self.run_block(self.block("cat > \"$(git rev-parse --git-path"))
         saved = self.block("git branch --show-current").splitlines()[-1]
-        self.assertIn("the whole message", self.run_block(saved + "\n"))
+        self.assertRegex(self.run_block(saved + "\n"), r"^## Round 1\n\(the whole message")
         self.assertNotIn("## Answers", self.run_block(saved + "\n"))
         self.run_block(self.block("cat >> \"$(git rev-parse --git-path"))
-        self.assertRegex(self.run_block(saved + "\n"), r"(?s)the whole message.*\n## Answers\n")
+        headings = re.findall(r"^## .*$", self.run_block(saved + "\n"), re.M)
+        self.assertEqual(headings, ["## Round 1", "## Answers 1"])
         self.assertNotIn("trellis-onboard", subprocess.run(["git", "-C", str(self.root), "status", "--porcelain"], capture_output=True, text=True).stdout)
         self.run_block(self.block('rm -f "$(git rev-parse --git-path'))
         self.assertEqual(self.run_block(saved + " || true\n"), "")
@@ -142,7 +143,7 @@ class Evals(unittest.TestCase):
 
     def test_each_case_builds_its_repository_and_has_graders(self):
         cases = sorted(p.parent for p in (ROOT / "evals").glob("*/case.yaml"))
-        self.assertEqual(len(cases), 3)
+        self.assertEqual(len(cases), 5)
         for case in cases:
             with self.subTest(case.name), tempfile.TemporaryDirectory() as folder:
                 self.assertIn(f"name: {case.name}\n", (case / "case.yaml").read_text())

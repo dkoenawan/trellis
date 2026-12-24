@@ -29,7 +29,7 @@ docs/
 
 ## Drawings
 
-**Pages are Markdown, and their drawings are made with [Archify](https://github.com/tt-a1i/archify).** Each drawing is three files in a `drawings/` folder next to its page:
+**Pages are Markdown, and their drawings are made with [Archify](https://github.com/tt-a1i/archify) by default.** A maintainer can ask for another tool, such as Claude Design, or for no picture. A picture from another tool goes in `drawings/` as an image, with alt text and a link to its source. Each Archify drawing is three files in a `drawings/` folder next to its page:
 
 | File | What it is |
 |---|---|

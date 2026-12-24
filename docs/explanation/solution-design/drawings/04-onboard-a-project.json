@@ -16,7 +16,6 @@
       "type": "frontend",
       "label": "Name",
       "icon": "none",
-      "sublabel": "the repository",
       "pos": [
         30,
         50
@@ -24,14 +23,14 @@
       "size": [
         190,
         60
-      ]
+      ],
+      "sublabel": "the repository"
     },
     {
       "id": "b",
       "type": "external",
-      "label": "Compare",
+      "label": "Show",
       "icon": "none",
-      "sublabel": "with the standard",
       "pos": [
         190,
         210
@@ -39,14 +38,14 @@
       "size": [
         190,
         60
-      ]
+      ],
+      "sublabel": "what it thinks it is"
     },
     {
       "id": "c",
       "type": "frontend",
       "label": "Answer",
       "icon": "none",
-      "sublabel": "what the code cannot say",
       "pos": [
         350,
         50
@@ -54,14 +53,14 @@
       "size": [
         190,
         60
-      ]
+      ],
+      "sublabel": "round by round"
     },
     {
       "id": "d",
       "type": "external",
-      "label": "Open",
+      "label": "Sum up",
       "icon": "none",
-      "sublabel": "one pull request",
       "pos": [
         510,
         210
@@ -69,14 +68,14 @@
       "size": [
         190,
         60
-      ]
+      ],
+      "sublabel": "what was agreed"
     },
     {
-      "id": "e",
+      "id": "y",
       "type": "frontend",
-      "label": "Review",
+      "label": "Agree",
       "icon": "none",
-      "sublabel": "and merge",
       "pos": [
         670,
         50
@@ -84,7 +83,38 @@
       "size": [
         190,
         60
-      ]
+      ],
+      "sublabel": "say yes"
+    },
+    {
+      "id": "w",
+      "type": "external",
+      "label": "Write",
+      "icon": "none",
+      "pos": [
+        830,
+        210
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sublabel": "one pull request"
+    },
+    {
+      "id": "e",
+      "type": "frontend",
+      "label": "Review",
+      "icon": "none",
+      "pos": [
+        990,
+        50
+      ],
+      "size": [
+        190,
+        60
+      ],
+      "sublabel": "and merge"
     }
   ],
   "connections": [
@@ -112,17 +142,40 @@
     {
       "id": "e3",
       "from": "d",
-      "to": "e",
+      "to": "y",
       "fromSide": "right",
       "toSide": "bottom"
     },
     {
       "id": "e4",
-      "from": "e",
-      "to": "d",
-      "label": "ask for changes",
+      "from": "y",
+      "to": "w",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "id": "e5",
+      "from": "w",
+      "to": "e",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "e6",
+      "from": "c",
+      "to": "b",
       "fromSide": "left",
       "toSide": "top",
+      "label": "next round",
+      "variant": "dashed"
+    },
+    {
+      "id": "e7",
+      "from": "e",
+      "to": "w",
+      "fromSide": "left",
+      "toSide": "top",
+      "label": "ask for changes",
       "variant": "dashed"
     }
   ],
@@ -133,6 +186,7 @@
       "wraps": [
         "a",
         "c",
+        "y",
         "e"
       ],
       "pad": 20
@@ -142,7 +196,8 @@
       "label": "Claude",
       "wraps": [
         "b",
-        "d"
+        "d",
+        "w"
       ],
       "pad": 20
     }

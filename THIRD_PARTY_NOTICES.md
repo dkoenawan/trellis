@@ -30,7 +30,7 @@ SOFTWARE.
 
 ## grilling, by Matt Pocock
 
-`skills/onboard/references/interview.md` is a shortened and changed copy of [`skills/productivity/grilling`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling), under this licence:
+`skills/onboard/references/interview.md` holds a full copy, with additions after it, of [`skills/productivity/grilling`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling), under this licence:
 
 ```
 MIT License
