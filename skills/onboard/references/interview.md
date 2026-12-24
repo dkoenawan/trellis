@@ -42,7 +42,7 @@ The session is done when the frontier is empty: every branch of the design tree 
 
 ### What to ask
 
-- **Goals are outcomes, not features.** What is true for someone when it works, not what gets built.
+- **Goals are outcomes, not features.** What is true for someone when it works, not what gets built. How to check one can be the person's own judgement: if they say "I'm happy with it" is the test, write that.
 - **Never ask what the files answer.** State it, so it can be corrected. The vision, the parts and the patterns are the exception: what a project is changes faster than its files, so those the person confirms.
 - **List what does not fit the standard, and do not ask about it.**
 

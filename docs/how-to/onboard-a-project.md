@@ -14,6 +14,6 @@ You need the [plugin](install-the-plugin.md), and access that lets Claude push t
 3. Answer round by round. The questions move from what the project is, to each part, to limits and trade-offs. Say "wrap up" to stop early. To answer in a new session, start it in the same folder with `/trellis:onboard` and your answers.
 4. Claude sums up what you agreed, and lists what it filled in itself as `(proposed)`. Nothing is written until you say yes to that summary.
 5. Review the pull request. Start with `02-problem-and-goals.md`. An answer you left open shows as `Not agreed yet`, and the pull request stays a draft.
-6. Merge it, then say whether a failed check should block a merge. Blocking needs a public repository or a paid plan.
+6. Merge it, then say whether a failed check should block a merge. Blocking needs a public repository or a paid plan. Claude reads the rule back before it says it is on, and otherwise gives you the step to do yourself.
 
 Old folders that do not fit stay, each with an issue. Clearing them is a later pull request.

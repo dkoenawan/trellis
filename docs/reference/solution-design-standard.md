@@ -77,6 +77,8 @@ Principles come before capabilities because the capabilities follow them. Archit
 - Every file keeps its number and name. One that does not apply says so in a line.
 - Constraints keep their own heading and numbers. A file they shape names them, as in "a 20-minute review (C1)".
 - Every principle rules something out. One that never says no is a slogan.
+- A goal's check is whatever the maintainer says shows it. Their own judgement, such as "I am happy with it", counts if they say so.
+- The word count is of what a reader sees, not of table borders, tags or link addresses.
 - Every functional capability names a goal, every functional requirement names the technical capabilities it needs, and every technical one names what it supports.
 - A project lists its own principles and links to Trellis's. It does not copy them.
 - The parts are the project's own. Trellis has a model, a harness, skills and guardrails. A web application might have a front end, an API and a database.

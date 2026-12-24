@@ -132,6 +132,16 @@ class Onboard(Sample):
         self.run_block(self.block('rm -f "$(git rev-parse --git-path'))
         self.assertEqual(self.run_block(saved + " || true\n"), "")
 
+    def test_it_counts_only_the_words_a_reader_sees(self):
+        self.write({f"{DESIGN}/{name}": "" for name in NAMES})
+        self.write({f"{DESIGN}/01-about.md": "# One two\n\n| three | four |\n|---|:--:|\n| **five** | [six](https://a.b/c d) |\n"
+                                             '<img alt="not seen" src="x.svg">\n',
+                    f"{DESIGN}/08-decisions.md": "decisions are not counted\n"})
+        self.assertEqual(self.run_block(self.block("| wc -w")).strip(), "7")
+
+    def test_it_reads_the_merge_rule_back(self):
+        self.assertRegex(self.block("rulesets"), r"EOT\ngh api repos/OWNER/REPO/rulesets --jq .*enforcement")
+
     def test_the_merge_rule_it_sends_is_json(self):
         script = self.block("rulesets")
         body = json.loads(script.split("<<'EOT'\n")[1].split("\nEOT")[0])
