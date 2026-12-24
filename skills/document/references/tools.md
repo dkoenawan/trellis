@@ -22,6 +22,7 @@ export ARCHIFY_UPDATE_CHECK_DISABLED=1
 
 Read `$ARCHIFY/SKILL.md` for the source format only: make no HTML page and no `.archify/` folder, and keep just the three files the standard names. Export with the command in the [documentation standard](../../../docs/reference/documentation-standard.md#drawings). It needs Node and Chrome.
 
+- **In the drawing of the main parts, hide the legend** (`"legend": {"mode": "hidden"}`) and say built, partly or planned under each name. Archify's types and legend name pieces of software, and a main part is not one.
 - **Cite code in an architecture drawing of the solution design.** Give a part `sources`. Set `meta.repository` to the `url` of `origin` and the full `revision` of a commit that holds that code. Then add `--repo-root <project>` to the export. The check warns when cited code changes.
 - If Archify 3.4.0 refuses its own output because a `note` is too long, delete that `note` and run it again.
 - If the download or Chrome is blocked, leave the drawing as it is, and say on the pull request which one is out of date.
