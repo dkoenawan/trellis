@@ -6,9 +6,9 @@
 
 | File | Answers | Holds |
 |---|---|---|
-| `01-about.md` | What is it? | The vision in one sentence, who it is for, and a diagram of what surrounds it |
+| `01-about.md` | What is it? | The vision in one sentence, who it is for, and a diagram of the project's main parts (its [domains](#what-counts-as-a-domain)), built and planned. People and outside systems can sit at its edges |
 | `02-problem-and-goals.md` | Why does it exist, and what limits it? | What is wrong today, goals and how to check each one (G1, G2), what it will not do, and under their own heading the constraints (C1, C2) that the design cannot change: time, money, platform and rules |
-| `03-principles-and-patterns.md` | What does every capability follow? | Principles, each with what it rules out, and design patterns (P1, P2) |
+| `03-principles-and-patterns.md` | What does every capability follow? | Principles, each with what it rules out, and [patterns](#what-counts-as-a-pattern) (P1, P2) |
 | `04-functional-capabilities.md` | What can someone do with it? | Domains, and one block for each capability (F1, F2): what it can do, its user journey, its functional requirements (F1.1, F1.2) with what each needs, and the numbers of the non-functional ones it meets |
 | `05-architecture.md` | What is it made of? | One diagram of the parts and who owns them |
 | `06-technical-capabilities.md` | What must each part be able to do? | One table (T1, T2), grouped by part: what provides it, what it supports, and its status: live, partly or planned |
@@ -23,10 +23,20 @@ Principles come before capabilities because the capabilities follow them. Archit
   <img alt="Principles and patterns shape a domain. A domain holds functional capabilities. Each must do its functional requirements, which need technical capabilities, and must meet non-functional requirements." src="drawings/design-chain-light.svg">
 </picture>
 
+## What counts as a pattern
+
+**A pattern is an established way to structure software or knowledge, used under its known name, such as CQRS, event-driven or domain-driven design.**
+
+- It has to be true of this project, so say where it shows.
+- Someone else can look it up. A rule the project made up is a principle or a requirement.
+- Never coin one, not even as `(proposed)`. A known pattern that is suggested and not yet used ends in `(proposed)`.
+- With no pattern, say so.
+
 ## What counts as a domain
 
 **It looks after one thing and follows it from start to end.** In Trellis, Delivery looks after a change, from idea to deployed.
 
+- The domains are the project's main parts, and `01-about.md` draws them. A piece of the software, such as the API or the database, is not one: it goes in `05-architecture.md`.
 - A second domain needs a different thing to look after. A small project can have one.
 - Its name, and the names inside it, are the words people use for the work. Docs, issues and code use the same words.
 
@@ -83,7 +93,7 @@ Principles come before capabilities because the capabilities follow them. Archit
 
 - [Domain-driven design](https://www.thoughtworks.com/en-au/insights/blog/evolutionary-architecture/domain-driven-design-in-10-minutes-part-one): dividing by domain, and one shared language.
 - [arc42](https://arc42.org/overview): most of the section list.
-- [C4](https://c4model.com/diagrams): the context diagram in `01-about.md` and the container diagram in `05-architecture.md`.
+- [C4](https://c4model.com/diagrams): the container diagram in `05-architecture.md`.
 - [TOGAF on capabilities](https://pubs.opengroup.org/togaf-standard/business-architecture/business-capabilities.html): a capability says what, not how.
 - [Design docs at Google](https://www.industrialempathy.com/posts/design-docs-at-google/): non-goals, rejected alternatives and no copied schemas.
 - [Michael Nygard on decision records](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions): keep reversed decisions. He recommends a file each. One row each is the lighter choice for one person.

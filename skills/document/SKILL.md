@@ -50,13 +50,13 @@ If no page is wrong and there is nothing new to say, change nothing and say so.
 
 Read [page types](references/page-types.md) before you write or reshape a page.
 
-Write without asking first. Where only the maintainer knows the answer, and the code, the issue and the conversation do not say, put `Not agreed yet` where the answer goes. Then, unless `onboard` has already asked its round, ask in one round, ten questions at most, the ones that change the design first, each with a suggested answer. Other gaps stay marked. Never make up a goal, a reason or a decision. During onboarding, fill gaps as `onboard` says instead.
+Write without asking first. Where only the maintainer knows the answer, and the code, the issue and the conversation do not say, put `Not agreed yet` where the answer goes. Then, unless `onboard` has already asked, ask about them, the ones that change the design first, each with a suggested answer. Other gaps stay marked. Never make up a goal, a reason or a decision. During onboarding, fill gaps as `onboard` says instead.
 
 If design files are missing, copy the missing ones from `${CLAUDE_PLUGIN_ROOT}/skills/document/assets/solution-design/` into `docs/explanation/solution-design/`, never over a file that is there. Then fill them in.
 
 ## 5. Draw
 
-Redraw every drawing the change made wrong, and add one where something moves. See [Archify](references/tools.md#archify-draws). Look at the picture before you commit it.
+Redraw every drawing the change made wrong, and add one where something moves. Draw with [Archify](references/tools.md#archify-draws), unless the person asks for [another tool, or no picture](references/tools.md#another-tool-or-no-picture). Look at the picture before you commit it.
 
 ## 6. Check
 
@@ -71,6 +71,7 @@ Use the project's default branch if it is not `main`. Fix every failure, and rea
 The check tests shape, not truth, so a passing check does not finish the work.
 
 - **A new or rewritten page:** start a fresh subagent that has not seen your reasoning. Ask it whether each claim is true of the code, the page is one type, it answers its reader, and on a public project, whether it gives away anything private. Fix what it finds. If you cannot start one, review the page yourself and say so.
+- **A new or rewritten design:** the same reviewer also says what is missing, so tell it to work in this order. First read the README, `CLAUDE.md`, the files they point to and, after an onboarding, the agreed summary, and list the main parts and patterns those name. Only then open the design. Report every part or pattern that is missing from it, and name every pattern in it that could not be looked up elsewhere.
 - **A small edit:** reread it against the diff yourself.
 
 ## 8. Hand over

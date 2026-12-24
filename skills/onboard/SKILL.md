@@ -5,7 +5,7 @@ description: Use when the person asks to onboard a named repository to Trellis, 
 
 # Onboard a project
 
-One pull request brings a repository to the Trellis standard and switches the docs check on. The person reviews and merges it. Do the steps in order, and run every command shown.
+One pull request brings a repository to the Trellis standard and switches the docs check on. The person reviews and merges it. Onboarding happens once and everything later builds on it, so get it right rather than fast. Do the steps in order, and run every command shown.
 
 Given with the command, a repository or answers: $ARGUMENTS
 
@@ -22,12 +22,15 @@ ls .github/workflows/trellis.yml 2>/dev/null
 cat "$(git rev-parse --git-path trellis-onboard.md)" 2>/dev/null
 ```
 
+The saved file records the asking. Its **last heading** of the form `## Round N`, `## Answers N` or `## Agreed` says where it stands.
+
 Take the first that fits:
 
 - **The person merged the onboarding, or asks about blocking merges:** go to step 9.
-- **Questions are printed with no `## Answers` under them:** they are waiting. Switch to `trellis-onboard`. If the person has now answered, read what step 3 names and go on from step 5. If not, send the questions again and wait.
-- **Questions are printed with `## Answers`:** use those answers. Switch to `trellis-onboard` and carry on where the branch stopped.
-- **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it and carry on where it stopped. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered.
+- **The last heading is `## Round N`:** that round is waiting. Switch to `trellis-onboard`. If the person has now answered it, save the answers as step 4 shows, read what step 3 names and go on with step 4. If not, send the round again and wait.
+- **The last heading is `## Answers N`:** switch to `trellis-onboard`, read what step 3 names and go on with step 4.
+- **The last heading is `## Agreed`:** asking is over. Switch to `trellis-onboard` and carry on where the branch stopped, from step 5.
+- **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered. With no saved file and no commit of its own, nothing is agreed: go to step 3.
 - **`onboarded`:** do not onboard again. Run the check in step 3, tell the person only what has drifted, and stop.
 - **`not onboarded`, but `trellis.yml` exists:** it belongs to something else. Tell the person and stop.
 
@@ -63,7 +66,7 @@ Change nothing yet. First see what the check says. It fails on a project that is
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" .
 ```
 
-Read the [documentation standard](${CLAUDE_PLUGIN_ROOT}/docs/reference/documentation-standard.md) and the [solution design standard](${CLAUDE_PLUGIN_ROOT}/docs/reference/solution-design-standard.md). Read the README, `CLAUDE.md`, the docs and the code. Then map which pages describe which code:
+Read the [documentation standard](${CLAUDE_PLUGIN_ROOT}/docs/reference/documentation-standard.md) and the [solution design standard](${CLAUDE_PLUGIN_ROOT}/docs/reference/solution-design-standard.md). Read the README, `CLAUDE.md`, the docs and the code. **Also read the design and spec files that the README and `CLAUDE.md` point to.** Any of these can be out of date about what the project is for, or describe an app that is being retired. Then map which pages describe which code:
 
 ```bash
 export GRAPHIFY_OUT="$(mktemp -d)"
@@ -82,48 +85,59 @@ grep -n "Not agreed yet" "${CLAUDE_PLUGIN_ROOT}"/skills/document/assets/solution
 Decide now how **each line** gets filled:
 
 - **The code or the docs answer it.** Take it from them, also where the README and the code disagree.
-- **Only the person can decide it,** and nothing written does: the problem, the goals and how to check them, what it will not do, and the constraints in `02`, and any other choice that changes the design. These you ask.
+- **Only the person can decide it,** and nothing written does: the problem, the goals and how to check them, what it will not do, the constraints in `02`, and any other choice that changes the design. These you ask.
 - **Everything else you suggest yourself,** ending in `(proposed)`, or `Does not apply` and why. Targets for speed, cost, security and failure in `07` are usually these. Never make up a reason: a decision with none on record says `Not recorded`.
 
 Also list what **does not fit:** each file or folder, and where its content would go.
 
-## 4. Ask, once
+## 4. Ask, in rounds, until agreed
 
-Read [how to ask](references/interview.md) now, before you write a question. Then write **one message**:
+Read [how to ask](references/interview.md) now, before you write a question. **Write nothing in the repository until the person agrees the vision and the parts.**
 
-1. What does not fit, in a few lines.
-2. What you took from the docs as given, such as who it is for, so the person can correct it.
-3. The questions, each with a suggested answer. Ten at most, and fewer is better: never ask them to confirm what the docs already say.
-4. "Answer here. To answer in a new session, start it in this folder with `/trellis:onboard` and your answers."
+**Round 1 is what the project is.** Before its questions, show:
 
-Save the message where git does not track it, so a new session can read it. Then send it.
+1. **The vision,** in one sentence, with the line it rests on and the file that line is in.
+2. **Every main part,** one line each, marked built, partly or planned. A main part is something the project looks after, in the project's own words. It is not a piece of its software, such as the API or the database: the design calls the main parts domains, and `05` keeps the software parts. A part that is only planned, or named only in `CLAUDE.md` or a design file, still counts.
+3. **The patterns,** each with where it shows. A pattern is an established way to structure software or knowledge, under its [known name](${CLAUDE_PLUGIN_ROOT}/docs/reference/solution-design-standard.md#what-counts-as-a-pattern). Never coin one. With none, say so.
+4. What else you took from the docs as given, such as who it is for, and what does not fit, in a few lines.
+
+Then ask the round's questions. Ask **which part is missing or wrongly named**, not whether the list is right.
+
+**Each later round** follows from the answers, in the order [how to ask](references/interview.md) gives: each part, then limits and trade-offs. Carry on until nothing is open.
+
+**The last round is the summary of what will be written:** the vision, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. If they have already agreed the vision and the parts and say "wrap up", that is the yes.
+
+End every round with: "Answer here. To answer in a new session, start it in this folder with `/trellis:onboard` and your answers."
+
+Save each round where git does not track it, so a new session can read it. Then send it. The first round starts the file:
 
 ```bash
 cat > "$(git rev-parse --git-path trellis-onboard.md)" <<'EOT'
+## Round 1
 (the whole message, as you send it)
 EOT
 ```
 
-If the save is refused, do not save it anywhere else. Send the message with line 4 changed to: "To answer in a new session, paste these questions too."
-
-**Then stop and wait.** Never answer a question yourself, and write no page yet.
-
-- If you report to someone else and cannot reach the person, hand them the whole message unchanged, and wait.
-- Only if the person says they cannot answer now, carry on. Every answer you lack stays `Not agreed yet`, and your reply repeats the questions.
-
-## 5. Switch on the check
-
-First keep the answers beside the questions, in the person's words. If that is refused, carry on.
+Add everything later to it the same way, under its own heading: the person's answers as `## Answers 1` in their words, the next message as `## Round 2`, and after their yes to the summary, `## Agreed`.
 
 ```bash
 cat >> "$(git rev-parse --git-path trellis-onboard.md)" <<'EOT'
 
-## Answers
+## Answers 1
 (their answers, as they sent them)
 EOT
 ```
 
-Then add the workflow:
+If a save is refused, do not save it anywhere else. End the round with this instead: "To answer in a new session, paste these questions and your earlier answers too."
+
+**Then stop and wait.** Never answer a question yourself.
+
+- If you report to someone else and cannot reach the person, hand them the whole message unchanged, and wait.
+- If the person says they cannot answer now, or says to carry on, send the round and stop all the same. "Carry on" is not a yes to the vision and the parts.
+
+## 5. Switch on the check
+
+Only once the person has agreed the vision and the parts. Add the workflow:
 
 ```bash
 mkdir -p .github/workflows && test ! -e .github/workflows/trellis.yml && awk '/^```yaml$/{f=1;next} f&&/^```$/{exit} f' "${CLAUDE_PLUGIN_ROOT}/docs/reference/docs-check.md" > .github/workflows/trellis.yml
@@ -149,10 +163,10 @@ EOT
 
 **Invoke the `trellis:document` skill with the Skill tool.** It holds how to write, draw, check and review. Onboarding asks more of it:
 
-- All nine design files, filled as you decided in step 3. This replaces `document`'s rule for gaps: only a question the person did not answer stays `Not agreed yet`.
-- The round is over. **Ask nothing more.** A new doubt about a fact goes in `09`.
+- All nine design files, filled as agreed in step 4. This replaces `document`'s rule for gaps: only a question the person did not answer stays `Not agreed yet`.
+- Asking stops at the agreed summary. A new doubt about a fact goes in `09`. If writing shows that the vision or a part was wrong, go back and ask, in a new round.
 - Say that one part needs, calls or feeds another only if you found that in the code: `git grep` for it. If the code does not show it, leave it out. If a document plans it, say `planned`. Ask the reviewer to check every such link.
-- A drawing of the surroundings in `01`, of the parts in `05`, citing the code, and of each user journey in `04`.
+- A drawing of the main parts in `01`, of the software parts in `05`, citing the code, and of each user journey in `04`. [Another tool, or no picture](${CLAUDE_PLUGIN_ROOT}/skills/document/references/tools.md#another-tool-or-no-picture), only when the person asks.
 - A decision with a record, such as an accepted ADR, keeps its number, status and date, as a row that links to it. A choice you read from the code is `Proposed`, never `Agreed`.
 - `docs/index.md` as the map, and a link to it from the README, which says what the project is for.
 
@@ -165,6 +179,8 @@ wc -w docs/explanation/solution-design/0[1-79]*.md
 ```
 
 The nine files should read in about ten minutes. Aim for about 2,000 words besides the decisions. Over 2,300, cut what the code already says and what is said twice.
+
+Its reviewer needs the agreed summary. Give it the path that `git rev-parse --git-path trellis-onboard.md` prints.
 
 When `document` is done, come back here for step 8.
 

@@ -2,7 +2,7 @@
 
 An opinionated standard, with skills that guide Claude and guardrails that hold a project to it, for a one-person team.
 
-> **Status:** being rebuilt from scratch. There is a docs check and two skills, `onboard` and `document`, not yet used on another project.
+> **Status:** being rebuilt from scratch. There is a docs check and two skills, `onboard` and `document`, tried on three real projects.
 
 ## North Star
 
@@ -26,7 +26,7 @@ The principles behind it, and what each one rules out, are in [principles and pa
 | From | What Trellis takes |
 |---|---|
 | [`documentation`](https://github.com/mcollina/skills/tree/80b0da77af6efaed18e8741d9905cac5b95ead08/skills/documentation) by Matteo Collina | A shortened copy: [how to write each kind of page](skills/document/references/page-types.md). [Licence](THIRD_PARTY_NOTICES.md) |
-| [`grilling`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling) by Matt Pocock | A shortened copy: [how to ask](skills/onboard/references/interview.md). [Licence](THIRD_PARTY_NOTICES.md) |
+| [`grilling`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling) by Matt Pocock | A full copy, with what onboarding adds: [how to ask](skills/onboard/references/interview.md). [Licence](THIRD_PARTY_NOTICES.md) |
 | [`perfect-docs`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/in-progress/perfect-docs) by Matt Pocock | The idea that a script checks the shape and a review judges the prose |
 | [Archify](https://github.com/tt-a1i/archify) by tt-a1i | Draws, used as it is |
 | [Graphify](https://github.com/safishamsi/graphify) by safishamsi | Finds pages, used as it is |

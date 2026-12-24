@@ -2,6 +2,6 @@
 
 <!-- About 100 words. -->
 
-Not agreed yet: one sentence on what this is and who it is for.
+Not agreed yet: the vision in one sentence, and who it is for.
 
-Not agreed yet: a drawing of what surrounds it.
+Not agreed yet: a drawing of the main parts (the domains), built and planned. People and outside systems can sit at its edges.

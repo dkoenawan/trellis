@@ -25,3 +25,7 @@ Read `$ARCHIFY/SKILL.md` for the source format only: make no HTML page and no `.
 - **Cite code in an architecture drawing of the solution design.** Give a part `sources`. Set `meta.repository` to the `url` of `origin` and the full `revision` of a commit that holds that code. Then add `--repo-root <project>` to the export. The check warns when cited code changes.
 - If Archify 3.4.0 refuses its own output because a `note` is too long, delete that `note` and run it again.
 - If the download or Chrome is blocked, leave the drawing as it is, and say on the pull request which one is out of date.
+
+## Another tool, or no picture
+
+Archify is the default. If the person asks for another tool, such as Claude Design, or for no picture, do that. A picture from another tool goes in `drawings/` as an image, with alt text on the page and a link to its source.
