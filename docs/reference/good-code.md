@@ -4,9 +4,10 @@
 
 | Part | Trellis's way | Status |
 |---|---|---|
+| Architecture | One of three types: static site, N-tier app or knowledge vault | Agreed 2026-12-25 |
 | Front end | React, designed with Claude Design and built by [atomic design](https://atomicdesign.bradfrost.com/chapter-2/) | Agreed 2026-12-24 |
 | Back end | Clean architecture, everywhere | Agreed 2026-12-24 |
-| Back end | CQRS. Whether everywhere, or only where reads and writes differ, is open | Agreed 2026-12-24, scope open |
+| Back end | CQRS. Whether to use it is decided for each project | Agreed 2026-12-25 |
 | API | REST, described with OpenAPI and shown with Scalar. No need for GraphQL so far | Agreed 2026-12-24 |
 | Database | Prisma, with data models | Agreed 2026-12-24 |
 | Data work | Medallion architecture | Agreed 2026-12-24 |

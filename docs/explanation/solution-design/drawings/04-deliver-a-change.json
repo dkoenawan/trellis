@@ -106,7 +106,7 @@
       "type": "external",
       "label": "Build and test",
       "icon": "none",
-      "sublabel": "code and docs",
+      "sublabel": "then try it for real",
       "pos": [
         290,
         480
@@ -151,7 +151,7 @@
       "type": "database",
       "label": "Deploy",
       "icon": "none",
-      "sublabel": "on merge: proposed",
+      "sublabel": "on merge",
       "pos": [
         290,
         700
