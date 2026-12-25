@@ -80,11 +80,13 @@ After the yes, run this with the agreed type, or with `none of the four types`:
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 ```
 
-**If your pull request is already building a feature** (for a move, making the move), write the type into the design as above and go on with step 4.
+**Then run the lookup above,** to find an issue from an earlier choice. If it prints two, ask which to keep, and close the other.
+
+**If your pull request is already building a feature** (for a move, making the move), write the type into the design as above, put `Closes #NUMBER` in the pull request for an issue the lookup printed, and go on with step 4.
 
 **Otherwise, keep it on the "Architecture type" issue.** A later feature's pull request writes it into the design. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) first.
 
-**Run the lookup above first.** If it prints an issue, change that one's body, with the lines below: `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@-`. Only if it prints none, create one:
+If the lookup printed an issue, change that one's body, with the lines below: `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@-`. Only if it printed none, create one:
 
 ```bash
 gh api 'repos/{owner}/{repo}/issues' -f title='Architecture type' -F body=@- <<'EOT'
@@ -98,7 +100,7 @@ EOT
 - **Add a line `Move from: OLD TYPE` when the code is built as another type and has to move to match.** Then only the pull request that makes the move writes it. A correction, where the code already matches the new type, has no such line.
 - Run the lookup again. If the issue does not show, or GitHub refuses, say the type is not saved.
 
-**Then, if you were only asked about the type, stop:** skip steps 4 to 9, change no file and open no pull request. If you are in the middle of a feature that does not make the move, go on with it under the old type.
+**Then, if you were only asked about the type, stop:** skip steps 4 to 9, change no file and open no pull request. If you are in the middle of a feature that does not make the move, first run the `--opinions` command again with the old type, on its own, and go on with step 4 under it.
 
 A move is a feature of its own, done before the feature that needs it. Move no code unless you are asked to build it.
 
