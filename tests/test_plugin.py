@@ -102,6 +102,14 @@ class ArchitectureSteps(Sample):
         self.assertLess(text.index(f"\n{command}\n"), text.index("## 5. Write"))
         self.assertIn("This project's type", self.run_line(self.DOCUMENT, command))
 
+    def test_each_opinions_command_has_a_block_to_itself(self):
+        """A command joined to others can be refused as a whole, and the opinions are then never printed."""
+        for skill in (self.DOCUMENT, self.ONBOARD):
+            blocks = re.findall(r"^ *```bash\n(.*?)^ *```$", skill.read_text(), re.M | re.S)
+            found = [b.strip().splitlines() for b in blocks if "--opinions" in b]
+            self.assertTrue(found)
+            self.assertEqual([len(lines) for lines in found], [1] * len(found))
+
     def test_a_waiting_types_opinions_are_printed_before_it_is_written(self):
         step = self.DOCUMENT.read_text().split("## 3. The architecture type")[1].split("### Asked to choose")[0]
         command = '--opinions "TYPE"\n'

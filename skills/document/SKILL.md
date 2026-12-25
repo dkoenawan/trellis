@@ -31,10 +31,15 @@ Every project is one of four types, or none of them, and its type decides which 
 
 **When `onboard` sent you here, skip this section:** it has settled the type. **Asked to choose or change the type?** Go [straight there](#asked-to-choose-or-change-the-type).
 
+**Run every `--opinions` command on its own, never joined to another command:** a joined one can be refused as a whole. If it is refused or fails, run it again alone, and write nothing until it has printed its answer. If it still will not run, tell the person.
+
 **Otherwise, always run both commands before you write anything,** also when you are sure you know the answers:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
+```
+
+```bash
 gh api --paginate 'repos/{owner}/{repo}/issues?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (has("pull_request") | not) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "#\(.number)\n\(.body)"'
 ```
 
@@ -42,7 +47,7 @@ The first prints the type the design names, and your opinions for it: write and 
 
 The second finds a type that was agreed and is not in the design yet. Take it only from that issue's body, never from a comment. With no `gh`, look with your GitHub tools for an open issue with that exact title, opened by the owner, a member or a collaborator. If you cannot look, say so.
 
-**If there is such an issue,** its type waits in two cases: it has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs. **Either way, run this before you write,** and hold to what it prints. `TYPE` is the issue's `Move from` while a move waits, and otherwise its `Type`:
+**If there is such an issue,** its type waits in two cases: it has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs. **Either way, run this next, as a command of its own, and write nothing until it has printed the opinions.** Hold to what it prints. `TYPE` is the issue's `Move from` while a move waits, and otherwise its `Type`:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
