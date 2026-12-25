@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -268,9 +269,14 @@ class ArchitectureType(Sample):
         self.assertLessEqual({"Static site", "N-tier app", "Knowledge vault", "Agent harness"}, set(TYPES))
         page = trellis_check.sections(trellis_check.GOOD_CODE)
         for heading in [*TYPES, trellis_check.EVERY_TYPE]:
+            self.assertIn(heading, page, "a row in the types table has no section of its own")
             self.assertIn("| Part | Trellis's way | Status |", page[heading])
+        # A section with no row, or a row whose name is not a link, would be a type the check cannot see.
+        self.assertEqual(sorted(set(page) - {"Architecture types", trellis_check.EVERY_TYPE}), sorted(TYPES))
+        rows = [line for line in page["Architecture types"].splitlines() if line.startswith("|")]
+        self.assertEqual(len(rows) - 2, len(TYPES), "every row of the types table starts with a linked name")
 
-    def test_a_linked_type_or_none_of_the_four_is_accepted(self):
+    def test_a_linked_type_or_none_of_them_is_accepted(self):
         for body in (
             *(f"**A [{name}]({GOOD_CODE}):** x." for name in TYPES),
             f"A [**Knowledge Vault**](<{GOOD_CODE}>) of notes.",
@@ -285,7 +291,7 @@ class ArchitectureType(Sample):
         for body in (
             "A static site.",
             "A [static site](https://example.com/other.md).",
-            f"A [web app]({GOOD_CODE}).",
+            f"A [no such type]({GOOD_CODE}).",
             f"<!-- **A [static site]({GOOD_CODE}):** --> Something.",
             f"`[static site]({GOOD_CODE})` or:\n\n```\nnone of the architecture types\n```",
         ):
@@ -338,8 +344,9 @@ class Opinions(Sample):
 
     def test_a_type_added_to_the_good_code_page_needs_no_other_change(self):
         page = trellis_check.GOOD_CODE.read_text(encoding="utf-8")
-        row = "| [Agent harness](#agent-harness) |"
-        page = page.replace(row, "| [Made-up type](#made-up-type) | Only for this test | Proposed |\n" + row)
+        row = "| [Made-up type](#made-up-type) | Only for this test | Proposed |"
+        page, added_rows = re.subn(r"^\|---\|---\|---\|\n", lambda m: m.group(0) + row + "\n", page, count=1, flags=re.M)
+        self.assertEqual(added_rows, 1)
         page += "\n## Made-up type\n\n| Part | Trellis's way | Status |\n|---|---|---|\n| Front end | Native | Proposed |\n"
         added = self.root / "good-code.md"
         added.write_text(page, encoding="utf-8")
@@ -352,7 +359,7 @@ class Opinions(Sample):
             self.assertEqual(self.printed()[0], 2)
 
     def test_an_unknown_type_is_refused(self):
-        self.assertEqual(self.printed("web app"), (2, ""))
+        self.assertEqual(self.printed("no such type"), (2, ""))
 
 
 if __name__ == "__main__":
