@@ -16,8 +16,12 @@ from pathlib import Path
 from urllib.parse import unquote
 
 STANDARD = Path(__file__).resolve().parent.parent / "docs/reference/solution-design-standard.md"
+GOOD_CODE = Path(__file__).resolve().parent.parent / "docs/reference/good-code.md"
 WORKFLOW = ".github/workflows/trellis.yml"
 DESIGN = "docs/explanation/solution-design"
+ARCHITECTURE = f"{DESIGN}/05-architecture.md"
+NO_TYPE = "none of the four types"
+EVERY_TYPE = "Every type"
 FOLDERS = ("tutorials", "how-to", "reference", "explanation")
 MARKER = "Not agreed yet"
 STANDARD_PATHS = ("docs/index.md", DESIGN, *(f"docs/{f}" for f in FOLDERS))
@@ -75,6 +79,68 @@ def design_files(standard=STANDARD):
     if not names:
         raise SetupError(f"no design file names found in {standard}")
     return names
+
+
+def type_names(page=GOOD_CODE):
+    """The architecture types, from the table on the good code page."""
+    table = sections(page).get("Architecture types", "")
+    names = re.findall(r"^\|\s*\[([^\]]+)\]\(#[^)]*\)\s*\|", table, re.M)
+    if not names:
+        raise SetupError(f"no architecture types found in {page}")
+    return names
+
+
+def sections(page):
+    """Each second-level section of a page, by its heading."""
+    parts = re.split(r"^## (.+)\n", page.read_text(encoding="utf-8"), flags=re.M)
+    return {heading.strip(): body.strip() for heading, body in zip(parts[1::2], parts[2::2])}
+
+
+def project_types(text, names):
+    """The types a design's architecture page names, each as a link to the good code page."""
+    text = without_comments(without_code(text))
+    linked = set()
+    for label, target in re.findall(r"\[([^\[\]]+)\]\(\s*<?([^()\s>]+)", text):
+        if re.search(r"(^|/)good-code\.md(#|$)", target):
+            linked.add(" ".join(label.strip(" *_").split()).lower())
+    return [name for name in names if name.lower() in linked]
+
+
+def says_no_type(text):
+    text = re.sub(r"\[([^\[\]]*)\]\([^()]*\)", r"\1", without_comments(without_code(text)))
+    return NO_TYPE in " ".join(re.sub(r"[*_]", "", text).split()).lower()
+
+
+def opinions(root, asked=None):
+    """The opinions for one type: the one asked for, or else the one the project's design names."""
+    names = type_names()
+    known = {name.lower(): name for name in names}
+    if asked:
+        wanted = " ".join(asked.split()).lower()
+        if wanted == NO_TYPE:
+            found, lines = [], [f"For a project that is {NO_TYPE}:"]
+        elif wanted in known:
+            found = [known[wanted]]
+            lines = [f"Opinions for this type: {found[0]}"]
+        else:
+            raise SetupError(f"'{asked}' is not one of: {', '.join(names)}, or '{NO_TYPE}'")
+    else:
+        path = Path(root) / ARCHITECTURE
+        text = path.read_text(encoding="utf-8-sig", errors="replace") if path.is_file() else ""
+        found = project_types(text, names)
+        if len(found) > 1:
+            return f"{ARCHITECTURE} names more than one type ({', '.join(found)}). A project has one."
+        if found:
+            lines = [f"This project's type, from {ARCHITECTURE}: {found[0]}"]
+        elif says_no_type(text):
+            lines = [f"This project is {NO_TYPE}, from {ARCHITECTURE}."]
+        else:
+            return f"No architecture type in {ARCHITECTURE}."
+    page = sections(GOOD_CODE)
+    lines.append("A row marked Proposed is a suggestion, not a rule.")
+    for heading in [*found, EVERY_TYPE]:
+        lines += ["", f"## {heading}", "", page[heading]]
+    return "\n".join(lines)
 
 
 def load_exceptions(root):
@@ -339,6 +405,18 @@ def check_drawings(root, files, base, report):
             report.warn(drawing, f"code under this drawing changed ({', '.join(hits)}); check it still holds")
 
 
+def check_type(root, files, names, report):
+    """Warn when the design does not say which architecture type the project is."""
+    if ARCHITECTURE not in files:
+        return
+    text = read(root, ARCHITECTURE)
+    found = project_types(text, names)
+    if len(found) > 1:
+        report.warn(ARCHITECTURE, f"names more than one architecture type ({', '.join(found)}); a project has one")
+    elif not found and not says_no_type(text):
+        report.warn(ARCHITECTURE, "names no architecture type; ask Claude to 'choose the architecture'")
+
+
 def check(root, base=None):
     root = Path(root).resolve()
     if not root.is_dir():
@@ -357,6 +435,7 @@ def check(root, base=None):
     instructions = {name: read(root, name) for name in files if name == "CLAUDE.md"}
     check_folders(files, exceptions, names, report)
     check_design_files(root, set(files), names, report)
+    check_type(root, set(files), type_names(), report)
     check_template_text(pages, report)
     check_links(root, files, {**pages, **instructions}, exceptions, report)
     check_drawings(root, files, base, report)
@@ -395,8 +474,13 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Check docs against the Trellis documentation standard.")
     parser.add_argument("root", nargs="?", default=".", help="the repository to check")
     parser.add_argument("--base", help="commit or branch to compare with, for the drawing warning")
+    parser.add_argument("--opinions", nargs="?", const="", metavar="TYPE",
+                        help="print the opinions for TYPE, or for the type the project's design names, and check nothing")
     args = parser.parse_args(argv)
     try:
+        if args.opinions is not None:
+            print(opinions(args.root, args.opinions))
+            return 0
         report = check(args.root, args.base)
     except SetupError as error:
         print(f"The docs check could not run: {escape(str(error))}", file=sys.stderr)

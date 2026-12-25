@@ -9,6 +9,7 @@ What could go wrong.
 - A borrowed skill changes and its output no longer fits the standard.
 - A passing check is taken to mean the docs are good. It tests their shape, not their truth (D12).
 - Claude Projects are in beta, so what Trellis relies on can change (C3).
+- Claude loads the opinions for a type and still does not follow them. A separate review and checks are not built yet.
 
 ## Assumptions
 
@@ -16,6 +17,7 @@ What the design takes as true, and has not tested.
 
 - Plugin hooks run in a Claude Project's cloud sessions. T6 depends on this if it is built as a hook.
 - Borrowed skills work as they come, with their output folded in afterwards.
+- The opinions for an agent harness, which rest on Trellis alone, suit the next harness.
 
 ## Issues
 
@@ -27,7 +29,7 @@ What is wrong or undecided now.
 - Cloud threads cannot reach the board, and nothing starts Claude when a card moves, so work starts by hand (D19).
 - The way to review is not written down yet, and [good code](../../reference/good-code.md) is only part agreed.
 - Where the parked weekly page (F2.5) would live is undecided. It cannot be public.
-- Open for F2: the pull request as gate 2, deploy on merge, real use before review, parallel features and architecture types.
+- Open for F2: the pull request as gate 2, deploy on merge, real use before review, parallel features, and when a knowledge vault, agent harness or N-tier app is outgrown.
 - Setting up the environment (F4) and closing a project (F5) are named but not designed.
 - Whether Trellis should hold work back when usage runs low is undecided (C2).
 

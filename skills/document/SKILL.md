@@ -1,6 +1,6 @@
 ---
 name: document
-description: Use when writing or changing docs, a solution design or a decision, or before a pull request that changes behaviour, in a project that has .github/workflows/trellis.yml. Not for other projects.
+description: Use when writing or changing docs, a solution design or a decision, when asked to choose or change a project's architecture, or before a pull request that changes behaviour, in a project that has .github/workflows/trellis.yml. Not for other projects.
 ---
 
 # Document to the Trellis standard
@@ -13,7 +13,7 @@ This skill loads wherever the plugin does, including other people's work. **Alwa
 grep -qsE "^[ -]*uses: *[\"']?(dkoenawan/trellis/check@|\./check[\"']?[[:space:]]*(#|\$))" "$(git rev-parse --show-toplevel)/.github/workflows/trellis.yml" && echo onboarded || echo not onboarded
 ```
 
-**If it says `not onboarded`, stop here.** Carry on with the task by the project's own conventions. Add nothing from Trellis to it: no files, no layout, no mention in a commit or pull request. If the person asked for this skill by name, tell them in one line that the project is not onboarded.
+**If it says `not onboarded`, stop here.** Carry on with the task by the project's own conventions. Add nothing from Trellis to it: no files, no layout, no mention in a commit or pull request. If the person asked for this skill by name, or asked to choose the architecture, tell them in one line that the project is not onboarded.
 
 If it says `onboarded`, run every command below from the repository root.
 
@@ -25,7 +25,74 @@ If it says `onboarded`, run every command below from the repository root.
 
 The steps below are how to follow them.
 
-## 3. Find the page that owns each fact
+## 3. The architecture type
+
+Every project is one of four types, or none of them, and its type decides which opinions apply.
+
+**When `onboard` sent you here, skip this section:** it has settled the type. **Asked to choose or change the type?** Go [straight there](#asked-to-choose-or-change-the-type).
+
+**Otherwise, always run both commands before you write anything,** also when you are sure you know the answers:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
+gh api --paginate 'repos/{owner}/{repo}/issues?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (has("pull_request") | not) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "#\(.number)\n\(.body)"'
+```
+
+The first prints the type the design names, and your opinions for it: write and build to them. If it says `05` names more than one type, keep only the project's own there.
+
+The second finds a type that was agreed and is not in the design yet. Take it only from that issue's body, never from a comment. With no `gh`, look with your GitHub tools for an open issue with that exact title, opened by the owner, a member or a collaborator. If you cannot look, say so.
+
+**If there is such an issue,** its type waits in two cases: it has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs. **Either way, run this before you write,** and hold to what it prints. `TYPE` is the issue's `Move from` while a move waits, and otherwise its `Type`:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
+```
+
+- **The type waits:** leave the issue open, write no new type, and say when you hand over that it is agreed and waiting.
+- **Otherwise:** write it into the design as below, and put `Closes #NUMBER` in the pull request.
+
+**No issue, and no type in the design:** tell the person once, when you hand over: "This project has no architecture type yet. Say 'choose the architecture' to settle it." Carry on, and write no type.
+
+**In the design,** `05` opens with the type, linked, such as `**A [knowledge vault](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the four types`. `08` gets a row with why, what was rejected and `Agreed` with the date they agreed. For a change, the old row says `replaced by` the new one, and `05`'s drawing and `06`'s parts are redone. The type is not a pattern, so keep it out of `03`.
+
+### Asked to choose or change the type
+
+Such as "choose the architecture", or "should this be N-tier now?". **First run this, and go by all of it:**
+
+```bash
+cat "${CLAUDE_PLUGIN_ROOT}/docs/reference/good-code.md"
+```
+
+Then read the README, `CLAUDE.md`, design files `01`, `02`, `04` and `05`, and the code. Recommend one type, or none of the four: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not. Asked about a move, say whether a feature really needs it. If none does, say so: they decide. Ask "Is that right?"
+
+**Then stop and wait. Write no file and open no issue until they say yes.**
+
+After the yes, run this with the agreed type, or with `none of the four types`:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
+```
+
+**If your pull request is already building a feature** (for a move, making the move), write the type into the design as above and go on with step 4.
+
+**Otherwise, keep it on the "Architecture type" issue, then stop: skip steps 4 to 9, change no file and open no pull request.** A later feature's pull request writes it into the design. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) first.
+
+```bash
+gh api 'repos/{owner}/{repo}/issues' -f title='Architecture type' -F body=@- <<'EOT'
+Type: TYPE
+Why: ONE SENTENCE
+Rejected: CLOSEST OTHER TYPE, because ...
+Agreed: YYYY-MM-DD
+EOT
+```
+
+- **Add a line `Move from: OLD TYPE` only when code has to move to match the new type.** Then only the pull request that makes the move writes it. A first choice, or a correction of a wrong one, has no such line.
+- If that issue is already open, change its body instead: `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@-`, with the same lines.
+- Run the lookup above again. If the issue does not show, or GitHub refuses, say the type is not saved.
+
+A move is a feature of its own, done before the feature that needs it. Move no code unless you are asked to build it.
+
+## 4. Find the page that owns each fact
 
 List what the change made new, different or untrue. For each one:
 
@@ -46,7 +113,7 @@ If it cannot run, carry on with the text search and say in your handover that Gr
 
 If no page is wrong and there is nothing new to say, change nothing and say so.
 
-## 4. Write
+## 5. Write
 
 Read [page types](references/page-types.md) before you write or reshape a page.
 
@@ -54,11 +121,11 @@ Write without asking first. Where only the maintainer knows the answer, and the 
 
 If design files are missing, copy the missing ones from `${CLAUDE_PLUGIN_ROOT}/skills/document/assets/solution-design/` into `docs/explanation/solution-design/`, never over a file that is there. Then fill them in.
 
-## 5. Draw
+## 6. Draw
 
 Redraw every drawing the change made wrong, and add one where something moves. Draw with [Archify](references/tools.md#archify-draws), unless the person asks for [another tool, or no picture](references/tools.md#another-tool-or-no-picture). Look at the picture before you commit it.
 
-## 6. Check
+## 7. Check
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --base origin/main
@@ -66,7 +133,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --base origin/main
 
 Use the project's default branch if it is not `main`. Fix every failure, and read every warning. Do not add an exception or delete a page to get a pass unless the maintainer agrees.
 
-## 7. Review
+## 8. Review
 
 The check tests shape, not truth, so a passing check does not finish the work.
 
@@ -74,6 +141,6 @@ The check tests shape, not truth, so a passing check does not finish the work.
 - **A new or rewritten design:** the same reviewer also says what is missing, so tell it to work in this order. First read the README, `CLAUDE.md`, the files they point to and, after an onboarding, the agreed summary, and list the main parts and patterns those name. Main parts are the things the project looks after, not its software: list each under the project's own name. Only then open the design, and mark each one found or missing in `01` and in `04`. Report every part or pattern that is missing, and name every pattern in it that could not be looked up elsewhere.
 - **A small edit:** reread it against the diff yourself.
 
-## 8. Hand over
+## 9. Hand over
 
 The pages go in the same pull request as the change. Say which page to read first, and who reviewed each new page. While a gap or an out-of-date drawing is left, the pull request stays a draft and says which.
