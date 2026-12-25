@@ -18,7 +18,7 @@
 
 **It also warns, without failing:**
 
-- When `05-architecture.md` names no [architecture type](good-code.md#architecture-types), or more than one. It looks for one of the four names linked to the good code page, or the words "none of the four types". See [how to choose one](../how-to/choose-the-architecture.md).
+- When `05-architecture.md` names no [architecture type](good-code.md#architecture-types), or more than one. It looks for the name of a type linked to the good code page, or the words "none of the architecture types". See [how to choose one](../how-to/choose-the-architecture.md).
 - When code cited by an Archify architecture drawing in `solution-design/` has changed and the drawing has not, or when cited code is gone.
 
 ## Set it up

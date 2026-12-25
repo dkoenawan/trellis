@@ -121,7 +121,7 @@ Then ask the round's questions. Always include these four, each as its own quest
 cat "${CLAUDE_PLUGIN_ROOT}/docs/reference/good-code.md"
 ```
 
-Recommend one type, or none of the four: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not.
+Recommend one type, or none of them: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not.
 
 **If they wrap up before you asked it,** still run that command, and put your recommendation in the summary on its own line, marked `not asked yet`. Only their yes to the summary agrees it.
 
@@ -185,7 +185,7 @@ EOT
 
 ## 7. Write
 
-**First run this, as a command of its own,** with the type agreed in step 4 or with `none of the four types`, and write the design to what it prints. If it is refused or fails, run it again alone, and write nothing until it has printed the opinions. If it still will not run, tell the person. If the type was never answered, leave it `Not agreed yet` and skip the command:
+**First run this, as a command of its own,** with the type agreed in step 4 or with `none of the architecture types`, and write the design to what it prints. If it is refused or fails, run it again alone, and write nothing until it has printed the opinions. If it still will not run, tell the person. If the type was never answered, leave it `Not agreed yet` and skip the command:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
@@ -193,7 +193,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 
 **Then invoke the `trellis:document` skill with the Skill tool.** It holds how to write, draw, check and review. Onboarding asks more of it:
 
-- `05` opens with the agreed type, linked, such as `**A [static site](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the four types`. `08` has a row with why, what was rejected and `Agreed` with today's date. The type is not a pattern, so keep it out of `03`.
+- `05` opens with the agreed type, linked, such as `**A [static site](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the architecture types`. `08` has a row with why, what was rejected and `Agreed` with today's date. The type is not a pattern, so keep it out of `03`.
 
 - All nine design files, filled as agreed in step 4. This replaces `document`'s rule for gaps: only a question the person did not answer stays `Not agreed yet`.
 - Asking stops at the agreed summary. A new doubt about a fact goes in `09`. If writing shows that the vision or a part was wrong, go back and ask, in a new round.

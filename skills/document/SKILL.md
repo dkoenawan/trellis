@@ -27,7 +27,7 @@ The steps below are how to follow them.
 
 ## 3. The architecture type
 
-Every project is one of four types, or none of them, and its type decides which opinions apply.
+Every project is one of the architecture types, or none of them, and its type decides which opinions apply.
 
 **When `onboard` sent you here, skip this section:** it has settled the type. **Asked to choose or change the type?** Go [straight there](#asked-to-choose-or-change-the-type).
 
@@ -60,7 +60,7 @@ Then:
 
 **No issue, and no type in the design:** tell the person once, when you hand over: "This project has no architecture type yet. Say 'choose the architecture' to settle it." Carry on, and write no type.
 
-**In the design,** `05` opens with the type, linked, such as `**A [knowledge vault](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the four types`. `08` gets a row with why, what was rejected and `Agreed` with the date they agreed. For a change, the old row says `replaced by` the new one, and `05`'s drawing and `06`'s parts are redone. The type is not a pattern, so keep it out of `03`.
+**In the design,** `05` opens with the type, linked, such as `**A [knowledge vault](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the architecture types`. `08` gets a row with why, what was rejected and `Agreed` with the date they agreed. For a change, the old row says `replaced by` the new one, and `05`'s drawing and `06`'s parts are redone. The type is not a pattern, so keep it out of `03`.
 
 ### Asked to choose or change the type
 
@@ -70,11 +70,11 @@ Such as "choose the architecture", or "should this be N-tier now?". **First run 
 cat "${CLAUDE_PLUGIN_ROOT}/docs/reference/good-code.md"
 ```
 
-Then read the README, `CLAUDE.md`, design files `01`, `02`, `04` and `05`, and the code. Recommend one type, or none of the four: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not. Asked about a move, say whether a feature really needs it. If none does, say so: they decide. Ask "Is that right?"
+Then read the README, `CLAUDE.md`, design files `01`, `02`, `04` and `05`, and the code. Recommend one type, or none of them: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not. Asked about a move, say whether a feature really needs it. If none does, say so: they decide. Ask "Is that right?"
 
 **Then stop and wait. Write no file and open no issue until they say yes.**
 
-After the yes, run this with the agreed type, or with `none of the four types`:
+After the yes, run this with the agreed type, or with `none of the architecture types`:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"

@@ -70,7 +70,7 @@ class Gate(unittest.TestCase):
 
 
 class ArchitectureSteps(Sample):
-    """The commands that put the four types and the agreed type's opinions in front of the model."""
+    """The commands that put the types and the agreed type's opinions in front of the model."""
 
     DOCUMENT = SKILL / "SKILL.md"
     ONBOARD = ROOT / "skills/onboard/SKILL.md"
@@ -85,11 +85,18 @@ class ArchitectureSteps(Sample):
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout
 
-    def test_both_skills_print_the_four_types(self):
+    def test_both_skills_print_every_type(self):
         for skill in (self.DOCUMENT, self.ONBOARD):
             printed = self.run_line(skill, 'cat "${CLAUDE_PLUGIN_ROOT}/docs/reference/good-code.md"')
             for name in trellis_check.type_names():
                 self.assertIn(f"## {name}\n", printed)
+
+    def test_no_skill_template_or_check_counts_the_types(self):
+        files = [*ROOT.glob("skills/**/*.md"), *ROOT.glob("check/*.py"), ROOT / "docs/reference/good-code.md",
+                 ROOT / "docs/reference/docs-check.md", ROOT / "docs/reference/solution-design-standard.md",
+                 ROOT / "docs/how-to/choose-the-architecture.md"]
+        count = re.compile(r"(none of the|one of) (four|4)\b|\b(four|4) (architecture )?types\b", re.I)
+        self.assertEqual([str(f) for f in files if count.search(f.read_text())], [])
 
     def test_both_skills_print_the_agreed_types_opinions(self):
         command = 'python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"'

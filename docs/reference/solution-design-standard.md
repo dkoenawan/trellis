@@ -25,7 +25,7 @@ Principles come before capabilities because the capabilities follow them. Archit
 
 ## The architecture type
 
-**Every project is one of the [four types](good-code.md#architecture-types), or says it is none of the four types.**
+**Every project is one of the [architecture types](good-code.md#architecture-types), or says it is none of the architecture types.**
 
 - `05-architecture.md` opens with it, linked to the good code page, as in **A [static site](good-code.md#static-site):**. The [docs check](docs-check.md) warns when it is missing.
 - The reason, and the type it was closest to, are a row in `08-decisions.md`. A changed type gets a new row, and the old one says "replaced by".

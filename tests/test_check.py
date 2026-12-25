@@ -19,7 +19,7 @@ import trellis_check  # noqa: E402
 DESIGN = trellis_check.DESIGN
 NAMES = trellis_check.design_files()
 ARCHITECTURE = trellis_check.ARCHITECTURE
-TYPES = ["Static site", "N-tier app", "Knowledge vault", "Agent harness"]
+TYPES = trellis_check.type_names()  # from the good code page, so a new type is tested with no change here
 GOOD_CODE = "https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md"
 
 
@@ -264,8 +264,8 @@ class ArchitectureType(Sample):
     def architecture(self, body):
         self.write({ARCHITECTURE: f"# 5. Architecture\n\n{body}\n"})
 
-    def test_the_good_code_page_names_four_types_each_with_its_opinions(self):
-        self.assertEqual(trellis_check.type_names(), TYPES)
+    def test_every_type_on_the_good_code_page_has_its_opinions(self):
+        self.assertLessEqual({"Static site", "N-tier app", "Knowledge vault", "Agent harness"}, set(TYPES))
         page = trellis_check.sections(trellis_check.GOOD_CODE)
         for heading in [*TYPES, trellis_check.EVERY_TYPE]:
             self.assertIn("| Part | Trellis's way | Status |", page[heading])
@@ -274,8 +274,8 @@ class ArchitectureType(Sample):
         for body in (
             *(f"**A [{name}]({GOOD_CODE}):** x." for name in TYPES),
             f"A [**Knowledge Vault**](<{GOOD_CODE}>) of notes.",
-            "This is none of the four\ntypes: a command-line tool.",
-            f"**None** of the four [types]({GOOD_CODE}) fits.",
+            "This is none of the architecture\ntypes: a command-line tool.",
+            f"**None** of the architecture [types]({GOOD_CODE}) fits.",
         ):
             with self.subTest(body):
                 self.architecture(body)
@@ -287,7 +287,7 @@ class ArchitectureType(Sample):
             "A [static site](https://example.com/other.md).",
             f"A [web app]({GOOD_CODE}).",
             f"<!-- **A [static site]({GOOD_CODE}):** --> Something.",
-            f"`[static site]({GOOD_CODE})` or:\n\n```\nnone of the four types\n```",
+            f"`[static site]({GOOD_CODE})` or:\n\n```\nnone of the architecture types\n```",
         ):
             with self.subTest(body):
                 self.architecture(body)
@@ -326,15 +326,30 @@ class Opinions(Sample):
                 code, text = self.printed(name.upper())
                 self.assertEqual((code, self.headings(text)), (0, [name, "Every type"]))
 
-    def test_none_of_the_four(self):
-        code, text = self.printed("none of the four types")
+    def test_none_of_the_types(self):
+        code, text = self.printed("none of the architecture types")
         self.assertEqual((code, self.headings(text)), (0, ["Every type"]))
-        self.write({ARCHITECTURE: "# 5. Architecture\n\nNone of the four types.\n"})
+        self.write({ARCHITECTURE: "# 5. Architecture\n\nNone of the architecture types.\n"})
         self.assertEqual(self.headings(self.printed()[1]), ["Every type"])
 
     def test_no_type_or_no_design(self):
         (self.root / ARCHITECTURE).unlink()
         self.assertEqual(self.printed(), (0, f"No architecture type in {ARCHITECTURE}.\n"))
+
+    def test_a_type_added_to_the_good_code_page_needs_no_other_change(self):
+        page = trellis_check.GOOD_CODE.read_text(encoding="utf-8")
+        row = "| [Agent harness](#agent-harness) |"
+        page = page.replace(row, "| [Made-up type](#made-up-type) | Only for this test | Proposed |\n" + row)
+        page += "\n## Made-up type\n\n| Part | Trellis's way | Status |\n|---|---|---|\n| Front end | Native | Proposed |\n"
+        added = self.root / "good-code.md"
+        added.write_text(page, encoding="utf-8")
+        with mock.patch.object(trellis_check, "GOOD_CODE", added):
+            self.assertIn("| Front end | Native | Proposed |", self.printed("made-up type")[1])
+            self.write({ARCHITECTURE: f"# 5. Architecture\n\n**A [made-up type]({GOOD_CODE}):** x.\n"})
+            self.assertEqual(self.warnings(), [])
+            self.assertEqual(self.headings(self.printed()[1]), ["Made-up type", "Every type"])
+            added.write_text(page.split("\n## Made-up type")[0], encoding="utf-8")
+            self.assertEqual(self.printed()[0], 2)
 
     def test_an_unknown_type_is_refused(self):
         self.assertEqual(self.printed("web app"), (2, ""))

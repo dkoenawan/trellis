@@ -1,17 +1,15 @@
 # What good code looks like
 
-**Trellis is opinionated about how a solution is built.** Every project is one of four architecture types, and its type decides which opinions apply. A row marked `Agreed` is the maintainer's choice. A row marked `Proposed` is still to be worked through. A row applies only where a project has that part.
+**Trellis is opinionated about how a solution is built.** Every project is one of the architecture types below, or none of them, and its type decides which opinions apply. A row marked `Agreed` is the maintainer's choice. A row marked `Proposed` is still to be worked through. A row applies only where a project has that part.
 
 ## Architecture types
 
-The four types were agreed on 2026-12-25.
-
-| Type | What it is |
-|---|---|
-| [Static site](#static-site) | Pages built ahead of time, with no server of its own |
-| [N-tier app](#n-tier-app) | An app that needs its own server while people use it |
-| [Knowledge vault](#knowledge-vault) | Notes that someone keeps, finds and grows |
-| [Agent harness](#agent-harness) | What guides and limits agents while they work |
+| Type | What it is | Status |
+|---|---|---|
+| [Static site](#static-site) | Pages built ahead of time, with no server of its own | Agreed 2026-12-25 |
+| [N-tier app](#n-tier-app) | An app that needs its own server while people use it | Agreed 2026-12-25 |
+| [Knowledge vault](#knowledge-vault) | Notes that someone keeps, finds and grows | Agreed 2026-12-25 |
+| [Agent harness](#agent-harness) | What guides and limits agents while they work | Agreed 2026-12-25 |
 
 To choose one:
 
@@ -19,7 +17,7 @@ To choose one:
 - If it needs a server while people use it, it is not a static site.
 - If two types fit, imagine taking each part away. The part that leaves nothing useful behind decides the type.
 - If nothing is built yet, go by the first thing it should do.
-- If none fits, say so: the project is none of the four types. A fifth is added only once there are opinions for it.
+- If none fits, say so: the project is none of the architecture types. A new type is added only once there are opinions for it, as a row in the table above and a section of its own.
 
 **A static site becomes an N-tier app** when a feature needs shared data, sign-in, a secret on a server, or work that must run on a server. Making something ahead of time, such as a map built with the pages, is not such work. The move is a feature of its own. It comes before the feature that needs it, and it is done when everything that worked still works. When the other types are outgrown is not worked out.
 

@@ -20,7 +20,7 @@ GOOD_CODE = Path(__file__).resolve().parent.parent / "docs/reference/good-code.m
 WORKFLOW = ".github/workflows/trellis.yml"
 DESIGN = "docs/explanation/solution-design"
 ARCHITECTURE = f"{DESIGN}/05-architecture.md"
-NO_TYPE = "none of the four types"
+NO_TYPE = "none of the architecture types"
 EVERY_TYPE = "Every type"
 FOLDERS = ("tutorials", "how-to", "reference", "explanation")
 MARKER = "Not agreed yet"
@@ -81,8 +81,9 @@ def design_files(standard=STANDARD):
     return names
 
 
-def type_names(page=GOOD_CODE):
+def type_names(page=None):
     """The architecture types, from the table on the good code page."""
+    page = page or GOOD_CODE
     table = sections(page).get("Architecture types", "")
     names = re.findall(r"^\|\s*\[([^\]]+)\]\(#[^)]*\)\s*\|", table, re.M)
     if not names:
@@ -139,6 +140,8 @@ def opinions(root, asked=None):
     page = sections(GOOD_CODE)
     lines.append("A row applies only where the project has that part. A row marked Proposed is a suggestion, not a rule.")
     for heading in [*found, EVERY_TYPE]:
+        if heading not in page:
+            raise SetupError(f"{GOOD_CODE} has no section headed '{heading}'")
         lines += ["", f"## {heading}", "", page[heading]]
     return "\n".join(lines)
 
