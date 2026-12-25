@@ -25,7 +25,7 @@ for name in "${cases[@]}"; do
       --plugin-dir "$plugin" --add-dir "$plugin" --setting-sources project --strict-mcp-config \
       --settings '{"enabledPlugins":{"trellis@synced":false}}' --permission-mode acceptEdits \
       --allowedTools Read Glob Grep Skill Agent Write Edit "Bash(git:*)" "Bash(grep:*)" "Bash(ls:*)" \
-        "Bash(cat:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(awk:*)" "Bash(python3 $plugin/check/trellis_check.py:*)" \
+        "Bash(cat:*)" "Bash(wc:*)" "Bash(mkdir:*)" "Bash(awk:*)" "Bash(python3 $plugin/check/trellis_check.py:*)" "Bash(python3 \"$plugin/check/trellis_check.py\":*)" \
       --disallowedTools WebFetch WebSearch "Bash(git push:*)" < /dev/null > "$out/$name.reply.md"
   ) || echo "$name: the run failed"
   echo "$name: reply $out/$name.reply.md, folder $work"
