@@ -16,7 +16,10 @@
 - Pages are `.md` files.
 - A line indented as code is still read. Put code examples in fences.
 
-**It also warns, without failing,** when code cited by an Archify architecture drawing in `solution-design/` has changed and the drawing has not, or when cited code is gone.
+**It also warns, without failing:**
+
+- When `05-architecture.md` names no [architecture type](good-code.md#architecture-types), or more than one. It looks for the name of a type linked to the good code page, or the words "none of the architecture types". See [how to choose one](../how-to/choose-the-architecture.md).
+- When code cited by an Archify architecture drawing in `solution-design/` has changed and the drawing has not, or when cited code is gone.
 
 ## Set it up
 
@@ -69,3 +72,10 @@ python3 check/trellis_check.py path/to/project --base origin/main
 ```
 
 It needs Python 3 and git, and nothing else. It exits with 0 when the docs pass, 1 when they fail, and 2 when it cannot run.
+
+The same script prints the opinions for a project's type, which the skills read before they write a design. It checks nothing then:
+
+```sh
+python3 check/trellis_check.py path/to/project --opinions
+python3 check/trellis_check.py path/to/project --opinions "knowledge vault"
+```

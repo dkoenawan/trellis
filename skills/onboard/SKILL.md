@@ -92,7 +92,7 @@ grep -n "Not agreed yet" "${CLAUDE_PLUGIN_ROOT}"/skills/document/assets/solution
 Decide now how **each line** gets filled:
 
 - **The code or the docs answer it.** Take it from them, also where the README and the code disagree.
-- **Only the person can decide it,** and nothing written does: the problem, the goals and how to check them, what it will not do, the constraints in `02`, and any other choice that changes the design. These you ask. **If the project holds data about people,** also ask how long it is kept, for `07`, and where agents may work on it, for the constraints in `02`. If they wrap up before you asked, both stay `Not agreed yet`.
+- **Only the person can decide it,** and nothing written does: the architecture type, the problem, the goals and how to check them, what it will not do, the constraints in `02`, and any other choice that changes the design. These you ask. **If the project holds data about people,** also ask how long it is kept, for `07`, and where agents may work on it, for the constraints in `02`. If they wrap up before you asked, both stay `Not agreed yet`.
 - **Everything else you suggest yourself,** ending in `(proposed)`, or `Does not apply` and why. Targets for speed, cost, security and failure in `07` are usually these. Never make up a reason: a decision with none on record says `Not recorded`.
 
 Also list what **does not fit:** each file or folder, and where its content would go. Architecture notes in a long `CLAUDE.md` do not fit either: list them, and the design file each belongs in. Leave them where they are.
@@ -115,9 +115,19 @@ Then ask the round's questions. Always include these four, each as its own quest
 3. **Which part is missing or wrongly named?** Do not ask whether the list is right. Under the question, say what you left out or were unsure of, so there is something to correct.
 4. What will it never be?
 
-**Each later round** follows from the answers, in the order [how to ask](references/interview.md) gives: each part, then limits and trade-offs. Carry on until nothing is open.
+**Once the vision and the parts are settled, the next round opens with the architecture type,** usually round 2. **Before you write that question, run this, and go by all of it:**
 
-**The last round is the summary of what will be written:** the vision, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. Only a yes to the summary is agreement, so send it even when they have already agreed the vision and the parts.
+```bash
+cat "${CLAUDE_PLUGIN_ROOT}/docs/reference/good-code.md"
+```
+
+Recommend one type, or none of them: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not.
+
+**If they wrap up before you asked it,** still run that command, and put your recommendation in the summary on its own line, marked `not asked yet`. Only their yes to the summary agrees it.
+
+**Each later round** follows from the answers, in the order [how to ask](references/interview.md) gives: the type, each part, then limits and trade-offs. Carry on until nothing is open.
+
+**The last round is the summary of what will be written:** the vision, the architecture type, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. Only a yes to the summary is agreement, so send it even when they have already agreed the vision and the parts.
 
 End every round with: "Answer here. To answer in a new session, start it in this folder with `/trellis:onboard` and your answers."
 
@@ -175,7 +185,15 @@ EOT
 
 ## 7. Write
 
-**Invoke the `trellis:document` skill with the Skill tool.** It holds how to write, draw, check and review. Onboarding asks more of it:
+**First run this, as a command of its own,** with the type agreed in step 4 or with `none of the architecture types`, and write the design to what it prints. If it is refused or fails, run it again alone, and write nothing until it has printed the opinions. If it still will not run, tell the person. If the type was never answered, leave it `Not agreed yet` and skip the command:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
+```
+
+**Then invoke the `trellis:document` skill with the Skill tool.** It holds how to write, draw, check and review. Onboarding asks more of it:
+
+- `05` opens with the agreed type, linked, such as `**A [static site](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the architecture types`. `08` has a row with why, what was rejected and `Agreed` with today's date. The type is not a pattern, so keep it out of `03`.
 
 - All nine design files, filled as agreed in step 4. This replaces `document`'s rule for gaps: only a question the person did not answer stays `Not agreed yet`.
 - Asking stops at the agreed summary. A new doubt about a fact goes in `09`. If writing shows that the vision or a part was wrong, go back and ask, in a new round.

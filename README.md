@@ -20,6 +20,7 @@ The principles behind it, and what each one rules out, are in [principles and pa
 | What makes a good solution design? | [Solution design standard](docs/reference/solution-design-standard.md) |
 | How do I install it? | [Install the Trellis plugin](docs/how-to/install-the-plugin.md) |
 | How do I bring a project to the standard? | [Onboard a project](docs/how-to/onboard-a-project.md) |
+| How is a project's architecture chosen? | [Choose a project's architecture](docs/how-to/choose-the-architecture.md) |
 
 ## Credits
 

@@ -69,6 +69,71 @@ class Gate(unittest.TestCase):
                          "not onboarded")
 
 
+class ArchitectureSteps(Sample):
+    """The commands that put the types and the agreed type's opinions in front of the model."""
+
+    DOCUMENT = SKILL / "SKILL.md"
+    ONBOARD = ROOT / "skills/onboard/SKILL.md"
+
+    def run_line(self, skill, command, **swap):
+        """Run a command the skill writes on a line of its own."""
+        self.assertIn(f"\n{command}\n", skill.read_text())
+        for old, new in swap.items():
+            command = command.replace(old, new)
+        done = subprocess.run(["bash", "-c", command], cwd=self.root, capture_output=True, text=True,
+                              env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(ROOT)})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return done.stdout
+
+    def test_both_skills_print_every_type(self):
+        for skill in (self.DOCUMENT, self.ONBOARD):
+            printed = self.run_line(skill, 'cat "${CLAUDE_PLUGIN_ROOT}/docs/reference/good-code.md"')
+            for name in trellis_check.type_names():
+                self.assertIn(f"## {name}\n", printed)
+
+    def test_no_skill_template_or_check_counts_the_types(self):
+        files = [*ROOT.glob("skills/**/*.md"), *ROOT.glob("check/*.py"), ROOT / "docs/reference/good-code.md",
+                 ROOT / "docs/reference/docs-check.md", ROOT / "docs/reference/solution-design-standard.md",
+                 ROOT / "docs/how-to/choose-the-architecture.md"]
+        count = re.compile(r"(none of the|one of) (four|4)\b|\b(four|4) (architecture )?types\b", re.I)
+        self.assertEqual([str(f) for f in files if count.search(f.read_text())], [])
+
+    def test_both_skills_print_the_agreed_types_opinions(self):
+        command = 'python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"'
+        for skill in (self.DOCUMENT, self.ONBOARD):
+            self.assertIn("## Knowledge vault", self.run_line(skill, command, TYPE="knowledge vault"))
+
+    def test_document_prints_the_projects_opinions_before_writing(self):
+        command = 'python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions'
+        text = self.DOCUMENT.read_text()
+        self.assertLess(text.index(f"\n{command}\n"), text.index("## 5. Write"))
+        self.assertIn("This project's type", self.run_line(self.DOCUMENT, command))
+
+    def test_each_opinions_command_has_a_block_to_itself(self):
+        """A command joined to others can be refused as a whole, and the opinions are then never printed."""
+        for skill in (self.DOCUMENT, self.ONBOARD):
+            blocks = re.findall(r"^ *```bash\n(.*?)^ *```$", skill.read_text(), re.M | re.S)
+            found = [b.strip().splitlines() for b in blocks if "--opinions" in b]
+            self.assertTrue(found)
+            self.assertEqual([len(lines) for lines in found], [1] * len(found))
+
+    def test_a_waiting_types_opinions_are_printed_before_it_is_written(self):
+        step = self.DOCUMENT.read_text().split("## 3. The architecture type")[1].split("### Asked to choose")[0]
+        command = '--opinions "TYPE"\n'
+        self.assertLess(step.index("**If there is such an issue, always run this next,**"), step.index(command))
+        # Before the cases, so that it covers the pull request that writes the type as well as the ones that wait.
+        self.assertLess(step.index(command), step.index("the type waits. Leave the issue open"))
+        self.assertLess(step.index(command), step.index("write its type into the design"))
+
+    def test_the_waiting_type_is_taken_only_from_a_writers_issue(self):
+        filtered = re.search(r"^gh api --paginate .* --jq '(.*)'$", self.DOCUMENT.read_text(), re.M).group(1)
+        issue = {"number": 7, "title": "Architecture type", "body": "Type: Static site", "author_association": "OWNER"}
+        others = [{**issue, "number": 8, "author_association": "NONE"}, {**issue, "number": 9, "title": "Architecture types"},
+                  {**issue, "number": 10, "pull_request": {}}]
+        done = subprocess.run(["jq", "-r", filtered], input=json.dumps([issue, *others]), capture_output=True, text=True)
+        self.assertEqual(done.stdout, "#7\nType: Static site\n", done.stderr)
+
+
 class Onboard(Sample):
     """The commands the onboard skill runs."""
 
@@ -163,7 +228,7 @@ class Evals(unittest.TestCase):
 
     def test_each_case_builds_its_repository_and_has_graders(self):
         cases = sorted(p.parent for p in (ROOT / "evals").glob("*/case.yaml"))
-        self.assertEqual(len(cases), 5)
+        self.assertEqual(len(cases), 6)
         for case in cases:
             with self.subTest(case.name), tempfile.TemporaryDirectory() as folder:
                 self.assertIn(f"name: {case.name}\n", (case / "case.yaml").read_text())

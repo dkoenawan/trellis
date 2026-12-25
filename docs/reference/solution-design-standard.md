@@ -10,7 +10,7 @@
 | `02-problem-and-goals.md` | Why does it exist, and what limits it? | What is wrong today, goals and how to check each one (G1, G2), what it will not do, and under their own heading the constraints (C1, C2) that the design cannot change: time, money, platform and rules |
 | `03-principles-and-patterns.md` | What does every capability follow? | Principles, each with what it rules out, and [patterns](#what-counts-as-a-pattern) (P1, P2) |
 | `04-functional-capabilities.md` | What can someone do with it? | Domains, and one block for each capability (F1, F2): what it can do, its user journey, its functional requirements (F1.1, F1.2) with what each needs, and the numbers of the non-functional ones it meets |
-| `05-architecture.md` | What is it made of? | One diagram of the parts and who owns them |
+| `05-architecture.md` | What is it made of? | The project's [architecture type](#the-architecture-type), then one diagram of the parts and who owns them |
 | `06-technical-capabilities.md` | What must each part be able to do? | One table (T1, T2), grouped by part: what provides it, what it supports, and its status: live, partly or planned |
 | `07-non-functional-requirements.md` | How well must it work? | One table (N1, N2): privacy, security, speed, cost, what happens on failure, and which capabilities each applies to |
 | `08-decisions.md` | What was chosen, and why? | One table row each (D1, D2): what was chosen, what was rejected, why, what it costs, and its status with a date |
@@ -22,6 +22,15 @@ Principles come before capabilities because the capabilities follow them. Archit
   <source media="(prefers-color-scheme: dark)" srcset="drawings/design-chain-dark.svg">
   <img alt="Principles and patterns shape a domain. A domain holds functional capabilities. Each must do its functional requirements, which need technical capabilities, and must meet non-functional requirements." src="drawings/design-chain-light.svg">
 </picture>
+
+## The architecture type
+
+**Every project is one of the [architecture types](good-code.md#architecture-types), or says it is none of the architecture types.**
+
+- `05-architecture.md` opens with it, linked to the good code page, as in **A [static site](good-code.md#static-site):**. The [docs check](docs-check.md) warns when it is missing.
+- The reason, and the type it was closest to, are a row in `08-decisions.md`. A changed type gets a new row, and the old one says "replaced by".
+- It goes only in `05`. It is not listed as a pattern in `03`. A pattern inside the type goes in `03` and `04`, and the tool that provides it in `06`: durable execution is the pattern, Temporal the tool.
+- **Agent harness, the type,** is a project that shapes how agents work. It is not the harness that runs a model, such as Claude Code, which is a part in `05`.
 
 ## What counts as a pattern
 
