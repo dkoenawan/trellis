@@ -13,4 +13,4 @@ Until then the [docs check](../reference/docs-check.md) warns that no type is na
 
 ## Change it later
 
-Ask, for example "should this be N-tier now?". Claude says whether a feature really needs the move, and you decide. Moving the code is a feature of its own, done before the feature that needs it.
+Ask, for example "should this be N-tier now?". Claude says whether a feature really needs the move, and you decide. Moving the code is a feature of its own, done before the feature that needs it. The agreed type waits on the same issue, and only the pull request that makes the move writes it into the design.

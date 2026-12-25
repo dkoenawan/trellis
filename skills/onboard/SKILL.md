@@ -185,7 +185,7 @@ EOT
 
 ## 7. Write
 
-**First run this, as a command of its own,** with the type agreed in step 4 or with `none of the four types`, and write the design to what it prints. If it is refused or fails, run it again alone, and write nothing until it has printed the opinions. If the type was never answered, leave it `Not agreed yet` and skip the command:
+**First run this, as a command of its own,** with the type agreed in step 4 or with `none of the four types`, and write the design to what it prints. If it is refused or fails, run it again alone, and write nothing until it has printed the opinions. If it still will not run, tell the person. If the type was never answered, leave it `Not agreed yet` and skip the command:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"

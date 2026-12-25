@@ -113,8 +113,10 @@ class ArchitectureSteps(Sample):
     def test_a_waiting_types_opinions_are_printed_before_it_is_written(self):
         step = self.DOCUMENT.read_text().split("## 3. The architecture type")[1].split("### Asked to choose")[0]
         command = '--opinions "TYPE"\n'
-        self.assertLess(step.index("**If there is such an issue,**"), step.index(command))
-        self.assertLess(step.index(command), step.index("write it into the design as below"))
+        self.assertLess(step.index("**If there is such an issue, always run this next,**"), step.index(command))
+        # Before the cases, so that it covers the pull request that writes the type as well as the ones that wait.
+        self.assertLess(step.index(command), step.index("the type waits. Leave the issue open"))
+        self.assertLess(step.index(command), step.index("write its type into the design"))
 
     def test_the_waiting_type_is_taken_only_from_a_writers_issue(self):
         filtered = re.search(r"^gh api --paginate .* --jq '(.*)'$", self.DOCUMENT.read_text(), re.M).group(1)

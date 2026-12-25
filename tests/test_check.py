@@ -318,6 +318,7 @@ class Opinions(Sample):
         self.assertEqual((code, self.headings(text)), (0, ["Static site", "Every type"]))
         self.assertIn(f"from {ARCHITECTURE}: Static site", text)
         self.assertNotIn("Prisma", text)
+        self.assertIn("A row applies only where the project has that part.", text)
 
     def test_the_type_asked_for_whatever_the_design_says(self):
         for name in TYPES:

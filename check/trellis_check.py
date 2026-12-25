@@ -137,7 +137,7 @@ def opinions(root, asked=None):
         else:
             return f"No architecture type in {ARCHITECTURE}."
     page = sections(GOOD_CODE)
-    lines.append("A row marked Proposed is a suggestion, not a rule.")
+    lines.append("A row applies only where the project has that part. A row marked Proposed is a suggestion, not a rule.")
     for heading in [*found, EVERY_TYPE]:
         lines += ["", f"## {heading}", "", page[heading]]
     return "\n".join(lines)

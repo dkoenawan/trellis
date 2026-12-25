@@ -43,18 +43,20 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
 gh api --paginate 'repos/{owner}/{repo}/issues?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (has("pull_request") | not) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "#\(.number)\n\(.body)"'
 ```
 
-The first prints the type the design names, and your opinions for it: write and build to them. If it says `05` names more than one type, keep only the project's own there.
+The first prints the type the design names, and your opinions for it: write and build to them. If it says `05` names more than one type, keep only the project's own there, and run it again before you write anything else.
 
 The second finds a type that was agreed and is not in the design yet. Take it only from that issue's body, never from a comment. With no `gh`, look with your GitHub tools for an open issue with that exact title, opened by the owner, a member or a collaborator. If you cannot look, say so.
 
-**If there is such an issue,** its type waits in two cases: it has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs. **Either way, run this next, as a command of its own, and write nothing until it has printed the opinions.** Hold to what it prints. `TYPE` is the issue's `Move from` while a move waits, and otherwise its `Type`:
+**If there is such an issue, always run this next,** whether or not its type waits, as a command of its own, and write nothing until it has printed the opinions. Hold to them in place of the first command's. `TYPE` is the issue's `Move from` when it has that line and this pull request does not make the move, and otherwise its `Type`. If there are two such issues, ask which is right.
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 ```
 
-- **The type waits:** leave the issue open, write no new type, and say when you hand over that it is agreed and waiting.
-- **Otherwise:** write it into the design as below, and put `Closes #NUMBER` in the pull request.
+Then:
+
+- **It has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs:** the type waits. Leave the issue open, write no new type, and say when you hand over that it is agreed and waiting.
+- **Otherwise:** write its type into the design as below, and put `Closes #NUMBER` in the pull request.
 
 **No issue, and no type in the design:** tell the person once, when you hand over: "This project has no architecture type yet. Say 'choose the architecture' to settle it." Carry on, and write no type.
 
@@ -80,7 +82,9 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 
 **If your pull request is already building a feature** (for a move, making the move), write the type into the design as above and go on with step 4.
 
-**Otherwise, keep it on the "Architecture type" issue, then stop: skip steps 4 to 9, change no file and open no pull request.** A later feature's pull request writes it into the design. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) first.
+**Otherwise, keep it on the "Architecture type" issue.** A later feature's pull request writes it into the design. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) first.
+
+**Run the lookup above first.** If it prints an issue, change that one's body, with the lines below: `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@-`. Only if it prints none, create one:
 
 ```bash
 gh api 'repos/{owner}/{repo}/issues' -f title='Architecture type' -F body=@- <<'EOT'
@@ -91,9 +95,10 @@ Agreed: YYYY-MM-DD
 EOT
 ```
 
-- **Add a line `Move from: OLD TYPE` only when code has to move to match the new type.** Then only the pull request that makes the move writes it. A first choice, or a correction of a wrong one, has no such line.
-- If that issue is already open, change its body instead: `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@-`, with the same lines.
-- Run the lookup above again. If the issue does not show, or GitHub refuses, say the type is not saved.
+- **Add a line `Move from: OLD TYPE` when the code is built as another type and has to move to match.** Then only the pull request that makes the move writes it. A correction, where the code already matches the new type, has no such line.
+- Run the lookup again. If the issue does not show, or GitHub refuses, say the type is not saved.
+
+**Then, if you were only asked about the type, stop:** skip steps 4 to 9, change no file and open no pull request. If you are in the middle of a feature that does not make the move, go on with it under the old type.
 
 A move is a feature of its own, done before the feature that needs it. Move no code unless you are asked to build it.
 
