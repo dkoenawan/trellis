@@ -7,7 +7,7 @@ description: Use when the person asks to design a feature, such as "design this 
 
 One feature becomes a brief that the maintainer has agreed, saved on its issue, so that what gets built is what they wanted. **Nothing is built here:** write no code, change no file in the project, and open no pull request. Do not move cards on a board.
 
-**Every file you make goes in this feature's own folder, outside the project.** [Step 2](#2-find-where-it-stands) makes it, and this skill calls it `FOLDER`.
+**Every file of the design goes in this feature's own folder, outside the project.** A downloaded tool goes where [how to draw](../document/references/tools.md) puts it. [Step 2](#2-find-where-it-stands) makes it, and this skill calls it `FOLDER`.
 
 **Approvals: two.** With `two`, the maintainer agrees the high level, and only then is the low level started. With `one`, both are shown together and one yes covers both. Only the maintainer changes this setting, by changing this skill in Trellis. Every step below goes by it.
 
@@ -108,6 +108,7 @@ cat "${CLAUDE_PLUGIN_ROOT}/skills/onboard/references/grilling.md"
 For a design, these also hold:
 
 - Ask only what the maintainer alone can decide. Look up every fact. Never ask the architecture type.
+- With `two`, neither ask nor say anything about the low level, such as what a request carries or what is stored, until the high level is agreed.
 - End each round with "So far:", the questions and answers to date, so a new session can carry on from that message. Then stop and wait.
 - Carry on until nothing is left to decide, or they say "wrap up". After "wrap up", fill the gaps yourself and end each with `(proposed)`. A gap that would change the design, or an objection they have not answered, still blocks that level: ask for it.
 
@@ -171,11 +172,17 @@ If a drawing cannot be made, list its steps in words and say so. Keep the page a
 
 ## 7. Argue against it before they see it
 
-**Before each level is shown, start a fresh subagent** that has not seen your reasoning, with Opus if you can choose the model. A small change is no reason to skip it: checking it yourself does not count. Give it the page's file, `brief.md`, the drawing sources, the issue's text, what `--opinions` printed, the paths of the design files and the maintainer's answers, with this:
+**One review for each level, when no question is left open and just before you first show it and ask for its yes.** Each review spends the maintainer's usage limit, so never start one for a draft, a round of questions, or your own fixes.
+
+Start a fresh subagent that has not seen your reasoning, with Opus if you can choose the model. Give it the page's file, `brief.md`, the drawing sources, the issue's text, what `--opinions` printed, the paths of the design files and the maintainer's answers, with this:
 
 > Argue against this design of one feature. Look for what is wrong, and do not praise. 1. Check each thing marked use, extend or new, both ways: a use or extend must be live in design file 06 and found in the code, and a new one must have nothing live that could do it. 2. Does it hold to the opinions, the constraints in 02 and the decisions in 08, and is every clash with the code shown? 3. For every step: is it true, is it in the right place, and is it needed every time? Say how often it really happens: once per person, once per project, every feature, or on a trigger. 4. What is missing that would change the design? 5. If it says nothing here is hard to undo, confirm that against what the opinions list as low level, or name what is. Do not argue a decided choice again, but raise a mistake in one, once. Report each finding with its evidence, the ones that change the design first.
 
-Fix what it finds, and show only what is still in dispute. After a later change, start one again on what changed, even one line. **Only if the tool that starts one is missing or fails,** check these points yourself, say so, and keep two approvals.
+**As soon as it returns, write `FOLDER/reviewed.md`:** the level and what it found. Then fix that without another review, add what you did, and show only what is still in dispute. **While that file covers a level and its design has not changed, start no other review of it,** also in a new session. A fix for its findings is not such a change.
+
+**The one reason for another review** is that the design changes after that, because the maintainer changes it or something new turns up. Before you change it, write `changed, needs review` against that level in `reviewed.md`. Then, when no question is left and you are about to ask again, start one on what changed, once, even for one line: checking a change yourself does not count. Record it in `reviewed.md`.
+
+**Only if the tool that starts one is missing or fails,** check these points yourself, say so, and keep two approvals.
 
 ## 8. Ask for the yes, then save
 
@@ -183,7 +190,7 @@ Fix what it finds, and show only what is still in dispute. After a later change,
 
 Then send the link or the file's path, three lines on what it says, what is still in dispute, and the question: "Do you agree the high level?" (or the low level, or both). Then stop and wait.
 
-**Only a clear yes to that question agrees a level.** An answer to another question, "wrap up", "carry on" or silence does not. **Never write `Agreed` without it.** A change they ask for is made, checked again (step 7) and asked again.
+**Only a clear yes to that question agrees a level.** An answer to another question, "wrap up", "carry on" or silence does not. **Never write `Agreed` without it.** A change they ask for is made, reviewed as step 7 says, and asked again.
 
 After the yes, **run `date +%F`**, write `Agreed` and the date on that level's line, and [save](#save-on-the-issue) the whole brief. With nothing hard to undo, the second line reads `**Low level:** Agreed YYYY-MM-DD, nothing hard to undo because ...`.
 
@@ -204,7 +211,7 @@ Do these in this order:
 1. **Set the level they are changing to `Not agreed yet` on the issue, in a [save](#save-on-the-issue) of its own,** before you work anything out, so nothing is built from it. A change to the high level reopens both.
 2. **Do step 3,** its commands too.
 3. Make the change on the page and in `brief.md`.
-4. **Start a fresh subagent on what changed** (step 7).
+4. When no question is left, **start one fresh subagent on what changed** (step 7).
 5. Only then ask for the yes again (step 8).
 
 ## End

@@ -271,8 +271,14 @@ class Design(Sample):
 
     def test_a_change_of_mind_reopens_then_reviews_then_asks(self):
         steps = self.SKILL.read_text().split("## 10. A change of mind")[1].split("\n## ")[0]
-        order = [steps.index(words) for words in ("in a [save]", "Start a fresh subagent", "ask for the yes")]
+        order = [steps.index(words) for words in ("in a [save]", "start one fresh subagent", "ask for the yes")]
         self.assertEqual(order, sorted(order))
+
+    def test_a_level_is_reviewed_once_unless_it_changes(self):
+        step = self.SKILL.read_text().split("## 7. Argue against it")[1].split("\n## ")[0]
+        self.assertIn("**One review for each level,", step)
+        self.assertIn("`FOLDER/reviewed.md`", step)
+        self.assertNotIn("start one again on what changed", step)
 
     def test_the_number_of_approvals_is_set_in_one_place(self):
         self.assertEqual(len(re.findall(r"\*\*Approvals: (two|one)\.\*\*", self.SKILL.read_text())), 1)
