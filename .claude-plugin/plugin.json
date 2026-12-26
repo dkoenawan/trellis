@@ -1,7 +1,7 @@
 {
   "name": "trellis",
-  "version": "0.4.2",
-  "description": "One maintainer's standard for how projects are documented, with skills that guide Claude to it and a check that holds the work to it.",
+  "version": "0.5.0",
+  "description": "One maintainer's standard for how projects are documented, with skills that design its features and guide Claude to it and a check that holds the work to it.",
   "author": { "name": "Daniel Koenawan" },
   "repository": "https://github.com/dkoenawan/trellis",
   "license": "MIT"

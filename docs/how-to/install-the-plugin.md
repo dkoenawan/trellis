@@ -11,11 +11,11 @@
 
 `claude plugin list` then shows `trellis@synced`. Install it this way only, not with a second copy from the command line.
 
-Drawings need Node and Chrome. Maps need [uv](https://docs.astral.sh/uv/), unless Graphify is already installed.
+Drawings need Node and Chrome, and fetch their tools when they first run. Maps need [uv](https://docs.astral.sh/uv/), unless Graphify is already installed.
 
 ## Use it in a project
 
-[Onboard the project](onboard-a-project.md) first. After that the `document` skill works there: it is for projects that run the [docs check](../reference/docs-check.md#set-it-up), and anywhere else its first step tells Claude to stop.
+[Onboard the project](onboard-a-project.md) first. After that the `document` and [`design`](design-a-feature.md) skills work there: they are for projects that run the [docs check](../reference/docs-check.md#set-it-up), and anywhere else their first step tells Claude to stop.
 
 ## Release a change
 
