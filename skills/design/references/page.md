@@ -21,11 +21,18 @@ Leave out one that has nothing to say.
 - Use plain words. Explain a technical name the first time, or leave it out.
 - Say what was checked and what is only expected. Never draw something as built when it is not.
 - Each fact appears once.
+- A mock-up uses no colour from the key unless it means the same: draw its buttons and fields in grey.
 - Colours say who does it or who made it, and mean the same in every drawing: `you` the person, `ours` what the project builds, `lent` borrowed from others, `given` already there. Never let colour carry the meaning alone.
 
 ## Drawings
 
-Follow [how to draw](../../document/references/tools.md). Show the light picture, on the page's light plate. Both tools use the same four colour names. Archify's types map to them like this, and need recolouring after its export:
+Follow [how to draw](../../document/references/tools.md). Show the light picture, on the page's light plate. In an Archify source for this page, name the legend with the key's words, so it does not say "Backend" beside "We build":
+
+```json
+"meta": {"legend": {"mode": "auto", "entries": {"frontend": {"label": "You"}, "backend": {"label": "We build"},
+  "database": {"label": "Borrowed"}, "external": {"label": "Already there"}}}}
+```
+ Both tools use the same four colour names. Archify's types map to them like this, and need recolouring after its export:
 
 ```bash
 node -e '

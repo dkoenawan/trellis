@@ -262,6 +262,18 @@ class Design(Sample):
         self.assertNotIn("body=@FOLDER/brief.md", save)
         self.assertLess(save.index("> FOLDER/body.md"), save.index("-F body=@FOLDER/body.md"))
 
+    def test_its_folder_stays_after_the_session(self):
+        text = self.SKILL.read_text()
+        command = "mkdir -p ~/trellis-designs/REPO/FEATURE && echo ~/trellis-designs/REPO/FEATURE"
+        self.assertIn(f"\n{command}\n", text)
+        self.assertLess(text.index("gh api repos/{owner}/{repo}/issues/NUMBER"), text.index(command))
+        self.assertLess(text.index(command), text.index("## 3. Read"))
+
+    def test_a_change_of_mind_reopens_then_reviews_then_asks(self):
+        steps = self.SKILL.read_text().split("## 10. A change of mind")[1].split("\n## ")[0]
+        order = [steps.index(words) for words in ("in a [save]", "Start a fresh subagent", "ask for the yes")]
+        self.assertEqual(order, sorted(order))
+
     def test_the_number_of_approvals_is_set_in_one_place(self):
         self.assertEqual(len(re.findall(r"\*\*Approvals: (two|one)\.\*\*", self.SKILL.read_text())), 1)
 
