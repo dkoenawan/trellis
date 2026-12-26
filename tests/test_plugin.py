@@ -133,6 +133,13 @@ class ArchitectureSteps(Sample):
         done = subprocess.run(["jq", "-r", filtered], input=json.dumps([issue, *others]), capture_output=True, text=True)
         self.assertEqual(done.stdout, "#7\nType: Static site\n", done.stderr)
 
+    def test_only_a_writers_pull_request_for_the_type_is_changed(self):
+        filtered = re.search(r"^gh api --paginate \S*pulls\S* --jq '(.*)'$", self.DOCUMENT.read_text(), re.M).group(1)
+        pull = {"title": "Architecture type", "html_url": "u/7", "head": {"ref": "type"}, "author_association": "OWNER"}
+        others = [{**pull, "html_url": "u/8", "author_association": "NONE"}, {**pull, "html_url": "u/9", "title": "Add a page"}]
+        done = subprocess.run(["jq", "-r", filtered], input=json.dumps([pull, *others]), capture_output=True, text=True)
+        self.assertEqual(done.stdout, "u/7 type\n", done.stderr)
+
 
 class Onboard(Sample):
     """The commands the onboard skill runs."""
