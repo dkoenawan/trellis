@@ -1,19 +1,23 @@
 # Choose a project's architecture
 
-**Say "choose the architecture", agree the type Claude recommends, and later features are designed with your opinions for it.** The [types](../reference/good-code.md#architecture-types) are listed on the good code page, and a project can also be none of them.
+**Say "choose the architecture", agree the type Claude recommends, and merge the small pull request that writes it into the design. Later features are designed with your opinions for it.** The [types](../reference/good-code.md#architecture-types) are listed on the good code page, and a project can also be none of them.
 
 You need a project that is already [onboarded](onboard-a-project.md). A new one is asked for its type during onboarding.
 
 1. In the project's chat, say "choose the architecture".
 2. Claude recommends one type, with why, the closest other type and which opinions apply. Say yes, or correct it. Nothing is written before that.
-3. The answer is kept on a GitHub issue called "Architecture type". There is no pull request just for it.
-4. The project's next feature pull request writes it into the design: the type in `05-architecture.md`, and the reason in `08-decisions.md`.
+3. Claude opens a small pull request of its own: the type in `05-architecture.md`, and the reason in `08-decisions.md`. If Claude is already changing code, it goes in that pull request. If code has to move first, see [below](#change-it-later).
+4. Merge it. Until you do, a new chat does not see the type.
 
 Until then the [docs check](../reference/docs-check.md) warns that no type is named. It does not fail.
 
 ## Change it later
 
-Ask, for example "should this be N-tier now?". Claude says whether a feature really needs the move, and you decide. Moving the code is a feature of its own, done before the feature that needs it. The agreed type waits on the same issue, and only the pull request that makes the move writes it into the design.
+Ask, for example "should this be N-tier now?". Claude says whether a feature really needs the move, and you decide. A change that moves no code, such as a correction, is written the same way as the first choice. If the type stays as it is, nothing is written, and Claude closes the issue for a move you have dropped.
+
+When code has to move, the design must not describe it early. Moving it is a feature of its own, done before the feature that needs it. Until then the agreed type waits on a GitHub issue called "Architecture type", and the pull request that makes the move writes it into the design.
+
+An "Architecture type" issue left from before Trellis 0.4.1 is closed by whichever pull request writes the type.
 
 ## Add a type or a pattern
 

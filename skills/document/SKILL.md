@@ -55,12 +55,12 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 
 Then:
 
-- **It has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs:** the type waits. Leave the issue open, write no new type, and say when you hand over that it is agreed and waiting.
+- **It has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs and you did not open it to write the type:** the type waits. Leave the issue open, write no new type, and say when you hand over that it is agreed and waiting.
 - **Otherwise:** write its type into the design as below, and put `Closes #NUMBER` in the pull request.
 
 **No issue, and no type in the design:** tell the person once, when you hand over: "This project has no architecture type yet. Say 'choose the architecture' to settle it." Carry on, and write no type.
 
-**In the design,** `05` opens with the type, linked, such as `**A [knowledge vault](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the architecture types`. `08` gets a row with why, what was rejected and `Agreed` with the date they agreed. For a change, the old row says `replaced by` the new one, and `05`'s drawing and `06`'s parts are redone. The type is not a pattern, so keep it out of `03`.
+**In the design,** `05` opens with the type, linked, such as `**A [knowledge vault](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the architecture types`. `08` gets a row with why, what was rejected and `Agreed` with the date they agreed. For a change, the old row says `replaced by` the new one, and `05`'s drawing and `06`'s parts are redone where the change makes them wrong. The type is not a pattern, so keep it out of `03`.
 
 ### Asked to choose or change the type
 
@@ -70,9 +70,9 @@ Such as "choose the architecture", or "should this be N-tier now?". **First run 
 cat "${CLAUDE_PLUGIN_ROOT}/docs/reference/good-code.md"
 ```
 
-Then read the README, `CLAUDE.md`, design files `01`, `02`, `04` and `05`, and the code. Recommend one type, or none of them: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not. Asked about a move, say whether a feature really needs it. If none does, say so: they decide. Ask "Is that right?"
+Then read the README, `CLAUDE.md`, design files `01`, `02`, `04` and `05`, and the code. Recommend one type, or none of them: why, in this project's own facts; the closest other type and why not; and which opinions apply and which do not. Asked about a move, say whether a feature really needs it. If none does, say so: they decide. Say what a yes does: a small pull request that writes the type into the design; when the code has to move first, a GitHub issue that holds it until the move; and when the type stays as the design has it, nothing is written. Ask "Is that right?"
 
-**Then stop and wait. Write no file and open no issue until they say yes.**
+**Then stop and wait. Write no file, and open no issue or pull request, until they say yes.**
 
 After the yes, run this with the agreed type, or with `none of the architecture types`:
 
@@ -80,29 +80,50 @@ After the yes, run this with the agreed type, or with `none of the architecture 
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 ```
 
-**Then run the lookup above,** to find an issue from an earlier choice. If it prints two, ask which to keep, and close the other.
+**Then run the lookup above,** to find an issue from an earlier choice. If it prints two, ask which to keep, and close the other. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) before you write anything.
 
-**If your pull request is already building a feature** (for a move, making the move), write the type into the design as above, put `Closes #NUMBER` in the pull request for an issue the lookup printed, and go on with step 4.
+**Then take the first of these that fits.** The code has to move when it is built as another type and must change to match. Code that is this type and only misses some of its opinions does not have to move.
 
-**Otherwise, keep it on the "Architecture type" issue.** A later feature's pull request writes it into the design. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) first.
+1. **The design already names this type:** write nothing into it and open no pull request. Close any issue the lookup printed, with `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -f state=closed`, and say that move is off. If you are in the middle of a feature, go on with step 4, and otherwise stop.
+2. **It has to move, and your pull request is not making that move:** write no type into the design. [Keep it on an issue](#keep-a-move-on-an-issue).
+3. **Your pull request already changes code,** such as a feature or a fix, or is making the move: write the type into the design as above, in that pull request, put `Closes #NUMBER` in it for an issue the lookup printed, and go on with step 4.
+4. **Otherwise, write it into the design now,** in [a pull request of its own](#write-it-in-a-pull-request-of-its-own).
+
+#### Write it in a pull request of its own
+
+A project does this about once, so it does not wait for a feature. First run this, on its own, to find one already open:
+
+```bash
+gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "\(.html_url) \(.head.ref)"'
+```
+
+If it prints one, change that branch. Otherwise make a branch from the default branch, up to date where there is a remote. Keep other work out of it, and go back to that work after.
+
+1. Write the type into the design as above, and do steps 4 to 9, changing only what the type makes new or untrue: no code, and no pattern in `03`. Leave gaps and check failures that were there before. Name them in the pull request; they do not make it a draft.
+2. Title the pull request `Architecture type`, and put `Closes #NUMBER` in it for an issue the lookup printed.
+3. Give them its link, and ask them to merge it before the next feature: the type is in the design only once it is merged.
+
+If you cannot push or open it, leave the commit on its branch, name the branch, and say the type is not in the design yet.
+
+#### Keep a move on an issue
+
+Only the pull request that makes the move writes the type. Until then it waits on an "Architecture type" issue.
 
 If the lookup printed an issue, change that one's body, with the lines below: `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@-`. Only if it printed none, create one:
 
 ```bash
 gh api 'repos/{owner}/{repo}/issues' -f title='Architecture type' -F body=@- <<'EOT'
 Type: TYPE
+Move from: OLD TYPE
 Why: ONE SENTENCE
 Rejected: CLOSEST OTHER TYPE, because ...
 Agreed: YYYY-MM-DD
 EOT
 ```
 
-- **Add a line `Move from: OLD TYPE` when the code is built as another type and has to move to match.** Then only the pull request that makes the move writes it. A correction, where the code already matches the new type, has no such line.
-- Run the lookup again. If the issue does not show, or GitHub refuses, say the type is not saved.
+Run the lookup again. If the issue does not show, or GitHub refuses, say the type is not saved.
 
-**Then, if you were only asked about the type, stop:** skip steps 4 to 9, change no file and open no pull request. If you are in the middle of a feature that does not make the move, first run the `--opinions` command again with the old type, on its own, and go on with step 4 under it.
-
-A move is a feature of its own, done before the feature that needs it. Move no code unless you are asked to build it.
+A move is a feature of its own, done before the feature that needs it. Move no code unless you are asked to build it. If you are in the middle of a feature, run the `--opinions` command again with the old type, on its own, and go on with step 4 under it. Otherwise stop: skip steps 4 to 9, change no file and open no pull request.
 
 ## 4. Find the page that owns each fact
 
