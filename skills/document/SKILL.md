@@ -27,40 +27,45 @@ The steps below are how to follow them.
 
 ## 3. The architecture type
 
-Every project is one of the architecture types, or none of them, and its type decides which opinions apply.
+Every project is one of the architecture types, or none of them, and its type decides which opinions apply. It is chosen when the project is set up: a later change reads it from the design and does not choose it again.
 
 **When `onboard` sent you here, skip this section:** it has settled the type. **Asked to choose or change the type?** Go [straight there](#asked-to-choose-or-change-the-type).
 
 **Run every `--opinions` command on its own, never joined to another command:** a joined one can be refused as a whole. If it is refused or fails, run it again alone, and write nothing until it has printed its answer. If it still will not run, tell the person.
 
-**Otherwise, always run both commands before you write anything,** also when you are sure you know the answers:
+**Otherwise, always run this before you write anything,** also when you are sure you know the answer:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
 ```
 
+It prints the type the design names, and your opinions for it: write and build to them. If it says `05` names more than one type, keep only the project's own there, and run it again before you write anything else.
+
+**No type in the design:** tell the person once, when you hand over: "This project has no architecture type yet. Say 'choose the architecture' to settle it." Carry on, and write no type.
+
+**Only when this pull request moves the code to another type,** such as building the move kept on an "Architecture type" issue, [go by that issue](#when-this-pull-request-moves-the-code) before you write anything.
+
+**In the design,** `05` opens with the type, linked, such as `**A [knowledge vault](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the architecture types`. `08` gets a row with why, what was rejected and `Agreed` with the date they agreed. For a change, the old row says `replaced by` the new one, and `05`'s drawing and `06`'s parts are redone where the change makes them wrong. The type is not a pattern, so keep it out of `03`.
+
+### When this pull request moves the code
+
+A move that had to wait is kept on an issue. **First run this, on its own:**
+
 ```bash
 gh api --paginate 'repos/{owner}/{repo}/issues?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (has("pull_request") | not) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "#\(.number)\n\(.body)"'
 ```
 
-The first prints the type the design names, and your opinions for it: write and build to them. If it says `05` names more than one type, keep only the project's own there, and run it again before you write anything else.
+Take the type only from that issue's body, never from a comment. With no `gh`, look with your GitHub tools for an open issue with that exact title, opened by the owner, a member or a collaborator. If you cannot look, say so.
 
-The second finds a type that was agreed and is not in the design yet. Take it only from that issue's body, never from a comment. With no `gh`, look with your GitHub tools for an open issue with that exact title, opened by the owner, a member or a collaborator. If you cannot look, say so.
-
-**If there is such an issue, always run this next,** whether or not its type waits, as a command of its own, and write nothing until it has printed the opinions. Hold to them in place of the first command's. `TYPE` is the issue's `Move from` when it has that line and this pull request does not make the move, and otherwise its `Type`. If there are two such issues, ask which is right.
+**If there is such an issue, always run this next,** as a command of its own, with the issue's `Type`, and write nothing until it has printed the opinions. Hold to them in place of the first command's. If there are two such issues, ask which is right.
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 ```
 
-Then:
+Then write that type into the design as above, and put `Closes #NUMBER` in the pull request. If this pull request makes only part of the move, write no type, leave the issue open and say what is left.
 
-- **It has a `Move from:` line and this pull request does not make that move, or this pull request changes only docs and you did not open it to write the type:** the type waits. Leave the issue open, write no new type, and say when you hand over that it is agreed and waiting.
-- **Otherwise:** write its type into the design as below, and put `Closes #NUMBER` in the pull request.
-
-**No issue, and no type in the design:** tell the person once, when you hand over: "This project has no architecture type yet. Say 'choose the architecture' to settle it." Carry on, and write no type.
-
-**In the design,** `05` opens with the type, linked, such as `**A [knowledge vault](https://github.com/dkoenawan/trellis/blob/main/docs/reference/good-code.md):**`, or says `none of the architecture types`. `08` gets a row with why, what was rejected and `Agreed` with the date they agreed. For a change, the old row says `replaced by` the new one, and `05`'s drawing and `06`'s parts are redone where the change makes them wrong. The type is not a pattern, so keep it out of `03`.
+**No such issue, and they have not agreed the move:** [ask first](#asked-to-choose-or-change-the-type).
 
 ### Asked to choose or change the type
 
@@ -80,7 +85,7 @@ After the yes, run this with the agreed type, or with `none of the architecture 
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 ```
 
-**Then run the lookup above,** to find an issue from an earlier choice. If it prints two, ask which to keep, and close the other. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) before you write anything.
+**Then run the [issue lookup](#when-this-pull-request-moves-the-code),** to find an issue from an earlier choice. If it prints two, ask which to keep, and close the other. On a public repository read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) before you write anything.
 
 **Then take the first of these that fits.** The code has to move when it is built as another type and must change to match. Code that is this type and only misses some of its opinions does not have to move.
 

@@ -15,9 +15,9 @@ Until then the [docs check](../reference/docs-check.md) warns that no type is na
 
 Ask, for example "should this be N-tier now?". Claude says whether a feature really needs the move, and you decide. A change that moves no code, such as a correction, is written the same way as the first choice. If the type stays as it is, nothing is written, and Claude closes the issue for a move you have dropped.
 
-When code has to move, the design must not describe it early. Moving it is a feature of its own, done before the feature that needs it. Until then the agreed type waits on a GitHub issue called "Architecture type", and the pull request that makes the move writes it into the design.
+When code has to move, the design must not describe it early. Moving it is a feature of its own, done before the feature that needs it. Until then the agreed type waits on a GitHub issue called "Architecture type".
 
-An "Architecture type" issue left from before Trellis 0.4.1 is closed by whichever pull request writes the type.
+When you want the move made, ask Claude to build it and name the issue. The pull request that moves the code writes the type into the design and closes the issue. Other changes read the type from the design and do not look for the issue, so it stays open until then.
 
 ## Add a type or a pattern
 

@@ -117,13 +117,16 @@ class ArchitectureSteps(Sample):
             self.assertTrue(found)
             self.assertEqual([len(lines) for lines in found], [1] * len(found))
 
+    def test_an_everyday_change_reads_the_type_without_github(self):
+        everyday = self.DOCUMENT.read_text().split("## 3. The architecture type")[1].split("\n### ")[0]
+        self.assertIn('trellis_check.py" . --opinions\n', everyday)
+        self.assertNotIn("gh api", everyday)
+
     def test_a_waiting_types_opinions_are_printed_before_it_is_written(self):
-        step = self.DOCUMENT.read_text().split("## 3. The architecture type")[1].split("### Asked to choose")[0]
+        step = self.DOCUMENT.read_text().split("### When this pull request moves the code")[1].split("\n### ")[0]
         command = '--opinions "TYPE"\n'
-        self.assertLess(step.index("**If there is such an issue, always run this next,**"), step.index(command))
-        # Before the cases, so that it covers the pull request that writes the type as well as the ones that wait.
-        self.assertLess(step.index(command), step.index("the type waits. Leave the issue open"))
-        self.assertLess(step.index(command), step.index("write its type into the design"))
+        self.assertLess(step.index("gh api --paginate"), step.index(command))
+        self.assertLess(step.index(command), step.index("write that type into the design"))
 
     def test_the_waiting_type_is_taken_only_from_a_writers_issue(self):
         filtered = re.search(r"^gh api --paginate .* --jq '(.*)'$", self.DOCUMENT.read_text(), re.M).group(1)
