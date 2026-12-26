@@ -121,11 +121,13 @@ class ArchitectureSteps(Sample):
         everyday = self.DOCUMENT.read_text().split("## 3. The architecture type")[1].split("\n### ")[0]
         self.assertIn('trellis_check.py" . --opinions\n', everyday)
         self.assertNotIn("gh api", everyday)
+        self.assertIn("always [go by the issue](#when-this-pull-request-moves-the-code)", everyday)
 
     def test_a_waiting_types_opinions_are_printed_before_it_is_written(self):
         step = self.DOCUMENT.read_text().split("### When this pull request moves the code")[1].split("\n### ")[0]
         command = '--opinions "TYPE"\n'
         self.assertLess(step.index("gh api --paginate"), step.index(command))
+        self.assertLess(step.index("**If there is such an issue, always run this next,**"), step.index(command))
         self.assertLess(step.index(command), step.index("write that type into the design"))
 
     def test_the_waiting_type_is_taken_only_from_a_writers_issue(self):
