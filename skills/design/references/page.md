@@ -12,6 +12,7 @@ Leave out one that has nothing to say.
 4. **High level.** The business capability, the technical capabilities and parts with `use`, `extend` or `new`, the process, the parts drawing and the mock-up.
 5. **Low level.** Added once the high level is agreed: each thing that is hard to undo, and what depends on it. With nothing hard to undo, what you checked.
 6. **Decisions and risks.** Folded. Each decision names what was rejected and what it costs.
+7. **The brief.** Folded, word for word as it will be saved on the issue.
 
 ## Rules
 
@@ -21,7 +22,6 @@ Leave out one that has nothing to say.
 - Say what was checked and what is only expected. Never draw something as built when it is not.
 - Each fact appears once.
 - Colours say who does it or who made it, and mean the same in every drawing: `you` the person, `ours` what the project builds, `lent` borrowed from others, `given` already there. Never let colour carry the meaning alone.
-- A project that belongs to a client or an employer: ask before making a page, as it goes on the maintainer's personal account.
 
 ## Drawings
 
@@ -37,7 +37,7 @@ fs.writeFileSync(p,s.slice(0,i)+`<style>:root,svg{${v}}</style></svg>`)' parts-l
 
 `frontend` is `you`, `backend` is `ours`, `database` is `lent` and `external` is `given`.
 
-A process picture carries the credit "Drawn with bpmn.io". Keep it visible.
+A process picture carries the credit "Drawn with bpmn.io". Keep it visible, and link it in the caption, as the link inside a picture cannot be clicked.
 
 ## Publish it
 

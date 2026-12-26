@@ -6,12 +6,15 @@
 // its path if it is not found). It fetches bpmn-js once and installs nothing.
 // bpmn-js is by bpmn.io. Its licence, in THIRD_PARTY_NOTICES.md, asks for the credit that
 // each picture carries, so do not remove it.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 
 const VERSION = '18.33.1';
+// Of the bundle in that version, so that only the file that was looked at is ever run.
+const SHA256 = 'c7147cb4c91da15162738a2cf2978b62b474e9c55f4ad283de61a3018b437e5f';
 const COLUMN = 152, LANE = 170, LEFT = 30, CREDIT = 24;
 // Who does a step: the person, what the project builds, what it borrows, what is already there.
 const THEMES = {
@@ -22,10 +25,10 @@ const THEMES = {
 };
 const WHO = ['you', 'ours', 'lent', 'given'];
 const KINDS = {
-  start: {tag: 'startEvent', w: 36, h: 36},
-  task: {tag: 'task', w: 136, h: 84},
-  question: {tag: 'exclusiveGateway', w: 54, h: 54},
-  end: {tag: 'endEvent', w: 36, h: 36},
+  start: {tag: 'startEvent', w: 36, h: 36, letters: 32},
+  task: {tag: 'task', w: 136, h: 84, letters: 48},
+  question: {tag: 'exclusiveGateway', w: 54, h: 54, letters: 32},
+  end: {tag: 'endEvent', w: 36, h: 36, letters: 32},
 };
 
 function need(truth, message) {
@@ -43,6 +46,7 @@ function read(file) {
   const lanes = new Map(), steps = new Map(), taken = new Set();
   for (const lane of p.lanes) {
     need(id.test(lane.id) && !lanes.has(lane.id), `lane id "${lane.id}" is missing, repeated or not a plain word`);
+    need(typeof lane.label === 'string' && lane.label, `lane "${lane.id}": "label" is missing`);
     need(WHO.includes(lane.who), `lane "${lane.id}": "who" is one of ${WHO.join(', ')}`);
     lanes.set(lane.id, lane);
   }
@@ -50,6 +54,9 @@ function read(file) {
     need(id.test(step.id) && !steps.has(step.id), `step id "${step.id}" is missing, repeated or not a plain word`);
     need(lanes.has(step.lane), `step "${step.id}": there is no lane "${step.lane}"`);
     need(Object.hasOwn(KINDS, step.kind), `step "${step.id}": "kind" is one of ${Object.keys(KINDS).join(', ')}`);
+    need(typeof step.label === 'string' && step.label, `step "${step.id}": "label" is missing`);
+    need(step.label.length <= KINDS[step.kind].letters,
+         `step "${step.id}": shorten the label to ${KINDS[step.kind].letters} letters, so that it fits`);
     need(Number.isInteger(step.col) && step.col >= 0, `step "${step.id}": "col" is a whole number from 0`);
     need(step.who === undefined || WHO.includes(step.who), `step "${step.id}": "who" is one of ${WHO.join(', ')}`);
     need(!taken.has(`${step.lane} ${step.col}`), `step "${step.id}": lane "${step.lane}" already has a step in column ${step.col}`);
@@ -58,6 +65,9 @@ function read(file) {
   }
   for (const [from, to] of p.flows) {
     for (const end of [from, to]) need(steps.has(end), `flow ${from} > ${to}: there is no step "${end}"`);
+    const a = steps.get(from), b = steps.get(to);
+    need(!((a.lane === b.lane || a.col === b.col) && p.flows.some(([x, y]) => x === to && y === from)),
+         `the flows ${from} > ${to} and ${to} > ${from} would share one line. Move a step to another lane and column.`);
   }
   return p;
 }
@@ -119,7 +129,13 @@ function toXml(p, boxes) {
     '</bpmn:definitions>';
 }
 
-/** The bpmn-js bundle, fetched into the user's own cache the first time. */
+function checked(file) {
+  const digest = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+  need(digest === SHA256, `${file} is not the bpmn-js ${VERSION} that was expected. Delete it and run again.`);
+  return file;
+}
+
+/** The bpmn-js bundle, fetched into the user's own cache the first time. BPMN_JS names another copy. */
 function library() {
   if (process.env.BPMN_JS) return process.env.BPMN_JS;
   const cache = path.join(os.homedir(), '.cache', 'trellis');
@@ -132,7 +148,7 @@ function library() {
     fs.renameSync(path.join(temp, 'package/dist/bpmn-modeler.production.min.js'), file);
     fs.rmSync(temp, {recursive: true});
   }
-  return file;
+  return checked(file);
 }
 
 /** Runs in Chrome: draws the process once in each theme. */
@@ -177,7 +193,7 @@ function chrome(page) {
                  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean);
   for (const program of found) {
     try {
-      return execFileSync(program, ['--headless', '--disable-gpu', '--no-sandbox', '--allow-file-access-from-files',
+      return execFileSync(program, ['--headless', '--disable-gpu', '--no-sandbox',
         '--virtual-time-budget=10000', '--dump-dom', 'file://' + page],
         {maxBuffer: 1e8, stdio: ['ignore', 'pipe', 'ignore']}).toString();
     } catch (error) {

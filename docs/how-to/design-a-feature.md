@@ -7,14 +7,16 @@
   <img alt="The maintainer says design this one. Claude challenges it and asks, the maintainer answers, and Claude designs it until the maintainer agrees. Then the brief is saved, and building, the pull request, the merge and deploy follow." src="../explanation/solution-design/drawings/04-deliver-a-change-light.svg">
 </picture>
 
+Drawn with [bpmn.io](https://bpmn.io).
+
 You need a project that is [onboarded](onboard-a-project.md) and has its [architecture type](choose-the-architecture.md) settled.
 
 1. In the project's chat, say "design this one", or "design #12" for an issue you already have.
 2. Claude reads the project, then says what it would object to and the simplest other way. Decide, and answer its questions. Each has a suggested answer. Say "wrap up" to have it fill the rest, marked `(proposed)`.
 3. If the design needs something new, such as a new service, say yes or no to it before it is drawn.
-4. Read the private page and agree the **high level**: what it does, the steps and the parts.
+4. Read the private page and agree the **high level**: what it does, the steps, the parts and the words of the brief.
 5. Then agree the **low level**: what would be hard to undo, such as data or names that other things rely on. If nothing is, one yes covers both.
-6. The brief is on the issue, under `Brief`. Building it is asked for separately.
+6. The brief is on the issue, under `Brief`. Designing builds nothing.
 
 A level is agreed only by your yes. To change your mind, say so: that level goes back to `Not agreed yet` before anything else happens. A change to the high level reopens both.
 

@@ -255,6 +255,11 @@ class Design(Sample):
         self.assertLess(text.index(f"\n{command}\n"), text.index("## 4. Challenge once"))
         self.assertIn("**Never choose or change the type.**", text)
 
+    def test_saving_changes_only_the_brief_of_a_freshly_read_body(self):
+        save = self.SKILL.read_text().split("## Save on the issue")[1]
+        self.assertLess(save.index("--jq .visibility"), save.index("-X PATCH"))
+        self.assertLess(save.index("> FOLDER/body.md"), save.index("-F body=@FOLDER/body.md"))
+
     def test_the_number_of_approvals_is_set_in_one_place(self):
         self.assertEqual(len(re.findall(r"\*\*Approvals: (two|one)\.\*\*", self.SKILL.read_text())), 1)
 
@@ -326,6 +331,9 @@ class Processes(unittest.TestCase):
         in_the_way = {"id": "wait", "lane": "member", "col": 1, "kind": "task", "label": "Wait"}
         self.assertIn('crosses "wait"', broken(lambda p: p["steps"].append(in_the_way)))
         self.assertIn("Draw it with Archify", broken(lambda p: p.update(diagram_type="architecture")))
+        self.assertIn('"label" is missing', broken(lambda p: p["steps"][0].pop("label")))
+        self.assertIn("shorten the label", broken(lambda p: p["steps"][0].update(label="word " * 12)))
+        self.assertIn("would share one line", broken(lambda p: p["flows"].append(["lend", "free"])))
 
     def test_each_process_picture_keeps_its_credit(self):
         for source in ROOT.glob("docs/**/drawings/*.json"):

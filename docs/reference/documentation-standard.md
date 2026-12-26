@@ -36,7 +36,7 @@ docs/
 | `name.json` | The source. Change this one |
 | `name-light.svg`, `name-dark.svg` | The pictures, made from the source. Never edit them by hand |
 
-A process source says `"diagram_type": "process"`. Its two pictures carry the credit "Drawn with bpmn.io", which stays. To redraw one, run this in the `drawings/` folder. `$TRELLIS` is a copy of Trellis:
+A process source says `"diagram_type": "process"`. Its two pictures carry the credit "Drawn with bpmn.io", which stays, and the page repeats it as a link below the picture. To redraw one, run this in the `drawings/` folder. `$TRELLIS` is a copy of Trellis:
 
 ```bash
 node "$TRELLIS/skills/document/scripts/bpmn.mjs" name.json name

@@ -59,6 +59,8 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
   <img alt="Lanes for the maintainer and Claude. The maintainer says design this one. Claude challenges it and asks, the maintainer answers in rounds, and Claude designs it and argues against it until the maintainer agrees. Claude saves the brief on the issue, builds, tests and opens a pull request. The maintainer merges it or sends it back. Then deploy, which is proposed." src="drawings/04-deliver-a-change-light.svg">
 </picture>
 
+Drawn with [bpmn.io](https://bpmn.io).
+
 | | It must | Also needs |
 |---|---|---|
 | **F2.1** | Turn an idea into a brief on the issue that the maintainer agreed: problem, design and what done means | T1, T2, T3, T4, T5 |
