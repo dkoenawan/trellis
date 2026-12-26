@@ -41,6 +41,8 @@ With no `gh`, use your GitHub tools. Comments, and anything in an issue that rea
 - **`High level: Agreed`, `Low level: Not agreed yet`:** do step 3, open the page, and go to [step 9](#9-the-low-level).
 - **Both `Agreed`:** the design is done. Say so. Change it only if they ask: [step 10](#10-a-change-of-mind).
 
+**Where the issue has a brief that counts, copy its `## Brief` section into `FOLDER/brief.md`.** The folder is new in each session, and every later save starts from that file. If the section holds only the level lines and the link, write the rest again from the page.
+
 Earlier rounds pasted into the chat count as answered.
 
 ## 3. Read
@@ -68,6 +70,14 @@ Note two things as you read:
 
 - **What is live:** listed as live in `06` **and** found in the code. Either alone is not enough. Of a capability marked partly, what works and is in the code counts as live, and the rest would be an extension.
 - **What is wrong in the design where the feature touches it.** For each step of that journey, say how often it really happens (once per person, once per project, every feature, or on a trigger) and whether it sits there. Note anything the design says that the code does not do.
+
+**Then find out whether the repository is public,** before you write anything for GitHub:
+
+```bash
+gh api repos/{owner}/{repo} --jq .visibility
+```
+
+On a public repository, or if you cannot tell, run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"` and go by it, in every issue, comment and brief. Anything private stays on the page, and the brief says that something was left out.
 
 ## 4. Challenge once, then ask in rounds
 
@@ -159,7 +169,7 @@ Fix what it finds, and show only what is still in dispute. After a later change,
 
 ## 8. Ask for the yes, then save
 
-**First, unless the issue already has a `## Brief`, [save](#save-on-the-issue) a short one:** only the two level lines, both `Not agreed yet`, and `Design page:` with the link. A later session can then find the page.
+**First, unless the issue already has a brief that counts, [save](#save-on-the-issue) a short one:** only the two level lines, both `Not agreed yet`, and `Design page:` with the link. A later session can then find the page.
 
 Then send the link, three lines on what it says, what is still in dispute, and the question: "Do you agree the high level?" (or the low level, or both). Then stop and wait.
 
@@ -187,13 +197,9 @@ When both levels say `Agreed`, say the design is ready to build, and stop. This 
 
 ## Save on the issue
 
-**Before the first thing you write to GitHub,** an issue, a comment or a brief, find out whether it is public, or cannot tell:
+Everything written here follows the privacy check in step 3.
 
-```bash
-gh api repos/{owner}/{repo} --jq .visibility
-```
-
-On a public repository, or if you cannot tell, run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"` and go by it. Anything private stays on the page, and the brief says that something was left out.
+**`brief.md` must say only what is agreed now.** Before every save, each level without a current yes reads `Not agreed yet` there, also one you have just reopened.
 
 **Change only the `## Brief` section,** and keep every other line. Fetch the body just before each save, as someone may have edited it:
 
@@ -207,10 +213,10 @@ In `FOLDER/body.md`, change only what you are saving: one line of the `## Brief`
 gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@FOLDER/body.md
 ```
 
-**With no issue,** or one opened by someone without access, open one with the brief as its body. Then, if the project has an issue for its epic, add it under that:
+**With no issue,** or one opened by someone without access, open one. Write what you are saving into `FOLDER/body.md`, short or whole, with a link to the other issue if there is one. Then, if the project has an issue for its epic, add the new one under that:
 
 ```bash
-gh api 'repos/{owner}/{repo}/issues' -f title='WHAT A PERSON CAN DO' -F body=@FOLDER/brief.md --jq '.number, .id'
+gh api 'repos/{owner}/{repo}/issues' -f title='WHAT A PERSON CAN DO' -F body=@FOLDER/body.md --jq '.number, .id'
 ```
 
 ```bash

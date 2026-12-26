@@ -256,8 +256,10 @@ class Design(Sample):
         self.assertIn("**Never choose or change the type.**", text)
 
     def test_saving_changes_only_the_brief_of_a_freshly_read_body(self):
-        save = self.SKILL.read_text().split("## Save on the issue")[1]
-        self.assertLess(save.index("--jq .visibility"), save.index("-X PATCH"))
+        text = self.SKILL.read_text()
+        self.assertLess(text.index("--jq .visibility"), text.index("## 4. Challenge once"))
+        save = text.split("## Save on the issue")[1]
+        self.assertNotIn("body=@FOLDER/brief.md", save)
         self.assertLess(save.index("> FOLDER/body.md"), save.index("-F body=@FOLDER/body.md"))
 
     def test_the_number_of_approvals_is_set_in_one_place(self):
