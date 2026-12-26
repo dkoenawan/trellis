@@ -38,6 +38,7 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 | **F1.3** | Write the docs to the standard | T2, T4 |
 | **F1.4** | Switch on the checks | T3, T5 |
 | **F1.5** | Open one pull request | T3, T6 |
+| **F1.6** | Agree the project's [architecture type](../../reference/good-code.md#architecture-types) with the maintainer, and change it only on their yes | T3, T4, T5 |
 
 **Also meets:** N1 to N6. **Patterns:** P1, P4, P5.
 
@@ -60,7 +61,6 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 
 | | It must | Also needs |
 |---|---|---|
-| **F2.9** | Agree the project's [architecture type](../../reference/good-code.md#architecture-types) with the maintainer, and change it only on their yes | T3, T4, T5 |
 | **F2.1** | Turn an idea into a brief on the issue: problem, design and what done means | T2, T3, T4 |
 | **F2.6** | Build only from a brief the maintainer agreed | T3, T4 |
 | **F2.2** | Build and test until the checks pass | T2, T5 |
