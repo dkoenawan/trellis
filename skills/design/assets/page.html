@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TITLE</title>
+<meta name="claude:search" content="TWO SENTENCES ON WHAT THIS DESIGN COVERS">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f5f8f7,#101715);--card:light-dark(#fff,#18211e);--ink:light-dark(#15211d,#e8efec);--quiet:light-dark(#52625c,#a3b3ad);--line:light-dark(#cbd6d1,#34433d);
+--you:light-dark(#1f56c4,#8db2ff);--you-bg:light-dark(#e6eefc,#1a2a4a);--ours:light-dark(#17704f,#6fd3a8);--ours-bg:light-dark(#e0f2ea,#143328);--lent:light-dark(#8a3d9e,#dba0ea);--lent-bg:light-dark(#f5e8f8,#381f40);--bad:light-dark(#b3261e,#ff9d94);--bad-bg:light-dark(#fbe9e7,#43201d);
+--display:"Bricolage Grotesque",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:40px 20px 80px;display:grid;gap:72px}header,section{display:grid;gap:20px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0;text-wrap:balance}h1{font-size:clamp(34px,6vw,50px)}h2{font-size:clamp(25px,4vw,32px)}h3{font-size:18px}
+p{margin:0;max-width:65ch}a{color:var(--you)}code{font:.88em var(--mono);overflow-wrap:anywhere}:focus-visible{outline:3px solid var(--you);outline-offset:3px}
+.lead{font-size:20px}.small{font-size:15px;line-height:1.4}.quiet{color:var(--quiet)}
+.you{--c:var(--you);--b:var(--you-bg)}.ours{--c:var(--ours);--b:var(--ours-bg)}.lent{--c:var(--lent);--b:var(--lent-bg)}.given{--c:var(--quiet);--b:var(--card)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:15px}.key span{display:inline-flex;align-items:center;gap:7px}.key i{width:16px;height:16px;border-radius:5px;border:2px solid var(--c);background:var(--b)}
+.box{border:2px solid var(--c,var(--line));background:var(--b,var(--card));border-radius:12px;padding:13px 16px;display:grid;gap:3px;align-content:start}
+.tag{justify-self:start;font-size:13px;color:var(--lent);background:var(--lent-bg);border-radius:99px;padding:3px 10px;margin-top:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ask{background:var(--card);border-left:6px solid var(--you);border-radius:0 12px 12px 0;padding:16px 18px;display:grid;gap:12px}.pick{border:2px solid var(--ours)}
+.journey,.track{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative}.journey:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--line)}
+.lanes,.journey li{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center;position:relative}.lanes{font:700 18px var(--display)}.lanes :first-child{text-align:right;color:var(--you)}.lanes :last-child{grid-column:3;color:var(--ours)}
+.journey .n{grid-column:2;grid-row:1;justify-self:center;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--card);background:var(--c);border:3px solid var(--paper)}.journey .box{grid-row:1}.journey .you .box{grid-column:1}.journey .ours .box{grid-column:3}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}.caps .f{grid-column:1/-1;text-align:center}.later{border-style:dashed}
+figure{margin:0;display:grid;gap:10px}figcaption{font-size:15px;color:var(--quiet)}.plate{background:#f4f5f7;border:1px solid var(--line);border-radius:12px;overflow-x:auto}.plate img{display:block;width:100%;min-width:700px;height:auto}
+.cue{display:none}.who{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.ok,.no{font:14px var(--mono);border-radius:7px;padding:5px 10px}.ok{background:var(--ours-bg);color:var(--ours)}.no{background:var(--bad-bg);color:var(--bad)}
+.track{gap:22px}.track li{display:grid;grid-template-columns:46px 1fr 1fr;gap:4px 16px}.track .n{width:44px;height:44px;border-radius:12px;background:var(--ours);color:var(--card);display:grid;place-items:center;font:700 20px var(--display)}.gate{font-size:15px;line-height:1.4}
+.finds{display:grid;gap:8px}.find{display:grid;grid-template-columns:96px 1fr 1.3fr;gap:14px;background:var(--card);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.4}.find b{color:var(--c)}
+details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:700;color:var(--you)}ul{margin:12px 0 0;padding-left:20px;display:grid;gap:7px;max-width:70ch}
+@media(max-width:680px){.cue{display:block}.plate img{min-width:900px}.who{position:static;width:auto;height:auto;clip-path:none;font-size:13px;font-weight:700;color:var(--c)}main{gap:56px;padding-top:28px}.two,.find{grid-template-columns:1fr}.find{gap:4px}.lanes{display:none}.journey:before{left:18px}.journey li{grid-template-columns:50px 1fr}.journey .n{grid-column:1;justify-self:start}.journey li .box.box{grid-column:2}.track li{grid-template-columns:46px 1fr}.gate{grid-column:2}}
+</style></head><body><main>
+
+<header><h1>TITLE</h1><p class="lead">WHAT A PERSON CAN DO, IN ONE SENTENCE.</p><p class="quiet small">High level: Not agreed yet. Low level: Not agreed yet. Nothing is built.</p>
+<div class="key"><span class="you"><i></i>You</span><span class="ours"><i></i>We build</span><span class="lent"><i></i>Borrowed</span><span class="given"><i></i>Already there</span></div></header>
+
+<section><h2>Challenged</h2>
+<div class="two"><div class="box given"><b>OBJECTION</b><span class="small">EVIDENCE</span></div><div class="box given"><b>SIMPLER WAY</b><span class="small">WHAT IT GIVES UP</span></div></div><p class="small">WHAT WAS DECIDED.</p></section>
+
+<section><h2>Still in dispute</h2>
+<div class="ask"><h3>QUESTION?</h3><p>I'd say YES, because REASON.</p></div>
+<div class="ask"><h3>QUESTION?</h3><div class="two"><div class="box pick"><b>OPTION (my pick)</b><span class="small">GAIN AND COST</span></div><div class="box"><b>OPTION</b><span class="small">GAIN AND COST</span></div></div></div></section>
+
+<section><h2>High level</h2><div class="caps"><div class="box f"><b>CAPABILITY</b></div><div class="box given"><b>PART</b><span class="small">use: ONE LINE</span></div><div class="box ours"><b>PART</b><span class="small">extend or new: ONE LINE</span></div></div>
+<figure><div class="plate" tabindex="0" role="group" aria-label="The process, scrolls sideways on a small screen"><img src="process-light.svg" alt="WHO DOES WHAT, IN ORDER, IN WORDS"></div><figcaption>THE PROCESS. THE ONE THING TO NOTICE. Drawn with <a href="https://bpmn.io">bpmn.io</a>.</figcaption></figure>
+<figure><div class="plate" tabindex="0" role="group" aria-label="The parts, scrolls sideways on a small screen"><img src="parts-light.svg" alt="WHAT CONNECTS TO WHAT, IN WORDS"></div><figcaption>THE PARTS. THE ONE THING TO NOTICE.</figcaption></figure></section>
+
+<section><h2>Low level: hard to undo</h2><ol class="track"><li><span class="n">1</span><div><h3>WHAT IS FIXED</h3><span class="small quiet">ITS SHAPE</span></div><div class="gate"><b>Depends on it:</b> WHAT</div></li></ol></section>
+
+<section><h2>Decisions and risks</h2><details><summary>Decisions</summary><ul><li><b>DECISION.</b> Rejected: X, because Y. Cost: Z.</li></ul></details><details><summary>What could go wrong</summary><ul><li><b>RISK.</b> WHAT WE DO.</li></ul></details></section>
+
+<section><h2>The brief</h2><details><summary>As it will be saved on the issue</summary><p class="small" style="white-space:pre-wrap">THE BRIEF, WORD FOR WORD</p></details></section>
+</main></body></html>

@@ -29,14 +29,20 @@ docs/
 
 ## Drawings
 
-**Pages are Markdown, and their drawings are made with [Archify](https://github.com/tt-a1i/archify) by default.** A maintainer can ask for another tool, such as Claude Design, or for no picture. A picture from another tool goes in `drawings/` as an image, with alt text and a link to its source. Each Archify drawing is three files in a `drawings/` folder next to its page:
+**Pages are Markdown. By default [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) draws a process, such as a user journey, and [Archify](https://github.com/tt-a1i/archify) draws everything else.** A maintainer can ask for another tool, such as Claude Design, or for no picture. A picture from another tool goes in `drawings/` as an image, with alt text and a link to its source. Each drawing is three files in a `drawings/` folder next to its page:
 
 | File | What it is |
 |---|---|
 | `name.json` | The source. Change this one |
 | `name-light.svg`, `name-dark.svg` | The pictures, made from the source. Never edit them by hand |
 
-Ask Claude to install Archify 3.4.0 and write the source with it. To redraw, run this in the `drawings/` folder. `$ARCHIFY` is where Archify is installed, and `<type>` is the source's `diagram_type`:
+A process source says `"diagram_type": "process"`. Its two pictures carry the credit "Drawn with bpmn.io", which stays, and the page repeats it as a link below the picture. To redraw one, run this in the `drawings/` folder. `$TRELLIS` is a copy of Trellis:
+
+```bash
+node "$TRELLIS/skills/document/scripts/bpmn.mjs" name.json name
+```
+
+For any other drawing, ask Claude to install Archify 3.4.0 and write the source with it. To redraw, run this in the same folder. `$ARCHIFY` is where Archify is installed, and `<type>` is the source's `diagram_type`:
 
 ```bash
 node "$ARCHIFY/bin/archify.mjs" export-svg <type> name.json name --theme both
