@@ -1,280 +1,33 @@
 {
-  "schema_version": 1,
-  "diagram_type": "architecture",
-  "meta": {
-    "title": "F2. Deliver a change",
-    "locale": "en",
-    "output": "04-deliver-a-change.html",
-    "quality_profile": "showcase",
-    "legend": {
-      "mode": "hidden"
-    }
-  },
-  "components": [
-    {
-      "id": "idea",
-      "type": "frontend",
-      "label": "Bring an idea",
-      "icon": "none",
-      "sublabel": "talk it through",
-      "pos": [
-        40,
-        60
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "open",
-      "type": "external",
-      "label": "Open the feature",
-      "icon": "none",
-      "sublabel": "under its epic",
-      "pos": [
-        290,
-        60
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "issue",
-      "type": "backend",
-      "label": "Feature issue",
-      "icon": "none",
-      "sublabel": "holds the brief",
-      "pos": [
-        540,
-        60
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "go",
-      "type": "frontend",
-      "label": "Say go",
-      "icon": "none",
-      "sublabel": "in the project chat",
-      "pos": [
-        40,
-        170
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "design",
-      "type": "external",
-      "label": "Design",
-      "icon": "none",
-      "sublabel": "draft the brief",
-      "pos": [
-        290,
-        280
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "gate1",
-      "type": "frontend",
-      "label": "Gate 1",
-      "icon": "none",
-      "sublabel": "agree the brief",
-      "pos": [
-        40,
-        380
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "build",
-      "type": "external",
-      "label": "Build and test",
-      "icon": "none",
-      "sublabel": "code and docs",
-      "pos": [
-        290,
-        480
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "pr",
-      "type": "backend",
-      "label": "Pull request",
-      "icon": "none",
-      "sublabel": "checks run",
-      "pos": [
-        540,
-        480
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "gate2",
-      "type": "frontend",
-      "label": "Gate 2",
-      "icon": "none",
-      "sublabel": "review and merge",
-      "pos": [
-        40,
-        590
-      ],
-      "size": [
-        190,
-        60
-      ]
-    },
-    {
-      "id": "deploy",
-      "type": "database",
-      "label": "Deploy",
-      "icon": "none",
-      "sublabel": "on merge: proposed",
-      "pos": [
-        290,
-        700
-      ],
-      "size": [
-        190,
-        60
-      ]
-    }
+  "diagram_type": "process",
+  "title": "F2. Deliver a change",
+  "lanes": [
+    {"id": "maintainer", "label": "Maintainer", "who": "you"},
+    {"id": "claude", "label": "Claude", "who": "ours"}
   ],
-  "connections": [
-    {
-      "id": "idea-open",
-      "from": "idea",
-      "to": "open",
-      "fromSide": "right",
-      "toSide": "left"
-    },
-    {
-      "id": "open-issue",
-      "from": "open",
-      "to": "issue",
-      "fromSide": "right",
-      "toSide": "left"
-    },
-    {
-      "id": "issue-go",
-      "from": "issue",
-      "to": "go",
-      "fromSide": "bottom",
-      "toSide": "right"
-    },
-    {
-      "id": "go-design",
-      "from": "go",
-      "to": "design",
-      "fromSide": "bottom",
-      "toSide": "top"
-    },
-    {
-      "id": "design-gate1",
-      "from": "design",
-      "to": "gate1",
-      "fromSide": "left",
-      "toSide": "top"
-    },
-    {
-      "id": "gate1-design",
-      "from": "gate1",
-      "to": "design",
-      "fromSide": "right",
-      "toSide": "bottom",
-      "label": "changes",
-      "variant": "dashed"
-    },
-    {
-      "id": "gate1-build",
-      "from": "gate1",
-      "to": "build",
-      "fromSide": "bottom",
-      "toSide": "left"
-    },
-    {
-      "id": "build-pr",
-      "from": "build",
-      "to": "pr",
-      "fromSide": "right",
-      "toSide": "left"
-    },
-    {
-      "id": "pr-gate2",
-      "from": "pr",
-      "to": "gate2",
-      "fromSide": "bottom",
-      "toSide": "right"
-    },
-    {
-      "id": "gate2-build",
-      "from": "gate2",
-      "to": "build",
-      "fromSide": "top",
-      "toSide": "bottom",
-      "label": "changes",
-      "variant": "dashed"
-    },
-    {
-      "id": "gate2-deploy",
-      "from": "gate2",
-      "to": "deploy",
-      "fromSide": "bottom",
-      "toSide": "left"
-    }
+  "steps": [
+    {"id": "start", "lane": "maintainer", "col": 0, "kind": "start", "label": "\"Design this one\""},
+    {"id": "ask", "lane": "claude", "col": 1, "kind": "task", "label": "Challenge it, then ask"},
+    {"id": "answer", "lane": "maintainer", "col": 2, "kind": "task", "label": "Answer in rounds"},
+    {"id": "design", "lane": "claude", "col": 3, "kind": "task", "label": "Design it, and argue against it"},
+    {"id": "agree", "lane": "maintainer", "col": 4, "kind": "question", "label": "Agree the design?"},
+    {"id": "save", "lane": "claude", "col": 5, "kind": "task", "label": "Save the brief on the issue"},
+    {"id": "build", "lane": "claude", "col": 6, "kind": "task", "label": "Build and test"},
+    {"id": "pr", "lane": "claude", "col": 7, "kind": "task", "label": "Open a pull request"},
+    {"id": "merge", "lane": "maintainer", "col": 8, "kind": "question", "label": "Merge it?"},
+    {"id": "deploy", "lane": "claude", "col": 9, "kind": "end", "label": "Deploy (proposed)"}
   ],
-  "boundaries": [
-    {
-      "kind": "region",
-      "label": "Maintainer",
-      "wraps": [
-        "idea",
-        "go",
-        "gate1",
-        "gate2"
-      ],
-      "pad": 20
-    },
-    {
-      "kind": "region",
-      "label": "Claude Projects",
-      "wraps": [
-        "open",
-        "design",
-        "build"
-      ],
-      "pad": 20
-    },
-    {
-      "kind": "region",
-      "label": "GitHub",
-      "wraps": [
-        "issue",
-        "pr"
-      ],
-      "pad": 20
-    }
+  "flows": [
+    ["start", "ask"],
+    ["ask", "answer"],
+    ["answer", "design"],
+    ["design", "agree"],
+    ["agree", "design", "No"],
+    ["agree", "save", "Yes"],
+    ["save", "build"],
+    ["build", "pr"],
+    ["pr", "merge"],
+    ["merge", "build", "No"],
+    ["merge", "deploy", "Yes"]
   ]
 }

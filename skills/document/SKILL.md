@@ -1,6 +1,6 @@
 ---
 name: document
-description: Use when writing or changing docs, a solution design or a decision, when asked to choose or change a project's architecture, or before a pull request that changes behaviour, in a project that has .github/workflows/trellis.yml. Not for other projects.
+description: Use when writing or changing docs, a solution design or a decision, when asked to choose or change a project's architecture, or before a pull request that changes behaviour, in a project that has .github/workflows/trellis.yml. Not for designing one feature, which is the design skill, and not for other projects.
 ---
 
 # Document to the Trellis standard
@@ -162,7 +162,13 @@ If design files are missing, copy the missing ones from `${CLAUDE_PLUGIN_ROOT}/s
 
 ## 6. Draw
 
-Redraw every drawing the change made wrong, and add one where something moves. Draw with [Archify](references/tools.md#archify-draws), unless the person asks for [another tool, or no picture](references/tools.md#another-tool-or-no-picture). Look at the picture before you commit it.
+Redraw every drawing the change made wrong, and add one where something moves. Draw a process, such as a user journey, with [bpmn-js](references/tools.md#bpmn-js-draws-a-process), and everything else with [Archify](references/tools.md#archify-draws-parts), unless the person asks for [another tool, or no picture](references/tools.md#another-tool-or-no-picture). bpmn-js runs as:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/skills/document/scripts/bpmn.mjs" name.json name
+```
+
+Look at each picture before you commit it.
 
 ## 7. Check
 

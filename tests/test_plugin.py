@@ -74,6 +74,7 @@ class ArchitectureSteps(Sample):
 
     DOCUMENT = SKILL / "SKILL.md"
     ONBOARD = ROOT / "skills/onboard/SKILL.md"
+    DESIGN_SKILL = ROOT / "skills/design/SKILL.md"
 
     def run_line(self, skill, command, **swap):
         """Run a command the skill writes on a line of its own."""
@@ -111,7 +112,7 @@ class ArchitectureSteps(Sample):
 
     def test_each_opinions_command_has_a_block_to_itself(self):
         """A command joined to others can be refused as a whole, and the opinions are then never printed."""
-        for skill in (self.DOCUMENT, self.ONBOARD):
+        for skill in (self.DOCUMENT, self.ONBOARD, self.DESIGN_SKILL):
             blocks = re.findall(r"^ *```bash\n(.*?)^ *```$", skill.read_text(), re.M | re.S)
             found = [b.strip().splitlines() for b in blocks if "--opinions" in b]
             self.assertTrue(found)
@@ -235,12 +236,138 @@ class Onboard(Sample):
         self.assertEqual(body["rules"][0]["parameters"]["required_status_checks"], [{"context": "docs"}])
 
 
+class Design(Sample):
+    """The design skill keeps the agreed gates, and its commands match the other skills'."""
+
+    SKILL = ROOT / "skills/design/SKILL.md"
+
+    def test_it_runs_the_same_commands_as_document(self):
+        document = (ROOT / "skills/document/SKILL.md").read_text()
+        for line in (r"^grep -qsE .*$", r"^if command -v graphify .*$"):
+            with self.subTest(line):
+                pattern = re.compile(line, re.M)
+                self.assertEqual(pattern.search(self.SKILL.read_text()).group(0), pattern.search(document).group(0))
+
+    def test_it_prints_the_projects_opinions_and_never_picks_a_type(self):
+        text = self.SKILL.read_text()
+        command = 'python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions'
+        self.assertIn(f"\n{command}\n", text)
+        self.assertLess(text.index(f"\n{command}\n"), text.index("## 4. Challenge once"))
+        self.assertIn("**Never choose or change the type.**", text)
+
+    def test_saving_changes_only_the_brief_of_a_freshly_read_body(self):
+        text = self.SKILL.read_text()
+        self.assertLess(text.index("--jq .visibility"), text.index("## 4. Challenge once"))
+        save = text.split("## Save on the issue")[1]
+        self.assertNotIn("body=@FOLDER/brief.md", save)
+        self.assertLess(save.index("> FOLDER/body.md"), save.index("-F body=@FOLDER/body.md"))
+
+    def test_its_folder_stays_after_the_session(self):
+        text = self.SKILL.read_text()
+        command = "mkdir -p ~/trellis-designs/REPO/FEATURE && echo ~/trellis-designs/REPO/FEATURE"
+        self.assertIn(f"\n{command}\n", text)
+        self.assertLess(text.index("gh api repos/{owner}/{repo}/issues/NUMBER"), text.index(command))
+        self.assertLess(text.index(command), text.index("## 3. Read"))
+
+    def test_a_change_of_mind_reopens_then_reviews_then_asks(self):
+        steps = self.SKILL.read_text().split("## 10. A change of mind")[1].split("\n## ")[0]
+        order = [steps.index(words) for words in ("in a [save]", "start one fresh subagent", "ask for the yes")]
+        self.assertEqual(order, sorted(order))
+
+    def test_a_level_is_reviewed_once_unless_it_changes(self):
+        step = self.SKILL.read_text().split("## 7. Argue against it")[1].split("\n## ")[0]
+        self.assertIn("**One review for each level,", step)
+        self.assertIn("`FOLDER/reviewed.md`", step)
+        self.assertNotIn("start one again on what changed", step)
+
+    def test_the_number_of_approvals_is_set_in_one_place(self):
+        self.assertEqual(len(re.findall(r"\*\*Approvals: (two|one)\.\*\*", self.SKILL.read_text())), 1)
+
+    def test_the_brief_has_its_labels_in_order(self):
+        brief = re.search(r"^```markdown\n(## Brief\n.*?)^```$", self.SKILL.read_text(), re.M | re.S).group(1)
+        self.assertEqual(re.findall(r"^\*\*([^*:]+):?\*\*", brief, re.M), [
+            "High level", "Low level", "Problem", "You can", "Capability", "Needs", "How it works", "You decided",
+            "What if", "Exact shape", "Done when", "Left out", "Docs to change", "Design page"])
+
+    def test_onboarding_and_design_share_the_grilling_text(self):
+        shared = "skills/onboard/references/grilling.md"
+        self.assertIn("## Grilling", (ROOT / shared).read_text())
+        for skill in ("design", "onboard"):
+            self.assertIn(f'cat "${{CLAUDE_PLUGIN_ROOT}}/{shared}"', (ROOT / f"skills/{skill}/SKILL.md").read_text())
+
+    def test_the_files_it_names_are_there(self):
+        text = self.SKILL.read_text()
+        named = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", text)
+        for name in named:
+            self.assertTrue((ROOT / name).is_file(), name)
+        for target in re.findall(r"\]\(([\w./-]+\.md)\)", text):
+            self.assertTrue((self.SKILL.parent / target).is_file(), target)
+
+    def test_every_type_says_what_its_design_shows(self):
+        for name in trellis_check.type_names():
+            with self.subTest(name):
+                printed = trellis_check.opinions(self.root, name)
+                self.assertIn("**High level:**", printed)
+                self.assertIn("**Low level,**", printed)
+
+
+@unittest.skipUnless(shutil.which("node"), "needs Node")
+class Processes(unittest.TestCase):
+    """The BPMN script's checks, with nothing downloaded and no browser: `true` stands in for Chrome."""
+
+    SCRIPT = ROOT / "skills/document/scripts/bpmn.mjs"
+
+    def draw(self, source):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "p.json"
+            path.write_text(source if isinstance(source, str) else json.dumps(source))
+            done = subprocess.run(["node", str(self.SCRIPT), str(path), str(Path(folder) / "p")], capture_output=True,
+                                  text=True, env={**os.environ, "BPMN_JS": os.devnull, "CHROME": shutil.which("true")})
+            self.assertEqual(done.returncode, 1)
+            return done.stderr
+
+    def example(self):
+        tools = (ROOT / "skills/document/references/tools.md").read_text()
+        return json.loads(re.search(r"^```json\n(.*?)^```$", tools, re.M | re.S).group(1))
+
+    def test_the_documented_example_and_every_process_drawing_reach_the_browser(self):
+        sources = [self.example()]
+        sources += [json.loads(p.read_text()) for p in ROOT.glob("docs/**/drawings/*.json")
+                    if json.loads(p.read_text()).get("diagram_type") == "process"]
+        self.assertGreater(len(sources), 1)
+        for source in sources:
+            with self.subTest(source["title"]):
+                self.assertIn("Chrome drew nothing", self.draw(source))
+
+    def test_a_mistake_is_named(self):
+        def broken(change):
+            source = self.example()
+            change(source)
+            return self.draw(source)
+
+        self.assertIn('there is no lane "desk"', broken(lambda p: p["steps"][0].update(lane="desk")))
+        self.assertIn('there is no step "gone"', broken(lambda p: p["flows"].append(["ask", "gone"])))
+        self.assertIn("already has a step", broken(lambda p: p["steps"][2].update(col=1)))
+        in_the_way = {"id": "wait", "lane": "member", "col": 1, "kind": "task", "label": "Wait"}
+        self.assertIn('crosses "wait"', broken(lambda p: p["steps"].append(in_the_way)))
+        self.assertIn("Draw it with Archify", broken(lambda p: p.update(diagram_type="architecture")))
+        self.assertIn('"label" is missing', broken(lambda p: p["steps"][0].pop("label")))
+        self.assertIn("shorten the label", broken(lambda p: p["steps"][0].update(label="word " * 12)))
+        self.assertIn("would share one line", broken(lambda p: p["flows"].append(["lend", "free"])))
+
+    def test_each_process_picture_keeps_its_credit(self):
+        for source in ROOT.glob("docs/**/drawings/*.json"):
+            if json.loads(source.read_text()).get("diagram_type") == "process":
+                for theme in ("light", "dark"):
+                    self.assertIn("Drawn with bpmn.io", source.with_name(f"{source.stem}-{theme}.svg").read_text())
+
+
 class Evals(unittest.TestCase):
     """The tasks run before a release. Running them calls a model, so only their setup is tested here."""
 
     def test_each_case_builds_its_repository_and_has_graders(self):
         cases = sorted(p.parent for p in (ROOT / "evals").glob("*/case.yaml"))
-        self.assertEqual(len(cases), 6)
+        self.assertEqual(len(cases), 7)
         for case in cases:
             with self.subTest(case.name), tempfile.TemporaryDirectory() as folder:
                 self.assertIn(f"name: {case.name}\n", (case / "case.yaml").read_text())

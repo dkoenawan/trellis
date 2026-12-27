@@ -99,7 +99,13 @@ Also list what **does not fit:** each file or folder, and where its content woul
 
 ## 4. Ask, in rounds, until agreed
 
-Read [how to ask](references/interview.md) now, before you write a question. **Write nothing in the repository until the person says yes to the last summary,** which holds the vision and the parts.
+**Before you write a question, run this, and go by all of it.** It prints how to ask, and what onboarding adds:
+
+```bash
+cat "${CLAUDE_PLUGIN_ROOT}/skills/onboard/references/grilling.md" "${CLAUDE_PLUGIN_ROOT}/skills/onboard/references/interview.md"
+```
+
+**Write nothing in the repository until the person says yes to the last summary,** which holds the vision and the parts.
 
 **Round 1 is what the project is.** Before its questions, show:
 
@@ -125,7 +131,7 @@ Recommend one type, or none of them: why, in this project's own facts; the close
 
 **If they wrap up before you asked it,** still run that command, and put your recommendation in the summary on its own line, marked `not asked yet`. Only their yes to the summary agrees it.
 
-**Each later round** follows from the answers, in the order [how to ask](references/interview.md) gives: the type, each part, then limits and trade-offs. Carry on until nothing is open.
+**Each later round** follows from the answers, in the order that printout gives: the type, each part, then limits and trade-offs. Carry on until nothing is open.
 
 **The last round is the summary of what will be written:** the vision, the architecture type, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. Only a yes to the summary is agreement, so send it even when they have already agreed the vision and the parts.
 

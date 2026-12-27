@@ -29,6 +29,11 @@ Patterns sit inside a type. CQRS, or durable execution, which a tool such as Tem
 |---|---|---|
 | Front end | Mock-ups in Claude Design, built by [atomic design](https://atomicdesign.bradfrost.com/chapter-2/) | Agreed 2026-12-24 |
 
+A design of a feature also shows, only where the feature changes it (proposed):
+
+- **High level:** a mock-up, and what is made ahead of time
+- **Low level,** what is hard to undo: page addresses, and the shape of content files
+
 ## N-tier app
 
 | Part | Trellis's way | Status |
@@ -40,12 +45,22 @@ Patterns sit inside a type. CQRS, or durable execution, which a tool such as Tem
 | Database | Prisma, with data models | Agreed 2026-12-24 |
 | Data work | Medallion architecture | Agreed 2026-12-24 |
 
+A design of a feature also shows, only where the feature changes it (proposed):
+
+- **High level:** a mock-up
+- **Low level,** what is hard to undo: the data model, the requests, and where each business rule lives
+
 ## Knowledge vault
 
 | Part | Trellis's way | Status |
 |---|---|---|
 | Notes | An information architecture, shaped by the project's own standard for notes | Agreed 2026-12-24 |
 | Automation | Clean architecture | Agreed 2026-12-24 |
+
+A design of a feature also shows, only where the feature changes it (proposed):
+
+- **High level:** which notes change, and how they are found
+- **Low level,** what is hard to undo: what each note must hold, and folder names
 
 ## Agent harness
 
@@ -57,6 +72,11 @@ As a type, a harness is a project that shapes how agents work. It is not the har
 | Skills | Borrowed before written | Proposed |
 | Rules | A check wherever one is possible | Proposed |
 | Merging | A person merges | Proposed |
+
+A design of a feature also shows, only where the feature changes it (proposed):
+
+- **High level:** who does each step: a person, a skill or a check
+- **Low level,** what is hard to undo: the words people say, the settings and file formats that projects rely on, and what a check refuses
 
 ## Every type
 
