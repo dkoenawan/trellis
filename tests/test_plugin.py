@@ -378,6 +378,19 @@ class Evals(unittest.TestCase):
                 self.assertEqual(status.stdout, "")
 
 
+class Headers(unittest.TestCase):
+    # One line for each key. YAML reads " #" in a plain value as a comment and ": " as a new key,
+    # and a second line can hide either.
+    LINE = r"""^[\w-]+: ('([^']|'')*'|(?![-?"'\[\]{}>|&*!%@`#,\s])((?!\s#|:(\s|$)).)+)$"""
+
+    def test_no_skill_header_is_cut_off_or_broken_as_yaml(self):
+        rule = "write each header line as key: value, on one line, and put the value in single quotes if it has ' #' or ': '"
+        for path in sorted(ROOT.glob("skills/*/SKILL.md")):
+            for line in path.read_text().split("---\n")[1].splitlines():
+                with self.subTest(skill=path.parent.name, line=line[:30]):
+                    self.assertRegex(line, self.LINE, rule)
+
+
 class Manifests(unittest.TestCase):
     def test_the_repository_is_the_plugin_and_carries_a_version(self):
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())

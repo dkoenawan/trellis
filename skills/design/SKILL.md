@@ -1,6 +1,6 @@
 ---
 name: design
-description: Use when the person asks to design a feature, such as "design this one" or "design #12", or to change or agree a feature's design, in a project that has .github/workflows/trellis.yml. Not for bug fixes, small jobs, building, or other projects.
+description: 'Use when the person asks to design a feature, such as "design this one" or "design #12", or to change or agree the design of a feature, in a project that has .github/workflows/trellis.yml. Not for bug fixes, small jobs, building, or other projects.'
 ---
 
 # Design a feature
