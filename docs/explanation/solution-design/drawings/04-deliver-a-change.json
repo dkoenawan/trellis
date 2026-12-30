@@ -7,7 +7,7 @@
   ],
   "steps": [
     {"id": "start", "lane": "maintainer", "col": 0, "kind": "start", "label": "\"Design this one\""},
-    {"id": "ask", "lane": "claude", "col": 1, "kind": "task", "label": "Challenge it, then ask"},
+    {"id": "ask", "lane": "claude", "col": 1, "kind": "task", "label": "Draft the problem, ask"},
     {"id": "answer", "lane": "maintainer", "col": 2, "kind": "task", "label": "Answer in rounds"},
     {"id": "design", "lane": "claude", "col": 3, "kind": "task", "label": "Design it, and argue against it"},
     {"id": "agree", "lane": "maintainer", "col": 4, "kind": "question", "label": "Agree the design?"},

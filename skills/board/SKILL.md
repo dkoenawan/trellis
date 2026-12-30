@@ -24,7 +24,7 @@ Moving a card to **Done** closes its issue on most boards, so move one there onl
 
 **A client's or an employer's project: ask before you make a board or add to one.**
 
-Take `OWNER/REPO` from `git remote get-url origin`, or from the request. Run one of these, as a command of its own:
+**Settle `OWNER/REPO` once, before anything else:** take it from the request or from the skill that sent you. Otherwise run `git remote get-url origin` in the project's own folder. Use that name in every later command, and never read it again from the folder you happen to be in, which can be another project's. Run one of these, as a command of its own:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/board/trellis_board.py" show OWNER/REPO
