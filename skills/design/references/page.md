@@ -4,9 +4,9 @@
 
 ## The sections, in order
 
-Leave out one that has nothing to say.
+Leave out one that has nothing to say, but never the problem, today beside proposed, or the proof.
 
-1. **Title and state.** The problem in one sentence, both approval lines with their state, the draft mark while there is one, and the colour key.
+1. **Title and state.** The problem in one sentence, both approval lines with their state (`draft, not reviewed` until a level's review is done), and the colour key.
 2. **The problem.** What is wrong today, what shows it, why it is worth fixing, and what a person can do once it is solved.
 3. **High level.** The business capability, then today's architecture and the proposed one, why the new one solves the problem, the technical capabilities and parts with `use`, `extend` or `new`, the process, the mock-up and the proof.
 4. **Challenged.** The objections, the simpler way, and what was decided.
@@ -37,10 +37,10 @@ Follow [how to draw](../../document/references/tools.md). Show the light picture
 
 ```bash
 node -e '
-const fs=require("fs"),p=process.argv[1],s=fs.readFileSync(p,"utf8"),i=s.lastIndexOf("</svg>");
+const fs=require("fs");for(const p of process.argv.slice(1)){const s=fs.readFileSync(p,"utf8"),i=s.lastIndexOf("</svg>");
 const c={frontend:["#1f56c4","#e6eefc"],backend:["#17704f","#e0f2ea"],database:["#8a3d9e","#f5e8f8"]};
 const v=Object.entries(c).map(([k,[a,b]])=>`--${k}-stroke:${a}!important;--${k}-card-fill:${b}!important;--${k}-fill:${b}!important`).join(";");
-fs.writeFileSync(p,s.slice(0,i)+`<style>:root,svg{${v}}</style></svg>`)' parts-light.svg
+fs.writeFileSync(p,s.slice(0,i)+`<style>:root,svg{${v}}</style></svg>`)}' today-light.svg proposed-light.svg
 ```
 
 `frontend` is `you`, `backend` is `ours`, `database` is `lent` and `external` is `given`.
