@@ -252,12 +252,12 @@ class Design(Sample):
         text = self.SKILL.read_text()
         command = 'python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions'
         self.assertIn(f"\n{command}\n", text)
-        self.assertLess(text.index(f"\n{command}\n"), text.index("## 4. Challenge once"))
+        self.assertLess(text.index(f"\n{command}\n"), text.index("## 4. The problem first"))
         self.assertIn("**Never choose or change the type.**", text)
 
     def test_saving_changes_only_the_brief_of_a_freshly_read_body(self):
         text = self.SKILL.read_text()
-        self.assertLess(text.index("--jq .visibility"), text.index("## 4. Challenge once"))
+        self.assertLess(text.index("--jq .visibility"), text.index("## 4. The problem first"))
         save = text.split("## Save on the issue")[1]
         self.assertNotIn("body=@FOLDER/brief.md", save)
         self.assertLess(save.index("> FOLDER/body.md"), save.index("-F body=@FOLDER/body.md"))
@@ -287,7 +287,7 @@ class Design(Sample):
         brief = re.search(r"^```markdown\n(## Brief\n.*?)^```$", self.SKILL.read_text(), re.M | re.S).group(1)
         self.assertEqual(re.findall(r"^\*\*([^*:]+):?\*\*", brief, re.M), [
             "High level", "Low level", "Problem", "You can", "Capability", "Needs", "How it works", "You decided",
-            "What if", "Exact shape", "Done when", "Left out", "Docs to change", "Design page"])
+            "What if", "Core changes", "Exact shape", "Done when", "Proof", "Left out", "Docs to change", "Design page"])
 
     def test_onboarding_and_design_share_the_grilling_text(self):
         shared = "skills/onboard/references/grilling.md"

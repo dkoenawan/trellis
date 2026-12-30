@@ -6,19 +6,20 @@
 
 Leave out one that has nothing to say.
 
-1. **Outcome.** What a person can do once it is built, both approval lines with their state, and the colour key.
-2. **Challenged.** The objections, the simpler way, and what was decided.
-3. **Still in dispute.** One card for each, with your pick and why. Draw two options side by side when they work differently.
-4. **High level.** The business capability, the technical capabilities and parts with `use`, `extend` or `new`, the process, the parts drawing and the mock-up.
-5. **Low level.** Added once the high level is agreed: each thing that is hard to undo, and what depends on it. With nothing hard to undo, what you checked.
-6. **Decisions and risks.** Folded. Each decision names what was rejected and what it costs.
-7. **The brief.** Folded, word for word as it will be saved on the issue.
+1. **Title and state.** The problem in one sentence, both approval lines with their state, the draft mark while there is one, and the colour key.
+2. **The problem.** What is wrong today, what shows it, why it is worth fixing, and what a person can do once it is solved.
+3. **High level.** The business capability, then today's architecture and the proposed one, why the new one solves the problem, the technical capabilities and parts with `use`, `extend` or `new`, the process, the mock-up and the proof.
+4. **Challenged.** The objections, the simpler way, and what was decided.
+5. **Questions for you.** On a draft, the open questions. After the review, what is still in dispute. One card for each, with your pick and why. Draw two options side by side when they work differently.
+6. **Low level.** Added once the high level is agreed: the core changes, then each thing that is hard to undo and what depends on it. With nothing hard to undo, what you checked.
+7. **Decisions and risks.** Folded. Each decision names what was rejected and what it costs.
+8. **The brief.** Folded, word for word as it will be saved on the issue.
 
 ## Rules
 
 - At most 1,000 words showing. Fold edge cases, exceptions and lists into `<details>`.
 - A label is a few words and a box has one line under its name. More than two paragraphs means draw it or fold it.
-- Use plain words. Explain a technical name the first time, or leave it out.
+- Write for an engineer: plain sentences, the exact term and the project's own names for files, modules and parts. No metaphors. Explain only a word the project made up.
 - Say what was checked and what is only expected. Never draw something as built when it is not.
 - Each fact appears once.
 - A mock-up uses no colour from the key unless it means the same: draw its buttons and fields in grey.

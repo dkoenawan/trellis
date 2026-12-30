@@ -14,12 +14,12 @@ The feature's card moves to **Design** on the [board](use-the-board.md) when thi
 You need a project that is [onboarded](onboard-a-project.md) and has its [architecture type](choose-the-architecture.md) settled.
 
 1. In the project's chat, say "design this one", or "design #12" for an issue you already have.
-2. Claude reads the project, then says what it would object to and the simplest other way. Decide, and answer its questions. Each has a suggested answer. Say "wrap up" to have it fill the rest, marked `(proposed)`.
-3. If the design needs something new, such as a new service, say yes or no to it before it is drawn.
-4. Read the private page. If Claude cannot publish it, it gives you a file, kept in `~/trellis-designs/` on that machine. Agree the **high level**: what it does, the steps, the parts and the words of the brief.
-5. Then agree the **low level**: what would be hard to undo, such as data or names that other things rely on. If nothing is, one yes covers both.
-6. The brief is on the issue, under `Brief`. Designing builds nothing.
+2. Claude reads the project, then gives you the problem as it sees it, a draft page and the issue. **Say first whether that is the problem.** Then decide on its objections and answer its questions. Each has a suggested answer. Say "wrap up" to have it fill the rest, marked `(proposed)`.
+3. If the design needs something new, such as a new service, say yes or no to it before you are asked to approve the design. A draft may show it first.
+4. Read the private page. If Claude cannot publish it, it gives you a file, kept in `~/trellis-designs/` on that machine. Agree the **high level**: the problem, today's architecture and the proposed one, what proof you will see, and the words of the brief.
+5. Then agree the **low level**: the core changes, such as a new adapter or domain, and what would be hard to undo. It holds no code to be written. If nothing is hard to undo, one yes covers both.
+6. The brief is on the issue, under `Brief`, and every save gives you the link. Designing builds nothing.
 
 A level is agreed only by your yes. To change your mind, say so: that level goes back to `Not agreed yet` before anything else happens. A change to the high level reopens both.
 
-A bug fix or a small job needs none of this: just ask for it.
+A bug fix or a small job needs none of this: just ask for it. A refactor uses it only when it changes the architecture.
