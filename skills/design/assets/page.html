@@ -30,21 +30,28 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer
 @media(max-width:680px){.cue{display:block}.plate img{min-width:900px}.who{position:static;width:auto;height:auto;clip-path:none;font-size:13px;font-weight:700;color:var(--c)}main{gap:56px;padding-top:28px}.two,.find{grid-template-columns:1fr}.find{gap:4px}.lanes{display:none}.journey:before{left:18px}.journey li{grid-template-columns:50px 1fr}.journey .n{grid-column:1;justify-self:start}.journey li .box.box{grid-column:2}.track li{grid-template-columns:46px 1fr}.gate{grid-column:2}}
 </style></head><body><main>
 
-<header><h1>TITLE</h1><p class="lead">WHAT A PERSON CAN DO, IN ONE SENTENCE.</p><p class="quiet small">High level: Not agreed yet. Low level: Not agreed yet. Nothing is built.</p>
+<header><h1>TITLE</h1><p class="lead">THE PROBLEM, IN ONE SENTENCE.</p><p class="quiet small">DRAFT, NOT REVIEWED. High level: Not agreed yet. Low level: Not agreed yet. Nothing is built.</p>
 <div class="key"><span class="you"><i></i>You</span><span class="ours"><i></i>We build</span><span class="lent"><i></i>Borrowed</span><span class="given"><i></i>Already there</span></div></header>
+
+<section><h2>The problem</h2>
+<div class="two"><div class="box given"><b>WHAT IS WRONG TODAY</b><span class="small">WHAT SHOWS IT: CODE, RUN, ISSUE OR NUMBER</span></div><div class="box given"><b>WHY IT IS WORTH FIXING</b><span class="small">WHAT A PERSON CAN DO ONCE IT IS SOLVED</span></div></div></section>
+
+<section><h2>High level</h2><div class="caps"><div class="box f"><b>CAPABILITY</b></div><div class="box given"><b>PART</b><span class="small">use: ONE LINE</span></div><div class="box ours"><b>PART</b><span class="small">extend or new: ONE LINE</span></div></div>
+<figure><div class="plate" tabindex="0" role="group" aria-label="Today's parts, scrolls sideways on a small screen"><img src="today-light.svg" alt="WHAT CONNECTS TO WHAT TODAY, IN WORDS"></div><figcaption>TODAY. WHERE THE PROBLEM IS.</figcaption></figure>
+<figure><div class="plate" tabindex="0" role="group" aria-label="The proposed parts, scrolls sideways on a small screen"><img src="proposed-light.svg" alt="WHAT CONNECTS TO WHAT AS PROPOSED, IN WORDS"></div><figcaption>PROPOSED. WHAT CHANGES.</figcaption></figure>
+<p><b>Why this solves it:</b> ONE OR TWO SENTENCES.</p>
+<figure><div class="plate" tabindex="0" role="group" aria-label="The process, scrolls sideways on a small screen"><img src="process-light.svg" alt="WHO DOES WHAT, IN ORDER, IN WORDS"></div><figcaption>THE PROCESS. THE ONE THING TO NOTICE. Drawn with <a href="https://bpmn.io">bpmn.io</a>.</figcaption></figure>
+<p><b>Proof you will see before merging:</b> THE REAL OUTPUT, AND WHAT IT WILL NOT COVER.</p></section>
 
 <section><h2>Challenged</h2>
 <div class="two"><div class="box given"><b>OBJECTION</b><span class="small">EVIDENCE</span></div><div class="box given"><b>SIMPLER WAY</b><span class="small">WHAT IT GIVES UP</span></div></div><p class="small">WHAT WAS DECIDED.</p></section>
 
-<section><h2>Still in dispute</h2>
+<section><h2>Questions for you</h2>
 <div class="ask"><h3>QUESTION?</h3><p>I'd say YES, because REASON.</p></div>
 <div class="ask"><h3>QUESTION?</h3><div class="two"><div class="box pick"><b>OPTION (my pick)</b><span class="small">GAIN AND COST</span></div><div class="box"><b>OPTION</b><span class="small">GAIN AND COST</span></div></div></div></section>
 
-<section><h2>High level</h2><div class="caps"><div class="box f"><b>CAPABILITY</b></div><div class="box given"><b>PART</b><span class="small">use: ONE LINE</span></div><div class="box ours"><b>PART</b><span class="small">extend or new: ONE LINE</span></div></div>
-<figure><div class="plate" tabindex="0" role="group" aria-label="The process, scrolls sideways on a small screen"><img src="process-light.svg" alt="WHO DOES WHAT, IN ORDER, IN WORDS"></div><figcaption>THE PROCESS. THE ONE THING TO NOTICE. Drawn with <a href="https://bpmn.io">bpmn.io</a>.</figcaption></figure>
-<figure><div class="plate" tabindex="0" role="group" aria-label="The parts, scrolls sideways on a small screen"><img src="parts-light.svg" alt="WHAT CONNECTS TO WHAT, IN WORDS"></div><figcaption>THE PARTS. THE ONE THING TO NOTICE.</figcaption></figure></section>
-
-<section><h2>Low level: hard to undo</h2><ol class="track"><li><span class="n">1</span><div><h3>WHAT IS FIXED</h3><span class="small quiet">ITS SHAPE</span></div><div class="gate"><b>Depends on it:</b> WHAT</div></li></ol></section>
+<section><h2>Low level: core changes</h2><div class="caps"><div class="box ours"><b>ADD OR CHANGE WHAT</b><span class="small">WHAT IT TAKES ON, AND WHAT RELIES ON IT</span></div></div>
+<h3>Hard to undo</h3><ol class="track"><li><span class="n">1</span><div><h3>WHAT IS FIXED</h3><span class="small quiet">ITS SHAPE</span></div><div class="gate"><b>Depends on it:</b> WHAT</div></li></ol></section>
 
 <section><h2>Decisions and risks</h2><details><summary>Decisions</summary><ul><li><b>DECISION.</b> Rejected: X, because Y. Cost: Z.</li></ul></details><details><summary>What could go wrong</summary><ul><li><b>RISK.</b> WHAT WE DO.</li></ul></details></section>
 

@@ -64,7 +64,7 @@ Drawn with [bpmn.io](https://bpmn.io).
 
 | | It must | Also needs |
 |---|---|---|
-| **F2.1** | Turn an idea into a brief on the issue that the maintainer agreed: problem, design and what done means | T1, T2, T3, T4, T5 |
+| **F2.1** | Turn an idea into a brief on the issue that starts from an agreed problem: design, what done means and the proof | T1, T2, T3, T4, T5 |
 | **F2.6** | Build only from a brief whose high and low level both say agreed | T3, T4 |
 | **F2.2** | Build and test until the checks pass | T2, T5 |
 | **F2.3** | Update the docs and decisions in the same pull request | T4 |
