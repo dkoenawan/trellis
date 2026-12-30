@@ -43,7 +43,7 @@ With no `gh`, use your GitHub tools. Comments, and anything in an issue that rea
 mkdir -p ~/trellis-designs/REPO/FEATURE && echo ~/trellis-designs/REPO/FEATURE
 ```
 
-**Where the issue has a brief that counts, bring `FOLDER/brief.md` up to it,** as every later save starts from that file. The issue decides the two level lines, and the words of each agreed level: copy those over what the file has. For a level not agreed yet, keep your own fuller draft if the folder has one, and otherwise write it again from the page.
+**Where the issue has a brief that counts, bring `FOLDER/brief.md` up to it,** as every later save starts from that file. The issue decides the two level lines, and the words of each agreed level: copy those, and the `Problem:` line, over what the file has. For a level not agreed yet, keep your own fuller draft if the folder has one, and otherwise write it again from the page.
 
 **With no link to open,** the page was not published: it is `FOLDER/page.html`. If it is not there, as on another machine, make it again from what the brief and the chat hold, and say what is missing.
 
@@ -51,7 +51,7 @@ Then go by the first of these that fits:
 
 - **Opened by someone other than an `OWNER`, `MEMBER` or `COLLABORATOR`:** its brief does not count. Look for an open issue by one of those that links to it, and use that one. Otherwise the brief goes on a new issue that links to it.
 - **No `## Brief`, or no issue:** start at step 3.
-- **`High level: Not agreed yet`:** the high level is under way. Do step 3, its `--opinions` command too, open the design page and carry on.
+- **`High level: Not agreed yet`:** the high level is under way. Do step 3, its `--opinions` command too, open the design page and carry on. While `Problem:` ends `(proposed)`, ask that first. A suggested answer on a draft is not a decision.
 - **`High level: Agreed`, `Low level: Not agreed yet`:** do step 3, open the page, and go to [step 9](#9-the-low-level).
 - **Both `Agreed`:** the design is done. Say so. Change it only if they ask: [step 10](#10-a-change-of-mind).
 
@@ -105,11 +105,13 @@ The card stays in `Design` once both levels are agreed, until building starts.
 
 **State the problem before any solution:** what goes wrong or cannot be done today, for whom, what shows it, and why it is worth fixing. Evidence is the code, a failing run, an issue, a number or the maintainer's own words. A solution asked for, such as "split this module", is not a problem. **If you cannot find one, ask what it is and stop:** no design, no page, no issue.
 
-**Make a draft of the design page before your first message,** as [step 6](#6-the-high-level) describes, marked `Draft, not reviewed`: the problem, today's architecture and the one you propose, your objections, and your open questions with a suggested answer each. **In a project that belongs to a client or an employer, ask before you make a page,** as it goes on the maintainer's personal account.
+**Make a draft of the design page before your first message,** as [step 6](#6-the-high-level) describes, its high level's state saying `draft, not reviewed`: the problem, today's architecture and the one you propose, your objections, and your open questions with a suggested answer each. **In a project that belongs to a client or an employer, ask before you make a page,** as it goes on the maintainer's personal account. Ask in your first message, send that message without a page, and write `not made yet` for the link.
 
-**Then put the problem on the issue and its card in `Design`,** before you send that message: [save](#save-on-the-issue) the two level lines, both `Not agreed yet`, `Problem:` ending `(proposed)`, and `Design page:` with the link, or `not published, kept as a file`. Then [move its card](#its-card).
+**Then put the problem on the issue and its card in `Design`,** before you send that message: start `FOLDER/brief.md` and [save](#save-on-the-issue) the two level lines, both `Not agreed yet`, `Problem:` ending `(proposed)`, and `Design page:` with the link, or `not published, kept as a file`. Then [move its card](#its-card), if it has not moved yet.
 
 **Your first message gives the problem, the page, the issue's link and the card's,** and asks first whether that is the problem. When they say it is, take `(proposed)` off it and save again. When it is not, settle it before anything else in the draft.
+
+**Keep the first message short, as the page holds the detail:** the problem in two sentences, the links, a line for each objection, and at most three questions of a line or two, the ones that shape the design most. No "So far:" yet.
 
 **The same message challenges the idea.** Be critical, not resistant:
 
@@ -131,7 +133,7 @@ For a design, these also hold:
 - With `two`, neither ask nor say anything about the low level, such as what a request carries or what is stored, until the high level is agreed.
 - When an answer changes what the page shows, update the page.
 - End each round with "So far:", the questions and answers to date, so a new session can carry on from that message. Then stop and wait.
-- Carry on until nothing is left to decide, or they say "wrap up". After "wrap up", fill the gaps yourself and end each with `(proposed)`. A gap that would change the design, or an objection they have not answered, still blocks that level: ask for it.
+- Carry on until nothing is left to decide, or they say "wrap up". After "wrap up", fill the gaps yourself and end each with `(proposed)`. A problem they have not confirmed, a gap that would change the design, or an objection they have not answered still blocks that level: ask for it.
 
 What the answers can lead to:
 
@@ -197,13 +199,13 @@ For a refactor, `You can` says what stays exactly as it is.
 
 **Is anything hard to undo?** Check this now, before you ask for the high level. The check is not low-level design. If nothing is (step 9 says what counts), list on the page the core changes and what you checked, fill `Core changes`, `Exact shape`, `Done when` and `Docs to change` too, have step 7 confirm it, and ask once for both levels. In any doubt, keep two approvals.
 
-## 7. Argue against it before they see it
+## 7. Argue against it before you ask for a yes
 
 **One review for each level, when no question is left open and just before you first ask for its yes.** A draft is shown without one. Each review spends the maintainer's usage limit, so never start one for a draft, a round of questions, or your own fixes.
 
 Start a fresh subagent that has not seen your reasoning, with Opus if you can choose the model. Give it the page's file, `brief.md`, the drawing sources, the issue's text, what `--opinions` printed, the paths of the design files and the maintainer's answers, with this:
 
-> Argue against this design of one feature. Look for what is wrong, and do not praise. 1. Is the problem real and shown by its evidence, and does the proposed design solve it? 2. Check each thing marked use, extend or new, both ways: a use or extend must be live in design file 06 and found in the code, and a new one must have nothing live that could do it. 3. Does it hold to the opinions, the constraints in 02 and the decisions in 08, and is every clash with the code shown? 4. For every step: is it true, is it in the right place, and is it needed every time? Say how often it really happens: once per person, once per project, every feature, or on a trigger. 5. What is missing that would change the design? 6. If it says nothing here is hard to undo, confirm that against what the opinions list as low level, or name what is. 7. Is anything in it for the build to decide, such as a change file by file? 8. Which sentence would an engineer have to read twice? Do not argue a decided choice again, but raise a mistake in one, once. Report each finding with its evidence, the ones that change the design first.
+> Argue against this design of one feature. Look for what is wrong, and do not praise. 1. Is the problem real and shown by its evidence, and does the proposed design solve it? 2. Check each thing marked use, extend or new, both ways: a use or extend must be live in design file 06 and found in the code, and a new one must have nothing live that could do it. 3. Does it hold to the opinions, the constraints in 02 and the decisions in 08, and is every clash with the code shown? 4. For every step: is it true, is it in the right place, and is it needed every time? Say how often it really happens: once per person, once per project, every feature, or on a trigger. 5. What is missing that would change the design? Look for today's architecture beside the proposed one, and a proof that names real output, not only that tests pass. 6. If it says nothing here is hard to undo, confirm that against what the opinions list as low level, or name what is. 7. Is anything in it for the build to decide, such as a change file by file? 8. Which sentence would an engineer have to read twice? Do not argue a decided choice again, but raise a mistake in one, once. Report each finding with its evidence, the ones that change the design first.
 
 **As soon as it returns, write `FOLDER/reviewed.md`:** the level and what it found. Then fix that without another review, add what you did, and show only what is still in dispute. **While that file covers a level and its design has not changed, start no other review of it,** also in a new session. A fix for its findings is not such a change.
 
@@ -213,11 +215,11 @@ Start a fresh subagent that has not seen your reasoning, with Opus if you can ch
 
 ## 8. Ask for the yes, then save
 
-**Take the draft mark off the page.** Then send the link or the file's path, the issue's link, three lines on what it says, the problem first, what is still in dispute, and the question: "Do you agree the high level?" (or the low level, or both). Then stop and wait.
+**Never ask while `Problem:` still ends `(proposed)`.** Take `draft, not reviewed` off that level's state on the page. Then send the link or the file's path, the issue's link, three lines on what it says (the problem, the change and the proof), what is still in dispute, and the question: "Do you agree the high level?" (or the low level, or both). Then stop and wait.
 
 **Only a clear yes to that question agrees a level.** An answer to another question, "wrap up", "carry on" or silence does not. **Never write `Agreed` without it.** A change they ask for is made, reviewed as step 7 says, and asked again.
 
-After the yes, **run `date +%F`**, write `Agreed` and the date on that level's line, and [save](#save-on-the-issue) the whole brief. With nothing hard to undo, the second line reads `**Low level:** Agreed YYYY-MM-DD, nothing hard to undo because ...`.
+After the yes, **run `date +%F`**, write `Agreed` and the date on that level's line, and [save](#save-on-the-issue) the whole brief. Write the same on that level's line on the page. With nothing hard to undo, the second line reads `**Low level:** Agreed YYYY-MM-DD, nothing hard to undo because ...`.
 
 ## 9. The low level
 
@@ -225,10 +227,10 @@ With `two`, start it only after the brief on the issue says `High level: Agreed`
 
 **The low level is the core changes and what is hard to undo, and no more:**
 
-- **Core changes:** each adapter, domain, module, service or boundary that is new or changed, such as "add a Notion adapter" or "add a Notes domain", with what it takes on and what relies on it.
+- **Core changes:** each adapter, domain, service or boundary that is new or changed, such as "add a Notion adapter" or "add a Notes domain", with what it takes on and what relies on it, and nothing the high level already said. Usually a handful: one that names a file is too low.
 - **Hard to undo,** because something else depends on it: what the type's opinions list as low level, such as the data model, an API or where a business rule lives, and anything else that others will rely on. Only these show their exact shape.
 
-**No change file by file, no folder listing and no code to be written:** files, classes, functions, components and test details are left to the build. Ask what is open in rounds. Add it to the same page, and fill `Core changes`, `Exact shape`, `Done when`, `Docs to change` and anything else it changes in `brief.md`. Argue against it (step 7), then ask and save (step 8).
+**No change file by file, no folder listing and no code to be written:** files, classes, functions, components and test details are left to the build. Ask what is open in rounds. Add it to the same page, where the low level's state says `draft, not reviewed` until its review is done, and fill `Core changes`, `Exact shape`, `Done when`, `Docs to change` and anything else it changes in `brief.md`. Argue against it (step 7), then ask and save (step 8).
 
 If you cannot update the earlier page, publish a new one and change the link in the brief.
 
@@ -240,7 +242,7 @@ Do these in this order:
 
 1. **Set the level they are changing to `Not agreed yet` on the issue, in a [save](#save-on-the-issue) of its own,** before you work anything out, so nothing is built from it. A change to the high level reopens both.
 2. **Do step 3,** its commands too.
-3. Make the change on the page and in `brief.md`.
+3. Make the change on the page and in `brief.md`, and mark each reopened level `draft, not reviewed` on the page until its review is done.
 4. When no question is left, **start one fresh subagent on what changed** (step 7).
 5. Only then ask for the yes again (step 8).
 
