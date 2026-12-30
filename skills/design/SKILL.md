@@ -35,7 +35,7 @@ grep -qsE "^[ -]*uses: *[\"']?(dkoenawan/trellis/check@|\./check[\"']?[[:space:]
 git remote get-url origin
 ```
 
-Its last two parts, without `.git`, are `REPOSITORY`: write them wherever this skill says it, also when you move a card. Never leave GitHub or `git` to work out the repository from the folder you happen to be in, which can be another project's. With no remote there is no issue to read or save to: say so, and give the brief in the chat.
+Its owner and name, the last two parts without `.git`, are `REPOSITORY` (`git@github.com:o/r.git` is `o/r`). A request that names a repository or links an issue decides it instead, and with an `upstream` remote too, ask which holds the issues. Write `REPOSITORY` wherever this skill says it, also when you move a card. Never leave GitHub or `git` to work out the repository from the folder you happen to be in, which can be another project's. With no remote there is no issue to read or save to: say so, and give the brief in the chat.
 
 Take the issue's number from the request, or look for it by title. Read it, with who opened it:
 
@@ -103,8 +103,9 @@ On a public repository, or if you cannot tell, run `cat "${CLAUDE_PLUGIN_ROOT}/d
 
 **A design runs from its card, so the card is in `Design` before your first question about the design.** Move it once nothing has stopped you. Where you cannot say what problem the feature solves, there is no design yet: ask that, and move nothing. **Invoke the `trellis:board` skill with the Skill tool** to move this issue's card in `REPOSITORY` to `Design`, and give the maintainer the card's link.
 
-- **No issue yet:** once there is a problem to put on one, open it as [Save on the issue](#save-on-the-issue) does with no issue, with what step 4 puts on it. Then move its card.
-- **The card cannot be moved** from this session or from their machine: say so, with what the board skill says to tell them, and stop before any question. Go on without it only when they say to, and then say with each save that the card has not moved.
+- **No issue yet:** step 4 opens it, once there is a problem to put on one, and then moves its card.
+- **The card cannot be moved** from this session or from their machine: say so, with what the board skill says to tell them, and ask nothing about the design: send the problem, the page and the issue's link, and ask only whether to go on without the card. Go on only when they say to, and then say with each save that the card has not moved.
+- **A card already past `Design`:** leave it there, say which column it is in, and ask before you move it back.
 - **Every other issue this design opens** gets a card in `Backlog`, and one it closes has its card moved to `Done`.
 
 The card stays in `Design` once both levels are agreed, until building starts.
@@ -113,7 +114,7 @@ The card stays in `Design` once both levels are agreed, until building starts.
 
 **State the problem before any solution:** what goes wrong or cannot be done today, for whom, what shows it, and why it is worth fixing. Evidence is the code, a failing run, an issue, a number or the maintainer's own words. A solution asked for, such as "split this module", is not a problem. **If you cannot find one, ask what it is and stop:** no design, no page, no issue.
 
-**Make a draft of the design page before your first message,** as [step 6](#6-the-high-level) describes, its high level's state saying `draft, not reviewed`: the problem, today's architecture and the one you propose, your objections, and your open questions with a suggested answer each. **In a project that belongs to a client or an employer, ask before you make a page,** as it goes on the maintainer's personal account. Ask in your first message, send that message without a page, and write `not made yet` for the link.
+**Make a draft of the design page before your first message,** as [step 6](#6-the-high-level) describes, its high level's state saying `draft, not reviewed`: the problem, today's architecture and the one you propose, your objections, and your open questions with a suggested answer each. **In a project that belongs to a client or an employer, ask before you make a page or add a card,** as both go on the maintainer's personal account. Ask in your first message, send it without either, and write `not made yet` for the link.
 
 **Then put the problem on the issue and its card in `Design`,** before you send that message: start `FOLDER/brief.md` and [save](#save-on-the-issue) the two level lines, both `Not agreed yet`, `Problem:` ending `(proposed)`, and `Design page:` with the link, or `not published, kept as a file`. Then [move its card](#its-card), if it has not moved yet.
 
@@ -260,7 +261,7 @@ When both levels say `Agreed`, say the design is ready to build, and stop. This 
 
 ## Save on the issue
 
-Everything written here follows the privacy check in step 3.
+Everything written here follows the privacy check in step 3. If you no longer have `REPOSITORY`, take it from the issue's link, never from the folder you happen to be in.
 
 **`brief.md` never claims more than is agreed.** Before every save, each level without a current yes reads `Not agreed yet` there, also one you have just reopened.
 
