@@ -344,7 +344,7 @@ class Build(unittest.TestCase):
 
     def test_the_card_moves_before_any_branch_and_the_mark_after_it(self):
         text = self.SKILL.read_text()
-        self.assertLess(text.index("**No card, no build:**"), text.index("git switch -c BRANCH origin/MAIN"))
+        self.assertLess(text.index("**No card, no build:**"), text.index("git switch --no-track -c BRANCH origin/MAIN"))
         hand_over = self.step(8)
         self.assertLess(hand_over.index("**In review**"), hand_over.index("gh pr ready PULL"))
         self.assertIn("Finished, waiting only for its card", hand_over)
@@ -354,27 +354,55 @@ class Build(unittest.TestCase):
         self.assertLess(text.index("## 6. Argue against it"), text.index("## 7. Run it for real"))
 
     def test_privacy_is_read_before_a_push_to_a_public_repository(self):
-        self.assertIn("before every push", self.step(5))
+        self.assertIn("Before every push and every write to GitHub", self.step(5))
         self.assertIn('cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"', self.step(5))
 
     def test_only_the_repositorys_own_build_and_fix_branches_count(self):
         command = re.search(r"^gh api --paginate \S*pulls\S* --jq '(.*)'$", self.SKILL.read_text(), re.M).group(1)
-        def pull(ref, repo="Acme/App", state="open", merged=None, draft=False):
-            return {"head": {"ref": ref, "repo": repo and {"full_name": repo}}, "state": state, "merged_at": merged,
-                    "draft": draft, "html_url": "u"}
-        pulls = [pull("build/1-a", draft=True), pull("fix/2-b"), pull("build/3-c", state="closed", merged="2026-01-01"),
+        def pull(ref, repo="Acme/App", state="open", merged=None, draft=False, into="main"):
+            return {"head": {"ref": ref, "repo": repo and {"full_name": repo}}, "base": {"ref": into}, "state": state,
+                    "merged_at": merged, "draft": draft, "html_url": "u"}
+        pulls = [pull("build/1-a", draft=True), pull("fix/2-b"),
+                 pull("build/3-c", state="closed", merged="2026-01-01", into="build/1-a"),
                  pull("build/4-d", state="closed"), pull("build/5-fork", repo="stranger/app"),
                  pull("build/6-gone", repo=None), pull("build/design-skill"), pull("feat/7-x")]
         done = subprocess.run(["jq", "-r", command.replace("REPOSITORY", "acme/app")], input=json.dumps(pulls),
                               capture_output=True, text=True)
-        self.assertEqual(done.stdout.splitlines(), ["build/1-a draft u", "fix/2-b ready u", "build/3-c merged u",
-                                                    "build/4-d closed u"], done.stderr)
+        # A merge into another pull request's branch shows where it went.
+        self.assertEqual(done.stdout.splitlines(), ["build/1-a into main: draft u", "fix/2-b into main: ready u",
+                                                    "build/3-c into build/1-a: merged u",
+                                                    "build/4-d into main: closed u"], done.stderr)
 
-    def test_only_a_writers_comment_sends_it_back(self):
+    def test_only_a_writers_comment_sends_it_back_with_its_line_and_date(self):
         command = re.search(r"--jq '(\.\[\] \| select\(\.author_association.*?)'; done$", self.SKILL.read_text(), re.M).group(1)
-        comments = [{"author_association": who, "body": who} for who in ("OWNER", "MEMBER", "COLLABORATOR", "NONE", "CONTRIBUTOR")]
+
+        def said(who, **more):
+            return {"author_association": who, "body": who, "created_at": "2026-01-01T00:00:00Z", **more}
+
+        comments = [said("OWNER", path="src/a.py", line=None, original_line=7), said("MEMBER", state="APPROVED", submitted_at="d"),
+                    said("COLLABORATOR"), said("NONE"), said("CONTRIBUTOR")]
         done = subprocess.run(["jq", "-r", command], input=json.dumps(comments), capture_output=True, text=True)
-        self.assertEqual(done.stdout.split(), ["OWNER", "MEMBER", "COLLABORATOR"], done.stderr)
+        self.assertEqual([line.split() for line in done.stdout.splitlines()],
+                         [["2026-01-01T00:00:00Z", "src/a.py", "7", "OWNER"], ["d", "APPROVED", "MEMBER"],
+                          ["2026-01-01T00:00:00Z", "COLLABORATOR"]], done.stderr)
+
+    def test_the_first_push_cannot_land_on_the_default_branch(self):
+        """A branch made from origin/main tracks it, and a plain push could then go there."""
+        command = re.search(r"^git fetch origin && git switch --no-track -c BRANCH origin/MAIN$", self.SKILL.read_text(), re.M)
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args, at="work"):
+                return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@example.com", "-c",
+                                       "commit.gpgsign=false", "-c", "init.defaultBranch=main", "-c",
+                                       "push.default=upstream", *args], cwd=Path(folder) / at, capture_output=True, text=True)
+
+            git("init", "-q", "--bare", "origin.git", at=".")
+            git("clone", "-q", "origin.git", "work", at=".")
+            git("commit", "-q", "--allow-empty", "-m", "start")
+            git("push", "-q", "origin", "HEAD:main")
+            line = command.group(0).replace("BRANCH", "build/1-a").replace("MAIN", "main")
+            self.assertEqual(subprocess.run(["bash", "-c", line], cwd=Path(folder) / "work", capture_output=True).returncode, 0)
+            self.assertNotEqual(git("rev-parse", "--abbrev-ref", "build/1-a@{upstream}").returncode, 0)
+        self.assertIn("`git push -u origin BRANCH`", self.SKILL.read_text())
 
     def test_design_hands_over_to_it(self):
         design = (ROOT / "skills/design/SKILL.md").read_text()

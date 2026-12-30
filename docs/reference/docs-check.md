@@ -15,7 +15,7 @@
 - Rule 1 covers every file under `docs/`, not only pages, apart from hidden ones.
 - Rule 4 does not follow web addresses.
 - Rule 5 has no exceptions, and applies only to a pull request. A push, or a run on your machine without `--into`, is not held to it.
-- After you change a pull request's base, push a commit. GitHub does not run the check again for the change itself.
+- After you change a pull request's base, push a commit. GitHub does not run the check again for the change itself, so until then it keeps its old result, pass or fail.
 - Pages are `.md` files.
 - A line indented as code is still read. Put code examples in fences.
 

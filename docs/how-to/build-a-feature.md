@@ -23,7 +23,9 @@ You need a project that is [onboarded](onboard-a-project.md) and has a [board](u
 | Your usage ran out | Say "build #12". Work is pushed as it goes |
 | It cannot be run for real | The pull request stays a draft and says what is left |
 
-Nothing is merged or deployed for you. On a public repository Claude reads each change against the [privacy page](../explanation/privacy.md) before it pushes, as nothing checks it yet.
+Nothing is merged or deployed for you.
+
+**On a public repository** nothing checks for private things yet, so Claude reads everything it pushes or posts against the [privacy page](../explanation/privacy.md). It asks you once before the first build there, and records your yes in the project's decisions.
 
 ## What good code is
 
