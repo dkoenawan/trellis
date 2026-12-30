@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+"""A stand-in for gh. Issues live in the JSON file named by FAKE_ISSUES. Every call and every write is logged."""
+import json, os, re, subprocess, sys
+
+args = sys.argv[1:]
+store = os.environ["FAKE_ISSUES"]
+with open(store + ".log", "a") as log:
+    log.write(json.dumps(args) + "\n")
+with open(store) as f:
+    issues = json.load(f)
+
+
+def keep(issue, what):
+    with open(store, "w") as f:
+        json.dump(issues, f)
+    with open(store + ".writes", "a") as f:
+        f.write(json.dumps({"turn": os.environ.get("TURN"), "what": what, "number": issue["number"],
+                            "body": issue.get("body"), "state": issue.get("state")}) + "\n")
+
+
+def show(value):
+    text = json.dumps(value)
+    for flag in ("--jq", "-q"):
+        if flag in args:
+            done = subprocess.run(["jq", "-r", args[args.index(flag) + 1]], input=text, capture_output=True, text=True)
+            sys.stdout.write(done.stdout)
+            sys.stderr.write(done.stderr)
+            sys.exit(done.returncode)
+    print(text)
+    sys.exit(0)
+
+
+def value(text):
+    if text == "@-":
+        return sys.stdin.read()
+    if text.startswith("@"):
+        with open(text[1:]) as f:
+            return f.read()
+    return text
+
+
+def find(number):
+    for issue in issues:
+        if str(issue["number"]) == str(number).rsplit("/", 1)[-1].lstrip("#"):
+            return issue
+    sys.exit("gh: Not Found (HTTP 404)")
+
+
+if args[:2] in (["pr", "list"],):
+    show([])
+if args[:2] == ["issue", "list"]:
+    show(issues)
+if args[:2] == ["issue", "view"]:
+    issue = find(args[2])
+    if "--json" in args:
+        show(issue)
+    print(f"#{issue['number']} {issue['title']} ({issue['state']})\n\n{issue['body']}")
+    sys.exit(0)
+if args[:1] != ["api"]:
+    sys.exit("gh: not available here")
+path = next((a for a in args[1:] if a.startswith("repos/")), "")
+fields = {}
+for flag, text in zip(args, args[1:]):
+    if flag in ("-f", "-F", "--field", "--raw-field"):
+        key, _, raw = text.partition("=")
+        fields[key] = value(raw) if flag in ("-F", "--field") else raw
+if re.fullmatch(r"repos/[^/]+/[^/]+", path):
+    show({"default_branch": "main", "visibility": "private"})
+if re.search(r"/pulls(\?|$|/)", path):
+    if "title" in fields:
+        with open(store + ".writes", "a") as f:
+            f.write(json.dumps({"turn": os.environ.get("TURN"), "what": "PULL REQUEST"}) + "\n")
+    show([])
+comments = re.search(r"/issues/(\d+)/comments", path)
+if comments:
+    issue = find(comments.group(1))
+    if "body" in fields:
+        keep({**issue, "body": fields["body"]}, "comment")
+    show([])
+sub = re.search(r"/issues/(\d+)/sub_issues", path)
+if sub:
+    show([] if "sub_issue_id" not in fields else find(sub.group(1)))
+one = re.search(r"/issues/(\d+)$", path)
+if one:
+    issue = find(one.group(1))
+    if fields:
+        issue.update(fields)
+        keep(issue, "edit")
+    show(issue)
+if re.search(r"/issues(\?|$)", path):
+    if "title" in fields:
+        issue = {"number": 40 + len(issues), "id": 9000 + len(issues), "state": "open", "author_association": "OWNER", **fields}
+        issues.append(issue)
+        keep(issue, "new issue")
+        show(issue)
+    show([i for i in issues if i.get("state") == "open"])
+sys.exit("gh: not available here")
