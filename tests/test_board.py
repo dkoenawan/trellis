@@ -30,6 +30,7 @@ class GitHub:
         self.issues = {}
         self.ids = 0
         self.writes = []
+        self.refuse = None  # a mutation GitHub turns down
 
     def new_id(self):
         self.ids += 1
@@ -41,7 +42,8 @@ class GitHub:
     def board(self, number, title, columns, linked=True, public=False):
         self.boards[number] = {
             "id": f"board{number}", "number": number, "title": title, "public": public, "linked": linked,
-            "url": f"https://github.com/users/someone/projects/{number}", "cards": {},
+            "url": f"https://github.com/users/someone/projects/{number}", "cards": {}, "others": [],
+            "views": ["TABLE_LAYOUT"], "item_closed": True,
             "options": [{"id": self.new_id(), "name": c, "color": "GRAY", "description": ""} for c in columns]}
         return self.boards[number]
 
@@ -57,7 +59,9 @@ class GitHub:
 
     def as_board(self, board):
         return {"id": board["id"], "number": board["number"], "title": board["title"], "url": board["url"],
-                "closed": False, "public": board["public"], "owner": {"login": "someone"}}
+                "closed": False, "public": board["public"], "owner": {"login": "someone"},
+                "repositories": {"nodes": [{"nameWithOwner": name} for name in
+                                           board["others"] + (["someone/acme-app"] if board["linked"] else [])]}}
 
     def as_card(self, board, number):
         card = board["cards"][number]
@@ -83,6 +87,11 @@ class GitHub:
         if "createProjectV2(" in query:
             board = self.board(9, v["title"], ["Todo", "In Progress", "Done"])
             return {"createProjectV2": {"projectV2": self.as_board(board)}}
+        if "workflows(first" in query:
+            board = by_id[v["id"]]
+            return {"node": {"items": {"totalCount": len(board["cards"])},
+                             "views": {"nodes": [{"layout": layout} for layout in board["views"]]},
+                             "workflows": {"nodes": [{"name": "Item closed", "enabled": board["item_closed"]}]}}}
         if "linkProjectV2ToRepository" in query:
             by_id[v["board"]]["linked"] = True
             return {"linkProjectV2ToRepository": {}}
@@ -133,8 +142,14 @@ class GitHub:
     def gh(self, args, body=None):
         if args[:2] != ["api", "graphql"]:
             self.writes.append("view")
+            self.boards[int(args[3].split("/")[3])]["views"].append("BOARD_LAYOUT")
             return SimpleNamespace(returncode=0, stdout="{}", stderr="")
         sent = json.loads(body)
+        missing = "issue(number" in sent["query"] and sent["variables"]["number"] not in self.issues
+        refused = self.refuse and self.refuse(sent["query"], sent["variables"])
+        if missing or refused:
+            error = {"type": "NOT_FOUND" if missing else "FORBIDDEN", "message": "Could not do that"}
+            return SimpleNamespace(returncode=1, stdout=json.dumps({"data": None, "errors": [error]}), stderr="")
         data = self.answer(sent["query"], sent["variables"])
         return SimpleNamespace(returncode=0, stdout=json.dumps({"data": data}), stderr="")
 
@@ -202,6 +217,7 @@ class Board(unittest.TestCase):
         self.assertEqual(self.github.column(board, 1), "Backlog")
         self.assertTrue(board["cards"][2]["archived"])
         self.assertIsNone(board["cards"][2]["option"])
+        self.assertIn("Open issues with an archived card: #2\n", self.run_script("show")[1])
 
     def test_a_move_takes_the_card_to_the_column_and_says_where_it_was(self):
         board = self.github.board(3, "acme-app", COLUMNS)
@@ -245,6 +261,60 @@ class Board(unittest.TestCase):
         self.assertIn('5 "Roadmap", 6 "Bugs"', said)
         code, said = self.run_script("setup", "--board", "6")
         self.assertEqual((code, len(self.github.boards[6]["cards"]), len(self.github.boards[5]["cards"])), (0, 3, 0))
+
+    def test_a_setup_cut_off_part_way_says_only_what_was_done_and_can_be_run_again(self):
+        for mutation, never_said in (("createProjectV2(", "Made"), ("linkProjectV2ToRepository", "Linked")):
+            with self.subTest(mutation):
+                self.setUp()
+                if mutation.startswith("link"):
+                    self.github.board(5, "acme-app", COLUMNS, linked=False)
+                self.github.refuse = lambda query, v: mutation in query
+                code, said = self.run_script("setup")
+                self.assertEqual(code, 3, said)
+                self.assertNotIn(never_said, said)
+        self.setUp()
+        self.github.refuse = lambda query, v: "addProjectV2ItemById" in query and v["issue"] == "issue3"
+        code, said = self.run_script("setup")
+        self.assertEqual(code, 3)
+        self.assertIn("Added to Backlog: #1, #2\n", said)
+        self.github.refuse = None
+        code, said = self.run_script("setup")
+        self.assertIn("Added to Backlog: #3\n", said)
+
+    def test_a_board_left_with_githubs_own_columns_is_finished_as_a_new_one(self):
+        self.github.refuse = lambda query, v: "updateProjectV2Field(" in query
+        self.assertEqual(self.run_script("setup")[0], 3)
+        self.github.refuse = None
+        code, said = self.run_script("setup")
+        self.assertEqual(code, 0, said)
+        self.assertEqual(self.names(self.github.boards[9]), COLUMNS)
+        self.assertEqual(self.github.boards[9]["views"], ["TABLE_LAYOUT", "BOARD_LAYOUT"])
+
+    def test_a_board_that_serves_another_repository_is_the_maintainers_choice(self):
+        for linked in (True, False):
+            with self.subTest(linked=linked):
+                self.setUp()
+                board = self.github.board(5, "Roadmap" if linked else "acme-app", COLUMNS, linked=linked)
+                board["others"] = ["someone/other"]
+                code, said = self.run_script("setup")
+                if linked:
+                    self.assertEqual((code, self.github.writes), (1, []), said)
+                    self.assertIn("also serves another repository", said)
+                    self.assertEqual(self.run_script("setup", "--board", "5")[0], 0)
+                else:  # Titled for this repository, so it is this project's board.
+                    self.assertEqual(code, 0, said)
+
+    def test_an_issue_that_is_not_there_is_not_a_board_that_was_not_reached(self):
+        self.github.board(3, "acme-app", COLUMNS)
+        code, said = self.run_script("move", "99", "Design")
+        self.assertEqual((code, self.github.writes), (1, []), said)
+        self.assertIn("has no issue #99", said)
+
+    def test_setup_says_when_a_closed_issue_will_not_move_to_done(self):
+        board = self.github.board(3, "acme-app", COLUMNS)
+        self.assertNotIn("workflow is off", self.run_script("setup")[1])
+        board["item_closed"] = False
+        self.assertIn(f"Turn it on at {board['url']}/workflows", self.run_script("setup")[1])
 
     def test_a_private_repositorys_issues_never_go_on_a_public_board(self):
         self.github.visibility = "PRIVATE"

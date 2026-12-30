@@ -16,7 +16,7 @@ Given with the command: $ARGUMENTS
 | **Design** | being designed, or agreed and not yet building | The `design` skill, when a design starts |
 | **In progress** | being built | Whoever starts building |
 | **In review** | waiting as a pull request | Whoever opens the pull request |
-| **Done** | merged | The board itself, when the issue closes |
+| **Done** | merged, or closed | The board itself, when its `Item closed` workflow is on. Otherwise whoever closes the issue |
 
 Moving a card to **Done** closes its issue on most boards, so move one there only when the maintainer says so.
 
@@ -38,13 +38,13 @@ python3 "${CLAUDE_PLUGIN_ROOT}/board/trellis_board.py" setup OWNER/REPO
 python3 "${CLAUDE_PLUGIN_ROOT}/board/trellis_board.py" move OWNER/REPO NUMBER "COLUMN"
 ```
 
-`setup` finds the project's board or makes a private one, adds the columns that are missing, and puts each open issue that has no column in Backlog. It removes no column or card and moves no card out of its column, so run it again whenever something is missing.
+`setup` finds the project's board or makes a private one, adds the columns that are missing, and puts each open issue that has no column in Backlog. It removes no column or card and moves no card out of its column, so run it again whenever something is missing. When it says a workflow is off, pass that on with its link: only the maintainer can turn it on.
 
 **Change a board only through this script.** It keeps cards in their columns when a column is added, which a hand-written call can undo.
 
 **Say what happened, with the links it printed.** A board is private: never write its name, number or link in a file, commit, issue or pull request of a public repository.
 
-- **`STOPPED:`** says what has to be decided or done first. With no board, or a column missing, run `setup` and then the move again, and say that you did. For anything else, ask the maintainer.
+- **`STOPPED:`** says what has to be decided or done first. With no board, or a column missing, run `setup` and then the move again, and say that you did. For anything else, ask the maintainer. **Add `--board NUMBER` only when the maintainer has said to use that board.**
 - **`BOARD NOT REACHED:`** is below.
 
 ## When this session cannot reach the board

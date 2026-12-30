@@ -28,7 +28,7 @@ COLUMNS = (
 # A new board arrives with Todo, In Progress and Done. These take the first two over.
 NEW_BOARD_NAMES = {"todo": "Backlog", "in progress": "In progress"}
 
-BOARD = "id number title url closed public"
+BOARD = "id number title url closed public repositories(first:20){nodes{nameWithOwner}}"
 STATUS = 'fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}'
 CARD = "id fullDatabaseId isArchived project{id} " + STATUS
 
@@ -50,13 +50,16 @@ def gh(args, body=None):
         raise NotReached("GitHub did not answer") from None
 
 
-def graphql(query, **variables):
+def graphql(query, missing=None, **variables):
+    """`missing` says what to tell the person when GitHub says there is no such thing."""
     done = gh(["api", "graphql", "--input", "-"], json.dumps({"query": query, "variables": variables}))
     try:
         answer = json.loads(done.stdout)
     except ValueError:
         answer = {}
     errors = answer.get("errors")
+    if missing and errors and all(e.get("type") == "NOT_FOUND" for e in errors):
+        raise Stop(missing)
     if done.returncode or errors or not answer.get("data"):
         said = errors[0]["message"] if errors else done.stderr.strip() or done.stdout.strip() or "gh said nothing"
         raise NotReached(said.splitlines()[0])
@@ -102,20 +105,25 @@ def plain(title):
     return re.sub(r"[^a-z0-9]", "", title.lower())
 
 
+def serves_only(board, repo):
+    """Titled for this repository, or linked to no other one."""
+    linked = {r["nameWithOwner"] for r in board["repositories"]["nodes"]}
+    return plain(board["title"]) == plain(repo["name"]) or linked <= {repo["nameWithOwner"]}
+
+
 def find_board(repo, number=None):
     """The repository's board and whether it is linked to it, or (None, False)."""
     owner = repo["owner"]["login"]
-    linked = [b for b in repo["projectsV2"]["nodes"] if b and not b["closed"]]
-    own = [b for b in linked if b["owner"]["login"] == owner]
+    linked = [b for b in repo["projectsV2"]["nodes"] if b and not b["closed"] and b["owner"]["login"] == owner]
     if number:
-        for board in own:
+        for board in linked:
             if board["number"] == number:
                 return board, True
         for board in owned_boards(owner):
             if board["number"] == number:
                 return board, False
         raise Stop(f"{owner} has no open board {number}")
-    found, is_linked = own or linked, True
+    found, is_linked = linked, True
     if not found:
         found, is_linked = [b for b in owned_boards(owner) if plain(b["title"]) == plain(repo["name"])], False
     if len(found) > 1:
@@ -123,7 +131,17 @@ def find_board(repo, number=None):
     if len(found) > 1:
         listed = ", ".join(f"{b['number']} \"{b['title']}\"" for b in found)
         raise Stop(f"several boards could be this project's: {listed}. Say which with --board NUMBER")
+    if found and not serves_only(found[0], repo):
+        raise Stop(f"board {found[0]['number']} \"{found[0]['title']}\" also serves another repository. "
+                   f"To use it for this one, say --board {found[0]['number']}")
     return (found[0], is_linked) if found else (None, False)
+
+
+def about(board):
+    """A board's columns aside: whether it holds a card, its views and its workflows."""
+    return graphql("query($id:ID!){node(id:$id){... on ProjectV2{items(first:1){totalCount} "
+                   "views(first:50){nodes{layout}} workflows(first:50){nodes{name enabled}}}}}",
+                   id=board["id"])["node"]
 
 
 def status_field(board):
@@ -184,14 +202,14 @@ def add_card(board, issue_id):
                    "{item{%s}}}" % CARD, board=board["id"], issue=issue_id)["addProjectV2ItemById"]["item"]
 
 
-def put(board, field, card, column):
+def put(board, field, card, column, just_added=False):
     """Set a card's column and read it back, as a board's own workflow can set one just after a card is added."""
     option = next(o["id"] for o in field["options"] if o["name"] == column)
     for attempt in range(3):
         graphql("mutation($board:ID!,$card:ID!,$field:ID!,$option:String!){updateProjectV2ItemFieldValue(input:{"
                 "projectId:$board,itemId:$card,fieldId:$field,value:{singleSelectOptionId:$option}}){clientMutationId}}",
                 board=board["id"], card=card["id"], field=field["id"], option=option)
-        time.sleep(attempt * 2)
+        time.sleep(attempt * 2 + (3 if just_added else 0))
         now = column_of(graphql("query($id:ID!){node(id:$id){... on ProjectV2Item{%s}}}" % STATUS,
                                 id=card["id"])["node"])
         if now == column:
@@ -227,53 +245,78 @@ def create_board(repo):
         graphql("mutation($board:ID!){updateProjectV2(input:{projectId:$board,public:false}){clientMutationId}}",
                 board=board["id"])
         board["public"] = False
+    return board
+
+
+def add_board_view(board, repo):
     kind = "orgs" if repo["owner"]["__typename"] == "Organization" else "users"
     done = gh(["api", "-X", "POST", f"{kind}/{repo['owner']['login']}/projectsV2/{board['number']}/views",
                "-H", "X-GitHub-Api-Version: 2026-03-10", "-f", "name=Board", "-f", "layout=board"])
     if done.returncode:
         print("Could not add a view with columns: add a Board view to it by hand")
-    return board
 
 
 def setup(repo, number, dry_run):
-    did = (lambda done, would: print(f"Would {would}" if dry_run else done))
+    def did(done, would):
+        # Called after the thing is done, so what is printed has happened.
+        print(f"Would {would}" if dry_run else done)
+
     board, linked = find_board(repo, number)
-    new = board is None
-    if new:
-        did(f"Made a private board named {repo['name']}", f"make a private board named {repo['name']}")
+    if board is None:
         if dry_run:
+            print(f"Would make a private board named {repo['name']}")
             print(f"Would give it the columns {', '.join(c[0] for c in COLUMNS)}")
             print(f"Would add {len(open_issues(repo))} open issues to Backlog")
             return
         board, linked = create_board(repo), True
+        print(f"Made a private board named {repo['name']}")
     say_board(board, repo)
     refuse_to_publish(board, repo)
     if not linked:
-        did("Linked it to the repository", "link it to the repository")
         if not dry_run:
             graphql("mutation($board:ID!,$repo:ID!){linkProjectV2ToRepository(input:{projectId:$board,"
                     "repositoryId:$repo}){clientMutationId}}", board=board["id"], repo=repo["id"])
+        did("Linked it to the repository", "link it to the repository")
 
-    field = status_field(board)
+    field, state = status_field(board), about(board)
+    # Nothing on it and GitHub's own three columns: made a moment ago, perhaps by a setup that was cut off.
+    new = not state["items"]["totalCount"] and sorted(o["name"].lower() for o in field["options"]) == [
+        "done", "in progress", "todo"]
     options, added = arranged(field["options"], new)
-    if new or added:
+    if added:
         if not dry_run:
             save_columns(field, options)
             field = status_field(board)
         did(f"Added columns: {', '.join(added)}", f"add columns: {', '.join(added)}")
     print(f"Columns: {', '.join(o['name'] for o in (options if dry_run else field['options']))}")
+    if new and not dry_run and not any(v["layout"] == "BOARD_LAYOUT" for v in state["views"]["nodes"]):
+        add_board_view(board, repo)
 
-    backlog = next((o["name"] for o in options if o["name"].lower() == "backlog"))
+    backlog = next(o["name"] for o in options if o["name"].lower() == "backlog")
     issues = open_issues(repo)
-    missing = [i for i in issues if card_of(i, board) is None]
-    unplaced = [i for i in issues if (card := card_of(i, board)) and not card["isArchived"] and not column_of(card)]
-    for issue in [] if dry_run else missing + unplaced:
-        put(board, field, card_of(issue, board) or add_card(board, issue["id"]), backlog)
-    if missing:
-        did(f"Added to {backlog}: {numbers(missing)}", f"add to {backlog}: {numbers(missing)}")
-    if unplaced:
-        did(f"Had no column, now in {backlog}: {numbers(unplaced)}", f"put in {backlog}: {numbers(unplaced)}")
-    print(f"{len(issues) - len(missing) - len(unplaced)} open issues were already in a column and were left there")
+    cards = {i["number"]: card_of(i, board) for i in issues}
+    archived = [i for i in issues if cards[i["number"]] and cards[i["number"]]["isArchived"]]
+    missing = [i for i in issues if cards[i["number"]] is None]
+    unplaced = [i for i in issues if i not in archived and cards[i["number"]] and not column_of(cards[i["number"]])]
+    placed = []
+    try:
+        for issue in [] if dry_run else missing + unplaced:
+            card = cards[issue["number"]]
+            put(board, field, card or add_card(board, issue["id"]), backlog, just_added=card is None)
+            placed.append(issue)
+    finally:
+        for group, done, would in ((missing, f"Added to {backlog}", f"add to {backlog}"),
+                                   (unplaced, f"Had no column, now in {backlog}", f"put in {backlog}")):
+            listed = group if dry_run else [i for i in group if i in placed]
+            if listed:
+                did(f"{done}: {numbers(listed)}", f"{would}: {numbers(listed)}")
+    stayed = len(issues) - len(missing) - len(unplaced) - len(archived)
+    print(f"{stayed} open issues were already in a column and were left there")
+    if archived:
+        print(f"Archived on the board and left so: {numbers(archived)}")
+    if not any(w["name"] == "Item closed" and w["enabled"] for w in state["workflows"]["nodes"]):
+        print("Its \"Item closed\" workflow is off, so closing an issue does not move its card to Done. "
+              f"Turn it on at {board['url']}/workflows")
 
 
 def move(repo, number, issue_number, column):
@@ -289,16 +332,20 @@ def move(repo, number, issue_number, column):
     owner, name = repo["nameWithOwner"].split("/")
     issue = graphql("query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){"
                     "issue(number:$number){id title projectItems(first:20,includeArchived:true){nodes{%s}}}}}" % CARD,
-                    owner=owner, name=name, number=issue_number)["repository"]["issue"]
+                    missing=f"{repo['nameWithOwner']} has no issue #{issue_number} (a pull request has no card of its "
+                    "own here)", owner=owner, name=name, number=issue_number)["repository"]["issue"]
     card = card_of(issue, board)
     before = column_of(card) if card else "not on the board"
-    if card is None:
+    just_added = card is None
+    say_board(board, repo)
+    if just_added:
         card = add_card(board, issue["id"])
+        print(f"Added #{issue_number} to the board")
     elif card["isArchived"]:
         graphql("mutation($board:ID!,$card:ID!){unarchiveProjectV2Item(input:{projectId:$board,itemId:$card})"
                 "{clientMutationId}}", board=board["id"], card=card["id"])
-    put(board, field, card, column)
-    say_board(board, repo)
+        print(f"Brought #{issue_number}'s card back from the archive")
+    put(board, field, card, column, just_added)
     print(f"#{issue_number} {issue['title']}: {before or 'no column'} -> {column}")
     print(f"Card: {card_link(board, repo, card, issue_number)}")
 
@@ -323,7 +370,11 @@ def show(repo, number):
         print(f"{column} ({len(listed)})")
         for line in [] if column.lower() == "done" else listed:
             print(f"  {line}")
-    missing = [i for i in open_issues(repo) if card_of(i, board) is None]
+    open_now = open_issues(repo)
+    hidden = [i for i in open_now if (c := card_of(i, board)) and c["isArchived"]]
+    if hidden:
+        print(f"Open issues with an archived card: {numbers(hidden)}")
+    missing = [i for i in open_now if card_of(i, board) is None]
     if missing:
         print(f"Open issues with no card: {numbers(missing)}")
 

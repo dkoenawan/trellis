@@ -9,9 +9,11 @@
 | **Design** | being designed, or agreed and not yet building |
 | **In progress** | being built |
 | **In review** | waiting as a pull request |
-| **Done** | merged. Its issue is closed |
+| **Done** | merged, and its issue closed |
 
 Nothing moves a card from **Design** onwards yet, because Trellis has no build or deploy skill. Ask Claude to move it.
+
+A closed issue's card moves to **Done** by itself only when the board's `Item closed` workflow is on. Setup says when it is off. Turn it on in the board's settings, under Workflows.
 
 You need the [plugin](install-the-plugin.md), and `gh` on your own machine, signed in with the `project` scope. Add it with `gh auth refresh -s project`.
 
