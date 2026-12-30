@@ -5,7 +5,7 @@ description: Use when the person asks to onboard a named repository to Trellis, 
 
 # Onboard a project
 
-One pull request brings a repository to the Trellis standard and switches the docs check on. The person reviews and merges it. Onboarding happens once and everything later builds on it, so get it right rather than fast. Do the steps in order, and run every command shown.
+One pull request brings a repository to the Trellis standard and switches the docs check on, and the project's board is set up. The person reviews and merges it. Onboarding happens once and everything later builds on it, so get it right rather than fast. Do the steps in order, and run every command shown.
 
 Given with the command, a repository or answers: $ARGUMENTS
 
@@ -29,14 +29,14 @@ The saved file records the asking. Its **last heading** of the form `## Round N`
 
 Take the first that fits:
 
-- **The person merged the onboarding, or asks about blocking merges:** go to step 9.
+- **The person merged the onboarding, or asks about blocking merges:** go to step 10.
 - **The last heading is `## Round N`:** that round is waiting. Switch to `trellis-onboard`. If the person has now answered it, save the answers as step 4 shows, read what step 3 names and go on with step 4. If not, send the round again and wait.
 - **The last heading is `## Answers N`:** switch to `trellis-onboard`, read what step 3 names and go on with step 4.
 - **The last heading is `## Agreed`:** asking is over. Switch to `trellis-onboard` and carry on where the branch stopped, from step 5.
 - **The person pasted earlier rounds and answers:** treat them as the saved file, and go by the same cases.
 - **An open pull request is titled "Onboard to Trellis":** an onboarding is under way. Work from its branch, or merge that branch into the one you were given, and carry on there. Do not open a second one: push your commits to its branch (`git push origin HEAD:BRANCH`). Only if that is refused, open one from your branch and ask the person to close the old one.
 - **A `trellis-onboard` branch is listed and not merged:** an onboarding is under way. Switch to it. Changes on it are yours, so skip the clean-tree rule in step 2, and do not ask again what the person has answered. If it has commits or changes of its own, carry on from there. With neither, and no rounds saved or pasted, nothing is agreed: go to step 3.
-- **`onboarded`:** do not onboard again. Run the check in step 3, tell the person only what has drifted, and stop.
+- **`onboarded`:** do not onboard again. Run the check in step 3 and [set up the board](#8-set-up-the-board), which only adds what is missing. Tell the person only what has drifted and what the board got, and stop.
 - **`not onboarded`, but `trellis.yml` exists:** it belongs to something else. Tell the person and stop.
 
 ## 2. Make room
@@ -133,7 +133,7 @@ Recommend one type, or none of them: why, in this project's own facts; the close
 
 **Each later round** follows from the answers, in the order that printout gives: the type, each part, then limits and trade-offs. Carry on until nothing is open.
 
-**The last round is the summary of what will be written:** the vision, the architecture type, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. End it by asking for a yes. If they say "wrap up" first, send this summary next. Only a yes to the summary is agreement, so send it even when they have already agreed the vision and the parts.
+**The last round is the summary of what will be written and set up:** the vision, the architecture type, every part with its status, the patterns, the goals and how to check them, what it will not do, the constraints, each other answer, what stays `Not agreed yet`, and every line you filled yourself, marked `(proposed)`. Say too that the project's GitHub board, or a new private one, gets any missing column and every open issue. End it by asking for a yes. If they say "wrap up" first, send this summary next. Only a yes to the summary is agreement, so send it even when they have already agreed the vision and the parts.
 
 End every round with: "Answer here. To answer in a new session, start it in this folder with `/trellis:onboard` and your answers."
 
@@ -222,7 +222,11 @@ Its reviewer needs the agreed summary. Give it the path that `git rev-parse --gi
 
 When `document` is done, come back here for step 8.
 
-## 8. Open the pull request
+## 8. Set up the board
+
+The board is where the maintainer sees and steers the work. **Invoke the `trellis:board` skill with the Skill tool** and set up this repository's board. It keeps what a board already holds. Do this after the issues from step 5 exist, so they get cards. If the board cannot be reached, carry on, and say in your reply that it is not set up and what to say on their machine.
+
+## 9. Open the pull request
 
 Run the check as `document` shows, and the project's own tests if it has them, as some test their docs. Then read the whole diff. On a public repository, look for anything private, in the person's answers too.
 
@@ -239,6 +243,7 @@ Open **one** pull request, titled "Onboard to Trellis". Make it a draft if the c
 - What does not fit, where it would go, and its issue if it has one.
 - The questions still open, and what else is left.
 - That `trellis.yml` is new, so read it.
+- Whether the board is set up. On a public repository, without its name, number or link: those go in your reply only.
 
 With no remote, commit on the branch and give this as your reply instead.
 
@@ -250,7 +255,7 @@ rm -f "$(git rev-parse --git-path trellis-onboard.md)"
 
 **Never merge it.**
 
-## 9. After the merge, offer to block
+## 10. After the merge, offer to block
 
 Once the person has merged, ask: should a failed check stop a merge? Say that the rule also stops direct pushes to the default branch, and that open pull requests wait until they are updated. **Only on a yes**, add a rule of its own, which leaves the project's other rules alone. It names the job, `docs`, so if another workflow has a job of that name, rename ours in `trellis.yml` first and require that name:
 
