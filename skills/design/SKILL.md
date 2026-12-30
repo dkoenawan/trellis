@@ -5,7 +5,7 @@ description: 'Use when the person asks to design a feature, such as "design this
 
 # Design a feature
 
-One feature becomes a brief that the maintainer has agreed, saved on its issue, so that what gets built is what they wanted. **Nothing is built here:** write no code, change no file in the project, and open no pull request. Do not move cards on a board.
+One feature becomes a brief that the maintainer has agreed, saved on its issue, so that what gets built is what they wanted. **Nothing is built here:** write no code, change no file in the project, and open no pull request. On the project's board, move only the cards of the issues this design is about.
 
 **Every file of the design goes in this feature's own folder, outside the project.** A downloaded tool goes where [how to draw](../document/references/tools.md) puts it. [Step 2](#2-find-where-it-stands) makes it, and this skill calls it `FOLDER`.
 
@@ -88,6 +88,16 @@ gh api repos/{owner}/{repo} --jq .visibility
 ```
 
 On a public repository, or if you cannot tell, run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"` and go by it, in every issue, comment and brief. Anything private stays on the page, and the brief says that something was left out.
+
+### Its card
+
+**A design runs from its card, so the card is in `Design` before your first question about the design.** Move it once nothing has stopped you. Where you cannot say what problem the feature solves, there is no design yet: ask that, and move nothing. **Invoke the `trellis:board` skill with the Skill tool** to move this issue's card to `Design`, and give the maintainer the card's link.
+
+- **No issue yet:** once there is a problem to put on one, open it as [Save on the issue](#save-on-the-issue) does with no issue, holding the problem in a line. Then move its card.
+- **The card cannot be moved** from this session or from their machine: say so, with what the board skill says to tell them, and stop before any question. Go on without it only when they say to, and then say with each save that the card has not moved.
+- **Every other issue this design opens** gets a card in `Backlog`, and one it closes has its card moved to `Done`.
+
+The card stays in `Design` once both levels are agreed, until building starts.
 
 ## 4. Challenge once, then ask in rounds
 

@@ -9,6 +9,8 @@
 
 Drawn with [bpmn.io](https://bpmn.io).
 
+The feature's card moves to **Design** on the [board](use-the-board.md) when this starts.
+
 You need a project that is [onboarded](onboard-a-project.md) and has its [architecture type](choose-the-architecture.md) settled.
 
 1. In the project's chat, say "design this one", or "design #12" for an issue you already have.

@@ -39,6 +39,7 @@ Not designed yet, so it has no journey or functional requirements. **Also meets:
 | **F1.4** | Switch on the checks | T3, T5 |
 | **F1.5** | Open one pull request | T3, T6 |
 | **F1.6** | Agree the project's [architecture type](../../reference/good-code.md#architecture-types) with the maintainer, and change it only on their yes | T3, T4, T5 |
+| **F1.7** | Set up the project's [board](../../how-to/use-the-board.md), keeping what it holds | T3, T4 |
 
 **Also meets:** N1 to N6. **Patterns:** P1, P4, P5.
 
@@ -71,7 +72,7 @@ Drawn with [bpmn.io](https://bpmn.io).
 | **F2.7** | Deploy the change in the project's own way | T1 |
 | **F2.5** | Show the week's changes on one page. Parked (D25) | T4 |
 
-Talk happens in the Claude Project. The epic, feature, brief and pull request are kept on GitHub. The maintainer starts each feature by hand by saying [design this one](../../how-to/design-a-feature.md), which is not a gate. The design is agreed in two steps, its high level and then what is hard to undo (D42), and together they are gate 1. A card on the board goes to **Ready**, meaning ready to design, then **Design**, and is moved by hand. A scheduled run will pick up the next feature later, once the maintainer is comfortable. One feature at a time per project (D21).
+Talk happens in the Claude Project. The epic, feature, brief and pull request are kept on GitHub. The maintainer starts each feature by hand by saying [design this one](../../how-to/design-a-feature.md), which is not a gate. The design is agreed in two steps, its high level and then what is hard to undo (D42), and together they are gate 1. On the project's [board](../../how-to/use-the-board.md), the maintainer puts a card in **Ready**, meaning ready to design, and Claude moves it to **Design** when the design starts (D48). Build and deploy will move it on, and until they exist the maintainer asks. A scheduled run will pick up the next feature later, once the maintainer is comfortable. One feature at a time per project (D21).
 
 Gate 2 at the pull request, and deploy on merge, are (proposed).
 
