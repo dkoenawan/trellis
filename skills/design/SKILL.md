@@ -5,7 +5,7 @@ description: 'Use when the person asks to design a feature, such as "design this
 
 # Design a feature
 
-One feature becomes a brief that the maintainer has agreed, saved on its issue, so that what gets built is what they wanted. **Nothing is built here:** write no code, change no file in the project, and open no pull request. On the project's board, move only the cards of the issues this design is about.
+One feature becomes a brief that the maintainer has agreed, saved on its issue, so that what gets built is what they wanted. **Nothing is built here:** write no code, change no file in the project, and open no pull request. The last yes hands over to the `trellis:build` skill. On the project's board, move only the cards of the issues this design is about.
 
 **Every file of the design goes in this feature's own folder, outside the project.** A downloaded tool goes where [how to draw](../document/references/tools.md) puts it. [Step 2](#2-find-where-it-stands) makes it, and this skill calls it `FOLDER`. **Stay in the project's folder:** name the design's files by their paths, and never `cd` to them.
 
@@ -23,9 +23,9 @@ grep -qsE "^[ -]*uses: *[\"']?(dkoenawan/trellis/check@|\./check[\"']?[[:space:]
 
 **If it says `not onboarded`, stop here** and do what was asked by the project's own conventions, with nothing from Trellis. If they asked for this skill by name, say in one line that the project is not onboarded.
 
-**Stop too for a bug fix or a small job,** and just do it. A feature is one complete set of things the project must newly do. Fixing what should already work, renaming or rewording is not one.
+**Stop too for a bug fix or a small job.** With an issue, hand it to the `trellis:build` skill with the Skill tool, and with none, just do it. A feature is one complete set of things the project must newly do. Fixing what should already work, renaming or rewording is not one.
 
-**A refactor counts when it changes the architecture,** adding, removing or moving a part, a domain or a boundary, however it is filed. This skill calls it a feature too. Any other refactor is just done.
+**A refactor counts when it changes the architecture,** adding, removing or moving a part, a domain or a boundary, however it is filed. This skill calls it a feature too. Any other refactor is a small job.
 
 ## 2. Find where it stands
 
@@ -61,7 +61,7 @@ Then go by the first of these that fits:
 - **No `## Brief`, or no issue:** start at step 3.
 - **`High level: Not agreed yet`:** the high level is under way. Do step 3, its `--opinions` command too, open the design page and carry on. While `Problem:` ends `(proposed)`, ask that first. A suggested answer on a draft is not a decision.
 - **`High level: Agreed`, `Low level: Not agreed yet`:** do step 3, open the page, and go to [step 9](#9-the-low-level).
-- **Both `Agreed`:** the design is done. Say so. Change it only if they ask: [step 10](#10-a-change-of-mind).
+- **Both `Agreed`:** the design is done. Say so, and that "build #NUMBER" builds it. Change it only if they ask: [step 10](#10-a-change-of-mind).
 
 Earlier rounds pasted into the chat count as answered.
 
@@ -224,7 +224,7 @@ Start a fresh subagent that has not seen your reasoning, with Opus if you can ch
 
 ## 8. Ask for the yes, then save
 
-**Never ask while `Problem:` still ends `(proposed)`.** Take `draft, not reviewed` off that level's state on the page. Then send the link or the file's path, the issue's link, three lines on what it says (the problem, the change and the proof), what is still in dispute, and the question: "Do you agree the high level?" (or the low level, or both). Then stop and wait.
+**Never ask while `Problem:` still ends `(proposed)`.** Take `draft, not reviewed` off that level's state on the page. Then send the link or the file's path, the issue's link, three lines on what it says (the problem, the change and the proof), what is still in dispute, and the question: "Do you agree the high level?" (or the low level, or both). When that yes would finish the design, add "A yes starts the build." Then stop and wait.
 
 **Only a clear yes to that question agrees a level.** An answer to another question, "wrap up", "carry on" or silence does not. **Never write `Agreed` without it.** A change they ask for is made, reviewed as step 7 says, and asked again.
 
@@ -257,7 +257,9 @@ Do these in this order:
 
 ## End
 
-When both levels say `Agreed`, say the design is ready to build, and stop. This skill does not build. If they leave before a page exists, your last message holds the questions and answers so far.
+**When your question gets the yes that makes both levels `Agreed`, save, then start the build at once:** invoke the `trellis:build` skill with the Skill tool for this issue, and ask for no second go. If they say not to build yet, stop, and say that "build #NUMBER" starts it.
+
+If they leave before a page exists, your last message holds the questions and answers so far.
 
 ## Save on the issue
 

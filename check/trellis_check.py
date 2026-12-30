@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a repository's docs against the Trellis documentation standard.
+"""Check a repository's docs against the Trellis documentation standard, and where a pull request goes.
 
 The rules, exceptions and setup are described in docs/reference/docs-check.md.
 """
@@ -31,6 +31,7 @@ RULES = {
     2: "all design files are there",
     3: "no unfinished template text",
     4: "every link leads somewhere",
+    5: "a pull request targets the default branch",
 }
 
 
@@ -420,11 +421,23 @@ def check_type(root, files, names, report):
         report.warn(ARCHITECTURE, "names no architecture type; ask Claude to 'choose the architecture'")
 
 
-def check(root, base=None):
+def check_target(into, default, report):
+    """A pull request into another branch can be merged and never reach the default one."""
+    if into is None:
+        return
+    if not default:
+        raise SetupError("the repository's default branch is not known")
+    if into != default:
+        report.fail(5, "", f"this pull request targets '{into}', not the default branch '{default}'. "
+                    "Change its base, then push a commit")
+
+
+def check(root, base=None, into=None, default=None):
     root = Path(root).resolve()
     if not root.is_dir():
         raise SetupError(f"{root} is not a folder")
     report = Report()
+    check_target(into, default, report)
     files = repo_files(root)
     names = design_files()
     exceptions = load_exceptions(root)
@@ -477,6 +490,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Check docs against the Trellis documentation standard.")
     parser.add_argument("root", nargs="?", default=".", help="the repository to check")
     parser.add_argument("--base", help="commit or branch to compare with, for the drawing warning")
+    parser.add_argument("--into", metavar="BRANCH", help="the branch a pull request targets")
+    parser.add_argument("--default-branch", metavar="BRANCH", help="the repository's default branch, to hold --into to")
     parser.add_argument("--opinions", nargs="?", const="", metavar="TYPE",
                         help="print the opinions for TYPE, or for the type the project's design names, and check nothing")
     args = parser.parse_args(argv)
@@ -484,7 +499,7 @@ def main(argv=None):
         if args.opinions is not None:
             print(opinions(args.root, args.opinions))
             return 0
-        report = check(args.root, args.base)
+        report = check(args.root, args.base, args.into, args.default_branch)
     except SetupError as error:
         print(f"The docs check could not run: {escape(str(error))}", file=sys.stderr)
         return 2

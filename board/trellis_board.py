@@ -22,7 +22,7 @@ COLUMNS = (
     ("Ready", "BLUE", "Ready for Claude to design"),
     ("Design", "PURPLE", "Claude drafts, you review"),
     ("In progress", "YELLOW", "Design agreed, being built"),
-    ("In review", "ORANGE", "Pull request open"),
+    ("In review", "ORANGE", "Waiting for your review"),
     ("Done", "GREEN", "Merged"),
 )
 # A new board arrives with Todo, In Progress and Done. These take the first two over.

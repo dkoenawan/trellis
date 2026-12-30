@@ -1,6 +1,6 @@
 # What good code looks like
 
-**Trellis is opinionated about how a solution is built.** Every project is one of the architecture types below, or none of them, and its type decides which opinions apply. A row marked `Agreed` is the maintainer's choice. A row marked `Proposed` is still to be worked through. A row applies only where a project has that part.
+**Trellis is opinionated about how a solution is built.** Every project is one of the architecture types below, or none of them, and its type decides which opinions apply. A row marked `Agreed` is the maintainer's choice. A row marked `Proposed` is still to be worked through. A row applies only where a project has that part. In a [build](../how-to/build-a-feature.md#what-good-code-is), the agreed brief and the project's own rules come before these opinions.
 
 ## Architecture types
 

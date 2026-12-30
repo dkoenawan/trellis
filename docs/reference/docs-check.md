@@ -1,6 +1,6 @@
 # The docs check
 
-**A script that fails a pull request when a project's docs break the [documentation standard](documentation-standard.md).** It tests the shape of the docs, not whether they are true. A review does that.
+**A script that fails a pull request when a project's docs break the [documentation standard](documentation-standard.md), or when it targets another branch than the default one.** It tests the shape of the docs, not whether they are true. A review does that.
 
 ## What it tests
 
@@ -10,9 +10,12 @@
 | 2. All design files are there | The files the [solution design standard](solution-design-standard.md#the-structure) names | A missing or empty one |
 | 3. No unfinished template text | A real sentence | `Not agreed yet` outside code, in `docs/` or `README.md` |
 | 4. Every link leads somewhere | A file, folder or heading that exists | A missing one, in `docs/`, `README.md` or `CLAUDE.md` |
+| 5. A pull request targets the default branch | One into `main`, when that is the default | One into any other branch, such as another pull request's |
 
 - Rule 1 covers every file under `docs/`, not only pages, apart from hidden ones.
 - Rule 4 does not follow web addresses.
+- Rule 5 has no exceptions, and applies only to a pull request. A push, or a run on your machine without `--into`, is not held to it.
+- After you change a pull request's base, push a commit. GitHub does not run the check again for the change itself.
 - Pages are `.md` files.
 - A line indented as code is still read. Put code examples in fences.
 
@@ -48,7 +51,7 @@ jobs:
 
 A pull request can change its own check, so read any change to `trellis.yml` when you review.
 
-A failed check shows on the pull request. It stops the merge only when a GitHub branch rule requires it, which needs a public repository or a paid plan.
+A failed check shows on the pull request. It stops the merge only when a GitHub branch rule requires it, which needs a public repository or a paid plan. Such a rule on the default branch does not cover a pull request into another branch, so there rule 5 only shows.
 
 ## Exceptions
 
