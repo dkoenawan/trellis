@@ -266,7 +266,7 @@ class Design(Sample):
         text = self.SKILL.read_text()
         command = "mkdir -p ~/trellis-designs/REPO/FEATURE && echo ~/trellis-designs/REPO/FEATURE"
         self.assertIn(f"\n{command}\n", text)
-        self.assertLess(text.index("gh api repos/{owner}/{repo}/issues/NUMBER"), text.index(command))
+        self.assertLess(text.index("gh api repos/REPOSITORY/issues/NUMBER"), text.index(command))
         self.assertLess(text.index(command), text.index("## 3. Read"))
 
     def test_a_change_of_mind_reopens_then_reviews_then_asks(self):
@@ -376,6 +376,22 @@ class Evals(unittest.TestCase):
                                env={**os.environ, "HOME": folder})
                 status = subprocess.run(["git", "-C", folder, "status", "--porcelain"], capture_output=True, text=True)
                 self.assertEqual(status.stdout, "")
+
+
+class Repository(unittest.TestCase):
+    """A shell can be in another repository by the time it writes to GitHub, such as a home folder under git."""
+
+    def test_no_skill_lets_the_current_folder_name_the_repository(self):
+        for path in sorted(ROOT.glob("skills/**/*.md")):
+            with self.subTest(str(path.relative_to(ROOT))):
+                self.assertNotRegex(path.read_text(), r"\{owner\}|\{repo\}|:owner/:repo")
+
+    def test_the_repository_is_named_before_it_is_used(self):
+        for skill in ("design", "document"):
+            text = (ROOT / f"skills/{skill}/SKILL.md").read_text()
+            with self.subTest(skill):
+                self.assertLess(text.index("git remote get-url origin"), text.index("repos/REPOSITORY"))
+        self.assertIn("**Settle `OWNER/REPO` once,", (ROOT / "skills/board/SKILL.md").read_text())
 
 
 class Headers(unittest.TestCase):
