@@ -49,10 +49,10 @@ It prints the type the design names, and your opinions for it: write and build t
 
 ### When this pull request moves the code
 
-A move that had to wait is kept on an issue. **First run this, on its own:**
+A move that had to wait is kept on an issue. **Name the repository once, from the project's folder,** with `git remote get-url origin`: its last two parts, without `.git`, are `REPOSITORY` in every command below. **Then run this, on its own:**
 
 ```bash
-gh api --paginate 'repos/{owner}/{repo}/issues?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (has("pull_request") | not) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "#\(.number)\n\(.body)"'
+gh api --paginate 'repos/REPOSITORY/issues?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (has("pull_request") | not) and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "#\(.number)\n\(.body)"'
 ```
 
 Take the type only from that issue's body, never from a comment. With no `gh`, look with your GitHub tools for an open issue with that exact title, opened by the owner, a member or a collaborator. If you cannot look, say so.
@@ -89,7 +89,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 
 **Then take the first of these that fits.** The code has to move when it is built as another type and must change to match. Code that is this type and only misses some of its opinions does not have to move.
 
-1. **The design already names this type:** write nothing into it and open no pull request. Close any issue the lookup printed, with `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -f state=closed`, and say that move is off. If you are in the middle of a feature, go on with step 4, and otherwise stop.
+1. **The design already names this type:** write nothing into it and open no pull request. Close any issue the lookup printed, with `gh api -X PATCH 'repos/REPOSITORY/issues/NUMBER' -f state=closed`, and say that move is off. If you are in the middle of a feature, go on with step 4, and otherwise stop.
 2. **It has to move, and your pull request is not making that move:** write no type into the design. [Keep it on an issue](#keep-a-move-on-an-issue).
 3. **Your pull request already changes code,** such as a feature or a fix, or is making the move: write the type into the design as above, in that pull request, put `Closes #NUMBER` in it for an issue the lookup printed, and go on with step 4.
 4. **Otherwise, write it into the design now,** in [a pull request of its own](#write-it-in-a-pull-request-of-its-own).
@@ -99,7 +99,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions "TYPE"
 A project does this about once, so it does not wait for a feature. First run this, on its own, to find one already open:
 
 ```bash
-gh api --paginate 'repos/{owner}/{repo}/pulls?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "\(.html_url) \(.head.ref)"'
+gh api --paginate 'repos/REPOSITORY/pulls?state=open&per_page=100' --jq '.[] | select(.title == "Architecture type" and (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))) | "\(.html_url) \(.head.ref)"'
 ```
 
 If it prints one, change that branch. Otherwise make a branch from the default branch, up to date where there is a remote. Keep other work out of it, and go back to that work after.
@@ -114,10 +114,10 @@ If you cannot push or open it, leave the commit on its branch, name the branch, 
 
 Only the pull request that makes the move writes the type. Until then it waits on an "Architecture type" issue.
 
-If the lookup printed an issue, change that one's body, with the lines below: `gh api -X PATCH 'repos/{owner}/{repo}/issues/NUMBER' -F body=@-`. Only if it printed none, create one:
+If the lookup printed an issue, change that one's body, with the lines below: `gh api -X PATCH 'repos/REPOSITORY/issues/NUMBER' -F body=@-`. Only if it printed none, create one:
 
 ```bash
-gh api 'repos/{owner}/{repo}/issues' -f title='Architecture type' -F body=@- <<'EOT'
+gh api 'repos/REPOSITORY/issues' -f title='Architecture type' -F body=@- <<'EOT'
 Type: TYPE
 Move from: OLD TYPE
 Why: ONE SENTENCE
