@@ -50,6 +50,11 @@ def gh(args, body=None):
         raise NotReached("GitHub did not answer") from None
 
 
+def first_sentence(said):
+    """What went wrong, without the advice that can follow it."""
+    return re.split(r"(?<=\w)[.;] ", said.splitlines()[0].removeprefix("gh: "))[0][:200]
+
+
 def graphql(query, missing=None, **variables):
     """`missing` says what to tell the person when GitHub says there is no such thing."""
     done = gh(["api", "graphql", "--input", "-"], json.dumps({"query": query, "variables": variables}))
@@ -62,7 +67,7 @@ def graphql(query, missing=None, **variables):
         raise Stop(missing)
     if done.returncode or errors or not answer.get("data"):
         said = errors[0]["message"] if errors else done.stderr.strip() or done.stdout.strip() or "gh said nothing"
-        raise NotReached(said.splitlines()[0])
+        raise NotReached(first_sentence(said))
     return answer["data"]
 
 

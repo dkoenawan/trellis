@@ -348,7 +348,9 @@ class NotReached(unittest.TestCase):
         refused = """echo '{"data":null,"errors":[{"message":"Resource not accessible by integration"}]}'; exit 1"""
         for gh, why in ((None, "gh is not installed here"), (refused, "Resource not accessible by integration"),
                         ("echo 'gh: run gh auth login' >&2; exit 4", "run gh auth login"),
-                        ("echo 'HTTP 403: blocked'; exit 1", "HTTP 403: blocked")):
+                        ("echo 'HTTP 403: blocked'; exit 1", "HTTP 403: blocked"),
+                        ("echo 'gh: GraphQL is not available here; use the REST API (HTTP 403)' >&2; exit 1",
+                         "BOARD NOT REACHED: GraphQL is not available here\n")):
             with self.subTest(why):
                 done = self.run_with(gh)
                 self.assertEqual(done.returncode, 3, done.stderr)
