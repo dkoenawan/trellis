@@ -5,7 +5,7 @@ description: 'Use when the person says "build #12", "build this one" or "fix #12
 
 # Build a feature
 
-Turn one agreed feature or fix into a proven pull request into the default branch. **Never merge or deploy.**
+Turn one agreed feature or fix into a proven pull request. **Never merge or deploy.**
 
 Given with the command: $ARGUMENTS
 
@@ -71,7 +71,7 @@ For this issue's pull request, read its body (`gh api repos/REPOSITORY/pulls/PUL
 
 ## 5. Build
 
-Read the issue, README, `CLAUDE.md`, `docs/explanation/solution-design/` and the code involved. Run each on its own:
+Read the issue, README, `CLAUDE.md`, `docs/explanation/solution-design/` and the code involved. Run each alone:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
@@ -124,7 +124,7 @@ Run `git fetch origin && git merge origin/MAIN`: GitHub checks no conflicted pul
 - **A broken rule** from 1 to 3 is fixed, and **a judgement** fixed or listed with why not.
 - Write the findings, your fixes and the commit it read under `## Review` in the body.
 
-**One review for each build,** plus one of any later fix that changes behaviour. With no subagent tool, review it yourself and say so.
+**A fix after the review that changes behaviour, for its findings too,** goes to a fresh subagent, once. Nothing else gets a second review. No subagent tool? Review it yourself and say so.
 
 ## 7. Run it for real
 
