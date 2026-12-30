@@ -2,7 +2,7 @@
 
 An opinionated standard, with skills that guide Claude and guardrails that hold a project to it, for a one-person team.
 
-> **Status:** being rebuilt from scratch. There is a docs check and three skills: `onboard` and `document`, tried on three real projects, and `design`, not yet tried on one.
+> **Status:** being rebuilt from scratch. There is a docs check and four skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, and `board`, which sets up and moves a project's GitHub board.
 
 ## North Star
 
@@ -22,6 +22,7 @@ The principles behind it, and what each one rules out, are in [principles and pa
 | How do I bring a project to the standard? | [Onboard a project](docs/how-to/onboard-a-project.md) |
 | How is a project's architecture chosen? | [Choose a project's architecture](docs/how-to/choose-the-architecture.md) |
 | How is a feature designed? | [Design a feature](docs/how-to/design-a-feature.md) |
+| Where do I see and steer a project's work? | [Use the project's board](docs/how-to/use-the-board.md) |
 
 ## Credits
 

@@ -27,7 +27,9 @@ What is wrong or undecided now.
 - Only Trellis runs the check (T5) so far, so other projects can drift.
 - The guards are missing until T6 is carried over, so merges and privacy rely on the rule alone.
 - On a private repository without a paid plan, a failed check does not stop a merge (C4).
-- Cloud threads cannot reach the board, and nothing starts Claude when a card moves, so work starts by hand (D19).
+- Cloud threads cannot reach the board, so from one a card moves only when the maintainer's machine can be reached (D48).
+- Nothing starts Claude when a card moves, so work starts by hand (D19).
+- Nothing moves a card past Design until there are build and deploy skills.
 - The way to review is not written down yet, and [good code](../../reference/good-code.md) is only part agreed.
 - Where the parked weekly page (F2.5) would live is undecided. It cannot be public.
 - Nothing builds from a brief yet, so only the design skill reads its approval lines.
@@ -41,4 +43,5 @@ What Trellis needs from others.
 
 - Claude Code, Claude Projects and the Claude models, to do, run and remember the work (T1, T8, T9).
 - The maintainers of the borrowed skills (T2).
-- GitHub, to hold issues and pull requests (T3).
+- GitHub, to hold issues, pull requests and boards (T3).
+- `gh` on the maintainer's machine, signed in with the `project` scope, for board work (T3).
