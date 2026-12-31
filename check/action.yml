@@ -1,5 +1,5 @@
 name: Trellis docs check
-description: Fail a pull request that breaks the Trellis documentation standard.
+description: Fail a pull request that breaks the Trellis documentation standard or targets another branch than the default one.
 inputs:
   exceptions:
     description: >-
@@ -13,5 +13,8 @@ runs:
       env:
         # On a pull request, HEAD is the merge commit, so its first parent is the branch it merges into.
         BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        # Empty outside a pull request, so a push is not held to a target.
+        INTO: ${{ github.event_name == 'pull_request' && github.base_ref || '' }}
+        DEFAULT: ${{ github.event.repository.default_branch }}
         TRELLIS_EXCEPTIONS: ${{ inputs.exceptions }}
-      run: python3 "$GITHUB_ACTION_PATH/trellis_check.py" "$GITHUB_WORKSPACE" ${BASE:+--base "$BASE"}
+      run: python3 "$GITHUB_ACTION_PATH/trellis_check.py" "$GITHUB_WORKSPACE" ${BASE:+--base "$BASE"} ${INTO:+--into "$INTO" --default-branch "$DEFAULT"}

@@ -28,9 +28,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## grilling, by Matt Pocock
+## grilling, tdd and code-review, by Matt Pocock
 
-`skills/onboard/references/grilling.md` holds a full copy of [`skills/productivity/grilling`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling), under this licence:
+`skills/onboard/references/grilling.md` holds a full copy of [`skills/productivity/grilling`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/productivity/grilling). `skills/build/references/general-list.md` is a shortened and changed copy of parts of [`skills/engineering/tdd`](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581/skills/engineering/tdd) and [`skills/engineering/code-review`](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581/skills/engineering/code-review). All are under this licence:
 
 ```
 MIT License

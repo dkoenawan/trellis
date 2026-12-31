@@ -153,6 +153,52 @@ class Rules(Sample):
         self.assertEqual(self.failed(), [])
 
 
+class TargetBranch(Sample):
+    """Rule 5: a pull request targets the default branch."""
+
+    def run_main(self, *args):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = trellis_check.main([str(self.root), *args])
+        return code, out.getvalue()
+
+    def test_the_default_branch_passes_and_another_one_fails(self):
+        self.assertEqual(self.run_main("--into", "trunk", "--default-branch", "trunk")[0], 0)
+        code, said = self.run_main("--into", "build/1-thing", "--default-branch", "main")
+        self.assertEqual(code, 1)
+        self.assertIn("rule 5, a pull request targets the default branch: this pull request targets 'build/1-thing', "
+                      "not the default branch 'main'", said)
+
+    def test_a_push_or_a_local_run_has_no_target_to_test(self):
+        self.assertEqual(self.run_main()[0], 0)
+        self.assertEqual(self.run_main("--default-branch", "main")[0], 0)
+
+    def test_a_target_with_no_known_default_cannot_be_judged(self):
+        self.assertEqual(self.run_main("--into", "main")[0], 2)
+        self.assertEqual(self.run_main("--into", "main", "--default-branch", "")[0], 2)
+
+    def test_the_annotation_has_no_file_to_point_at(self):
+        with mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "true"}):
+            said = self.run_main("--into", "other", "--default-branch", "main")[1]
+        self.assertIn("::error ::rule 5, ", said)
+
+    def action(self, into, default):
+        """The command the action runs, with GitHub's expressions already filled in."""
+        text = (ROOT / "check/action.yml").read_text()
+        command = re.search(r"^ +run: (.*)$", text, re.M).group(1)
+        env = {**os.environ, "GITHUB_ACTION_PATH": str(ROOT / "check"), "GITHUB_WORKSPACE": str(self.root),
+               "BASE": "", "INTO": into, "DEFAULT": default}
+        return subprocess.run(["bash", "-c", command], env=env, capture_output=True, text=True)
+
+    def test_the_action_passes_the_target_on_a_pull_request_only(self):
+        self.assertEqual(self.action("main", "main").returncode, 0)
+        self.assertEqual(self.action("", "main").returncode, 0)
+        self.assertEqual(self.action("feat; echo hi", "main").returncode, 1)
+        text = (ROOT / "check/action.yml").read_text()
+        self.assertIn("INTO: ${{ github.event_name == 'pull_request' && github.base_ref || '' }}", text)
+        self.assertIn("DEFAULT: ${{ github.event.repository.default_branch }}", text)
+
+
 class Exceptions(Sample):
     def test_an_exception_skips_rules_1_and_4_only(self):
         self.write({"docs/sessions/a.md": "[x](gone.md)\n\nNot agreed yet\n"})

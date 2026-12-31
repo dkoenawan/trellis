@@ -14,8 +14,8 @@ Given with the command: $ARGUMENTS
 | **Backlog** | not picked up yet | Setting up the board, for each open issue |
 | **Ready** | ready for Claude to design | The maintainer |
 | **Design** | being designed, or agreed and not yet building | The `design` skill, when a design starts |
-| **In progress** | being built | Whoever starts building |
-| **In review** | waiting as a pull request | Whoever opens the pull request |
+| **In progress** | being built, also after the maintainer sends it back | The `build` skill, before it starts or changes anything |
+| **In review** | waiting for the maintainer to review its pull request | The `build` skill, just before it marks the pull request ready |
 | **Done** | merged, or closed | The board itself, when its `Item closed` workflow is on. Otherwise whoever closes the issue |
 
 Moving a card to **Done** closes its issue on most boards, so move one there only when the maintainer says so.

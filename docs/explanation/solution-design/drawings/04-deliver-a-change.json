@@ -12,10 +12,11 @@
     {"id": "design", "lane": "claude", "col": 3, "kind": "task", "label": "Design it, and argue against it"},
     {"id": "agree", "lane": "maintainer", "col": 4, "kind": "question", "label": "Agree the design?"},
     {"id": "save", "lane": "claude", "col": 5, "kind": "task", "label": "Save the brief on the issue"},
-    {"id": "build", "lane": "claude", "col": 6, "kind": "task", "label": "Build and test"},
-    {"id": "pr", "lane": "claude", "col": 7, "kind": "task", "label": "Open a pull request"},
-    {"id": "merge", "lane": "maintainer", "col": 8, "kind": "question", "label": "Merge it?"},
-    {"id": "deploy", "lane": "claude", "col": 9, "kind": "end", "label": "Deploy (proposed)"}
+    {"id": "build", "lane": "claude", "col": 6, "kind": "task", "label": "Build test-first"},
+    {"id": "prove", "lane": "claude", "col": 7, "kind": "task", "label": "Argue against it, run it for real"},
+    {"id": "pr", "lane": "claude", "col": 8, "kind": "task", "label": "Pull request to review"},
+    {"id": "merge", "lane": "maintainer", "col": 9, "kind": "question", "label": "Merge it?"},
+    {"id": "deploy", "lane": "claude", "col": 10, "kind": "end", "label": "Deploy (proposed)"}
   ],
   "flows": [
     ["start", "ask"],
@@ -25,7 +26,8 @@
     ["agree", "design", "No"],
     ["agree", "save", "Yes"],
     ["save", "build"],
-    ["build", "pr"],
+    ["build", "prove"],
+    ["prove", "pr"],
     ["pr", "merge"],
     ["merge", "build", "No"],
     ["merge", "deploy", "Yes"]

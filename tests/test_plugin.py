@@ -311,6 +311,106 @@ class Design(Sample):
                 self.assertIn("**Low level,**", printed)
 
 
+class Build(unittest.TestCase):
+    """The build skill keeps the agreed steps and stays short."""
+
+    SKILL = ROOT / "skills/build/SKILL.md"
+    LIST = ROOT / "skills/build/references/general-list.md"
+
+    def step(self, number):
+        return self.SKILL.read_text().split(f"\n## {number}. ")[1].split("\n## ")[0]
+
+    def test_it_stays_under_its_word_limit_without_the_copied_list(self):
+        self.assertLess(len(self.SKILL.read_text().split()), 1500)
+
+    def test_it_asks_the_same_question_about_being_onboarded_as_document(self):
+        line = re.compile(r"^grep -qsE .*$", re.M)
+        self.assertEqual(line.search(self.SKILL.read_text()).group(0),
+                         line.search((ROOT / "skills/document/SKILL.md").read_text()).group(0))
+
+    def test_the_files_it_names_are_there(self):
+        text = self.SKILL.read_text()
+        named = re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", text)
+        self.assertIn("skills/build/references/general-list.md", named)
+        for name in named:
+            self.assertTrue((ROOT / name).is_file(), name)
+
+    def test_the_general_list_keeps_the_twelve_smells_and_its_credit(self):
+        text = self.LIST.read_text()
+        smells = text.split("## Code smells")[1]
+        self.assertEqual(len(re.findall(r"^\| \*\*", smells, re.M)), 12)
+        self.assertIn("by Matt Pocock", text)
+        self.assertIn("general-list.md", (ROOT / "THIRD_PARTY_NOTICES.md").read_text())
+
+    def test_the_card_moves_before_any_branch_and_the_mark_after_it(self):
+        text = self.SKILL.read_text()
+        self.assertLess(text.index("**No card, no build:**"), text.index("git switch --no-track -c BRANCH origin/MAIN"))
+        hand_over = self.step(8)
+        self.assertLess(hand_over.index("**In review**"), hand_over.index("gh pr ready PULL"))
+        self.assertIn("Finished, waiting only for its card", hand_over)
+
+    def test_the_review_comes_before_the_run_that_proves_it(self):
+        text = self.SKILL.read_text()
+        self.assertLess(text.index("## 6. Argue against it"), text.index("## 7. Run it for real"))
+
+    def test_privacy_is_read_before_a_push_to_a_public_repository(self):
+        self.assertIn("Before every push and every write to GitHub", self.step(5))
+        self.assertIn('cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"', self.step(5))
+
+    def test_only_the_repositorys_own_build_and_fix_branches_count(self):
+        command = re.search(r"^gh api --paginate \S*pulls\S* --jq '(.*)'$", self.SKILL.read_text(), re.M).group(1)
+        def pull(ref, repo="Acme/App", state="open", merged=None, draft=False, into="main"):
+            return {"head": {"ref": ref, "repo": repo and {"full_name": repo}}, "base": {"ref": into}, "state": state,
+                    "merged_at": merged, "draft": draft, "html_url": "u"}
+        pulls = [pull("build/1-a", draft=True), pull("fix/2-b"),
+                 pull("build/3-c", state="closed", merged="2026-01-01", into="build/1-a"),
+                 pull("build/4-d", state="closed"), pull("build/5-fork", repo="stranger/app"),
+                 pull("build/6-gone", repo=None), pull("build/design-skill"), pull("feat/7-x")]
+        done = subprocess.run(["jq", "-r", command.replace("REPOSITORY", "acme/app")], input=json.dumps(pulls),
+                              capture_output=True, text=True)
+        # A merge into another pull request's branch shows where it went.
+        self.assertEqual(done.stdout.splitlines(), ["build/1-a into main: draft u", "fix/2-b into main: ready u",
+                                                    "build/3-c into build/1-a: merged u",
+                                                    "build/4-d into main: closed u"], done.stderr)
+
+    def test_only_a_writers_comment_sends_it_back_with_its_line_and_date(self):
+        command = re.search(r"--jq '(\.\[\] \| select\(\.author_association.*?)'; done$", self.SKILL.read_text(), re.M).group(1)
+
+        def said(who, **more):
+            return {"author_association": who, "body": who, "created_at": "2026-01-01T00:00:00Z", **more}
+
+        comments = [said("OWNER", path="src/a.py", line=None, original_line=7), said("MEMBER", state="APPROVED", submitted_at="d"),
+                    said("COLLABORATOR"), said("NONE"), said("CONTRIBUTOR")]
+        done = subprocess.run(["jq", "-r", command], input=json.dumps(comments), capture_output=True, text=True)
+        self.assertEqual([line.split() for line in done.stdout.splitlines()],
+                         [["2026-01-01T00:00:00Z", "src/a.py", "7", "OWNER"], ["d", "APPROVED", "MEMBER"],
+                          ["2026-01-01T00:00:00Z", "COLLABORATOR"]], done.stderr)
+
+    def test_the_first_push_cannot_land_on_the_default_branch(self):
+        """A branch made from origin/main tracks it, and a plain push could then go there."""
+        command = re.search(r"^git fetch origin && git switch --no-track -c BRANCH origin/MAIN$", self.SKILL.read_text(), re.M)
+        with tempfile.TemporaryDirectory() as folder:
+            def git(*args, at="work"):
+                return subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@example.com", "-c",
+                                       "commit.gpgsign=false", "-c", "init.defaultBranch=main", "-c",
+                                       "push.default=upstream", *args], cwd=Path(folder) / at, capture_output=True, text=True)
+
+            git("init", "-q", "--bare", "origin.git", at=".")
+            git("clone", "-q", "origin.git", "work", at=".")
+            git("commit", "-q", "--allow-empty", "-m", "start")
+            git("push", "-q", "origin", "HEAD:main")
+            line = command.group(0).replace("BRANCH", "build/1-a").replace("MAIN", "main")
+            self.assertEqual(subprocess.run(["bash", "-c", line], cwd=Path(folder) / "work", capture_output=True).returncode, 0)
+            self.assertNotEqual(git("rev-parse", "--abbrev-ref", "build/1-a@{upstream}").returncode, 0)
+        self.assertIn("`git push -u origin BRANCH`", self.SKILL.read_text())
+
+    def test_design_hands_over_to_it(self):
+        design = (ROOT / "skills/design/SKILL.md").read_text()
+        self.assertIn("A yes starts the build.", design.split("## 8. Ask for the yes")[1].split("\n## ")[0])
+        self.assertIn("`trellis:build`", design.split("\n## End")[1].split("\n## ")[0])
+        self.assertNotIn("This skill does not build", design)
+
+
 @unittest.skipUnless(shutil.which("node"), "needs Node")
 class Processes(unittest.TestCase):
     """The BPMN script's checks, with nothing downloaded and no browser: `true` stands in for Chrome."""

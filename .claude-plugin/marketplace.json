@@ -6,7 +6,7 @@
     {
       "name": "trellis",
       "source": "./",
-      "description": "Skills that onboard a project, design its features and write its docs to the Trellis standard."
+      "description": "Skills that onboard a project, design and build its features and write its docs to the Trellis standard."
     }
   ]
 }

@@ -4,4 +4,5 @@
 - [Onboard a project](onboard-a-project.md)
 - [Choose a project's architecture](choose-the-architecture.md)
 - [Design a feature](design-a-feature.md)
+- [Build a feature](build-a-feature.md)
 - [Use the project's board](use-the-board.md)
