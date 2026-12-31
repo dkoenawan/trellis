@@ -10,6 +10,10 @@ An opinionated standard, with skills that guide Claude and guardrails that hold 
 
 The principles behind it, and what each one rules out, are in [principles and patterns](docs/explanation/solution-design/03-principles-and-patterns.md).
 
+## See it work
+
+The `build` skill has a [showcase](https://github.com/dkoenawan/trellis-build-proof): a made-up app, not a real product, where Claude also staged the brief and the review comment. It shows a brief and the pull request it became, with output before and after, a send-back, a bug fix, and the times Claude refused to build.
+
 ## Read next
 
 | Question | Page |
