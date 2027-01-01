@@ -2,13 +2,17 @@
 
 An opinionated standard, with skills that guide Claude and guardrails that hold a project to it, for a one-person team.
 
-> **Status:** being rebuilt from scratch. There is a docs check and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on a throwaway project.
+> **Status:** being rebuilt from scratch. There is a docs check and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on [a made-up project](#see-it-work).
 
 ## North Star
 
 **One person ships like a well-run team.** You spend about an hour a week deciding and reviewing. Claude does the work in between, to your standard.
 
 The principles behind it, and what each one rules out, are in [principles and patterns](docs/explanation/solution-design/03-principles-and-patterns.md).
+
+## See it work
+
+The `build` skill has a [showcase](https://github.com/dkoenawan/trellis-build-proof): a made-up app, not a real product, where Claude also staged the brief and the review comment. It shows a brief and the pull request it became, with output before and after, a send-back, a bug fix, and the times Claude refused to build.
 
 ## Read next
 
