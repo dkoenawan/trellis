@@ -6,7 +6,7 @@ You need a project that is [onboarded](onboard-a-project.md) and has a [board](u
 
 1. **For a feature,** [design it](design-a-feature.md). Your yes to the low level starts the build. To start or carry on one later, say "build #12" or "build this one".
 2. **For a bug or a small job,** write on its issue what should change, then say "fix #12". It needs no brief. One with no issue is just done.
-3. Claude moves the card to **In progress**, builds test-first with the docs, has a fresh Claude argue against the change, then runs the final version with made-up data.
+3. Claude moves the card to **In progress**, builds test-first with the docs, has a fresh Claude argue against the change, then runs the final version with made-up data. It stops what it started for that run.
 4. Review the pull request. Its body holds the proof, as real output, and what the review found. The card is in **In review**.
 5. **Merge it,** or say what to change. The card goes back to **In progress**, the same pull request is changed and the proof is run again. On GitHub, only comments from someone with access count.
 
