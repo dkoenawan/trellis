@@ -353,6 +353,13 @@ class Build(unittest.TestCase):
         text = self.SKILL.read_text()
         self.assertLess(text.index("## 6. Argue against it"), text.index("## 7. Run it for real"))
 
+    def test_what_the_run_or_the_review_starts_is_stopped(self):
+        run = self.step(7)
+        self.assertIn("**Stop what you started,** pass or fail", run)
+        self.assertIn("nothing else", run)
+        self.assertIn("port is free", run)
+        self.assertIn("stop what you start", self.step(6))
+
     def test_privacy_is_read_before_a_push_to_a_public_repository(self):
         self.assertIn("Before every push and every write to GitHub", self.step(5))
         self.assertIn('cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"', self.step(5))

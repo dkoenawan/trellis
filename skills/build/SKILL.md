@@ -21,7 +21,7 @@ grep -qsE "^[ -]*uses: *[\"']?(dkoenawan/trellis/check@|\./check[\"']?[[:space:]
 
 ## 2. Is there something to build?
 
-`REPOSITORY` is the owner and name from `git remote get-url origin`, unless an issue link names it. `NUMBER` is the issue. Not sure? Ask.
+`REPOSITORY` is `git remote get-url origin`'s owner and name, unless an issue link names it. `NUMBER` is the issue. Not sure? Ask.
 
 ```bash
 gh api repos/REPOSITORY/issues/NUMBER --jq '(if .pull_request then "THIS IS A PULL REQUEST" else empty end), .author_association, .state, .title, .body'
@@ -38,10 +38,10 @@ gh api repos/REPOSITORY --jq '.default_branch, .visibility'
 - **No `OWNER`, `MEMBER` or `COLLABORATOR` opened the issue.** Build only from an open one of theirs that links to it.
 - **The issue is closed.**
 - **It is public, with no yes to build before the privacy guard** in `08-decisions.md` or from the maintainer. Ask, and add their yes there.
-- **Its `## Brief` has a level that does not read `Agreed`.** Name it. `trellis:design` settles it.
+- **Its `## Brief` has a level not `Agreed`.** Name it. `trellis:design` settles it.
 - **It needs a design and has none:** a feature, one complete set of things the project must newly do, or a refactor that changes the architecture. Use `trellis:design`.
 
-Anything else is a **fix**, a bug or small job, with no brief. If its issue does not say what should change, ask.
+Anything else is a **fix**, a bug or small job, with no brief. If its issue does not say what to change, ask.
 
 ## 3. Find where it stands
 
@@ -62,7 +62,7 @@ For this issue's pull request, read its body (`gh api repos/REPOSITORY/pulls/PUL
 - **It says `Finished, waiting only for its card`:** [hand over](#8-hand-over).
 - **Ready:** it waits for their review.
 - **This issue has a branch:** `git fetch origin && git switch BRANCH && git pull --ff-only origin BRANCH`, in its worktree if it has one. With no `## Review`, go on at [step 4](#4-move-the-card-first); with no `## Proof` for the last commit, at [step 7](#7-run-it-for-real); else [step 8](#8-hand-over).
-- **You would build a feature, and another issue's `build/NUMBER-` branch has no merged or closed pull request:** one feature is built at a time. Name it, and stop until it is merged or closed. Fixes neither block nor wait.
+- **You would build a feature, and another issue's `build/NUMBER-` branch has no merged or closed pull request:** one feature is built at a time. Name it and stop. Fixes neither block nor wait.
 - **It needs unmerged work:** wait. Never stack pull requests.
 
 ## 4. Move the card first
@@ -71,7 +71,7 @@ For this issue's pull request, read its body (`gh api repos/REPOSITORY/pulls/PUL
 
 ## 5. Build
 
-Read the issue, README, `CLAUDE.md`, `docs/explanation/solution-design/` and the code involved. Run each alone:
+Read the issue, README, `CLAUDE.md`, `docs/explanation/solution-design/` and the code. Run each alone:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
@@ -81,7 +81,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
 cat "${CLAUDE_PLUGIN_ROOT}/skills/build/references/general-list.md"
 ```
 
-**What good code is.** When two of these disagree, the earlier wins:
+**What good code is.** The earlier wins:
 
 1. The agreed brief.
 2. The project's tools and written rules: linters, tests, `CLAUDE.md`, design files and pages on how work is written.
@@ -119,10 +119,10 @@ git fetch origin && git switch --no-track -c BRANCH origin/MAIN
 
 Run `git fetch origin && git merge origin/MAIN`: GitHub checks no conflicted pull request. Then start a fresh subagent, with Opus if you can choose. Give it the folder, `git diff --merge-base origin/MAIN`, the issue's text, the `--opinions` output, the general list and the project's rules:
 
-> Argue against this change. Do not praise, and change no file. Report two lists, apart. **Against the brief:** what is missing, wrong or not asked for. **Against the standards:** the line each finding breaks, in the project's rules, its type's `Agreed` opinions or the general list, and which. Check changed pages against the code. Run the code and tests to break it.
+> Argue against this change. Do not praise, change no file and stop what you start. Report two lists, apart. **Against the brief:** what is missing, wrong or not asked for. **Against the standards:** the line each finding breaks, in the project's rules, its type's `Agreed` opinions or the general list, and which. Check changed pages against the code. Run the code and tests to break it.
 
 - **A broken rule** from 1 to 3 is fixed, and **a judgement** fixed or listed with why not.
-- Write the findings, your fixes and the commit it read under `## Review` in the body.
+- Write findings, fixes and the commit read under `## Review` in the body.
 
 **A fix after the review that changes behaviour, for its findings too,** goes to a fresh subagent, once. Nothing else gets a second review. No subagent tool? Review it yourself and say so.
 
@@ -130,9 +130,11 @@ Run `git fetch origin && git merge origin/MAIN`: GitHub checks no conflicted pul
 
 **After the review's fixes, on the last commit,** run the whole test suite, then use the change as a person would, with made-up data, for the output the brief's `Proof` names. A fix's proof is one command or screen, on `MAIN` and on the branch.
 
-Put it, as it printed, under `## Proof` in the body, with the commit. A screenshot goes on a private page or in the chat. A later commit means running both again.
+**Stop what you started,** pass or fail, and nothing else. A server can outlive `npm start`: check its port is free.
 
-**Cannot be run or finished?** Leave a draft that says what is left, and stop.
+Put it, as printed, under `## Proof` in the body, with the commit. A screenshot goes on a private page or in the chat. A later commit means running both again.
+
+**Cannot be run or finished?** Leave a draft saying what is left, and stop.
 
 ## 8. Hand over
 
@@ -140,7 +142,7 @@ The body holds `Closes #NUMBER`, what a person can now do, proof, review and ope
 
 **Its checks must pass:** `gh pr checks PULL --repo REPOSITORY --watch`. None reported is not a pass: run it again, and look for a conflict.
 
-**Card and ready mark go together:** move the card to **In review** with `trellis:board`, and only then run:
+**Card and ready mark go together:** `trellis:board` moves it to **In review**, and only then:
 
 ```bash
 gh pr ready PULL --repo REPOSITORY
