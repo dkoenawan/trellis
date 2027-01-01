@@ -2,7 +2,7 @@
 
 An opinionated standard, with skills that guide Claude and guardrails that hold a project to it, for a one-person team.
 
-> **Status:** being rebuilt from scratch. There is a docs check and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on a throwaway project.
+> **Status:** being rebuilt from scratch. There is a docs check and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on [a made-up project](#see-it-work).
 
 ## North Star
 
