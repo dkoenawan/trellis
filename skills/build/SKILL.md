@@ -130,7 +130,7 @@ Run `git fetch origin && git merge origin/MAIN`: a conflict stops checks. Then g
 
 **After the review's fixes, on the last commit,** run the whole test suite, then use the change as a person would, with made-up data, for the output the brief's `Proof` names. A fix's proof is one command or screen, on `MAIN` and on the branch.
 
-**Stop what you started,** even on giving up, and nothing else. Each port is free before a run and after it: servers outlive `npm start`.
+**Stop what you started,** even when cut short, and nothing else. Use a free port, and see it free again after: servers outlive `npm start`.
 
 Put it, as printed, under `## Proof` in the body, with the commit. A screenshot goes on a private page or in the chat. A later commit means running both again.
 
