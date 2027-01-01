@@ -71,7 +71,7 @@ For this issue's pull request, read its body (`gh api repos/REPOSITORY/pulls/PUL
 
 ## 5. Build
 
-Read the issue, README, `CLAUDE.md`, `docs/explanation/solution-design/` and the code. Run each alone:
+Read the issue, README, `CLAUDE.md`, `docs/explanation/solution-design/` and the code involved. Run each alone:
 
 ```bash
 python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
@@ -81,7 +81,7 @@ python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --opinions
 cat "${CLAUDE_PLUGIN_ROOT}/skills/build/references/general-list.md"
 ```
 
-**What good code is.** The earlier wins:
+**What good code is.** When they disagree, the earlier wins:
 
 1. The agreed brief.
 2. The project's tools and written rules: linters, tests, `CLAUDE.md`, design files and pages on how work is written.
@@ -111,13 +111,13 @@ git fetch origin && git switch --no-track -c BRANCH origin/MAIN
   python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --base origin/MAIN
   ```
 
-**On a public repository, or if you cannot tell,** run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"`. **Before every push and every write to GitHub,** read what goes out against it, commit emails and output too, and replace private paths and names.
+**Unless the repository is private,** run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"`. **Before every push and every write to GitHub,** read what goes out against it, commit emails and output too, and replace private paths and names.
 
 **Cannot be built as agreed?** Stop and ask. `trellis:design` reopens the wrong level.
 
 ## 6. Argue against it
 
-Run `git fetch origin && git merge origin/MAIN`: GitHub checks no conflicted pull request. Then start a fresh subagent, with Opus if you can choose. Give it the folder, `git diff --merge-base origin/MAIN`, the issue's text, the `--opinions` output, the general list and the project's rules:
+Run `git fetch origin && git merge origin/MAIN`: a conflict stops checks. Then give a fresh subagent (Opus if you can) the folder, `git diff --merge-base origin/MAIN`, the issue's text, the `--opinions` output, the general list and the project's rules:
 
 > Argue against this change. Do not praise, change no file and stop what you start. Report two lists, apart. **Against the brief:** what is missing, wrong or not asked for. **Against the standards:** the line each finding breaks, in the project's rules, its type's `Agreed` opinions or the general list, and which. Check changed pages against the code. Run the code and tests to break it.
 
@@ -130,7 +130,7 @@ Run `git fetch origin && git merge origin/MAIN`: GitHub checks no conflicted pul
 
 **After the review's fixes, on the last commit,** run the whole test suite, then use the change as a person would, with made-up data, for the output the brief's `Proof` names. A fix's proof is one command or screen, on `MAIN` and on the branch.
 
-**Stop what you started,** pass or fail, and nothing else. A server can outlive `npm start`: check its port is free.
+**Stop what you started,** even on giving up, and nothing else. Each port is free before a run and after it: servers outlive `npm start`.
 
 Put it, as printed, under `## Proof` in the body, with the commit. A screenshot goes on a private page or in the chat. A later commit means running both again.
 
@@ -142,7 +142,7 @@ The body holds `Closes #NUMBER`, what a person can now do, proof, review and ope
 
 **Its checks must pass:** `gh pr checks PULL --repo REPOSITORY --watch`. None reported is not a pass: run it again, and look for a conflict.
 
-**Card and ready mark go together:** `trellis:board` moves it to **In review**, and only then:
+**Card and ready mark go together:** `trellis:board` moves the card to **In review**, and only then:
 
 ```bash
 gh pr ready PULL --repo REPOSITORY

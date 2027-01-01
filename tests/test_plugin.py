@@ -355,9 +355,8 @@ class Build(unittest.TestCase):
 
     def test_what_the_run_or_the_review_starts_is_stopped(self):
         run = self.step(7)
-        self.assertIn("**Stop what you started,** pass or fail", run)
-        self.assertIn("nothing else", run)
-        self.assertIn("port is free", run)
+        self.assertIn("**Stop what you started,** even on giving up, and nothing else.", run)
+        self.assertIn("Each port is free before a run and after it", run)
         self.assertIn("stop what you start", self.step(6))
 
     def test_privacy_is_read_before_a_push_to_a_public_repository(self):
