@@ -22,6 +22,8 @@ Programs that set their own `PATH`, such as scheduled jobs, go round it.
 
 ## In a cloud environment
 
+**Not yet tried in a real cloud environment** ([#57](https://github.com/dkoenawan/trellis/issues/57)). Treat a cloud thread as unguarded until `~/.trellis/guard check` says `guard ready` there and you have seen it refuse a made-up name.
+
 A cloud thread's home folder does not last, so the environment holds the guard and your lists.
 
 1. Create an environment named `Trellis`.

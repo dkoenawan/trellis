@@ -2,7 +2,7 @@
 
 An opinionated standard, with skills that guide Claude and guardrails that hold a project to it, for a one-person team.
 
-> **Status:** being rebuilt from scratch. There is a docs check, a [privacy guard](docs/how-to/use-the-privacy-guard.md) and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on [a made-up project](#see-it-work).
+> **Status:** being rebuilt from scratch. There is a docs check, a [privacy guard](docs/how-to/use-the-privacy-guard.md), not yet tried in a cloud environment ([#57](https://github.com/dkoenawan/trellis/issues/57)), and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on [a made-up project](#see-it-work).
 
 ## North Star
 

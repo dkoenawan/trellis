@@ -19,7 +19,7 @@ What could go wrong.
 
 What the design takes as true, and has not tested.
 
-- A cloud environment's setup script can put the guard in front of `git` and `gh`, and its session keeps them there.
+- A cloud environment's setup script can put the guard in front of `git` and `gh`, and its session keeps them there. Not tried in a real one ([#57](https://github.com/dkoenawan/trellis/issues/57)).
 - Borrowed skills work as they come, with their output folded in afterwards.
 - The opinions for an agent harness, which rest on Trellis alone, suit the next harness.
 
