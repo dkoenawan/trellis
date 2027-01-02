@@ -109,7 +109,8 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     folder = install(Path.home(), Path("/usr/local/bin") if argv else None)
-    print(f"trellis guard installed in {folder}. Open a new shell, then run: {folder}/guard check")
+    print(f"trellis guard installed in {folder}. Start Claude, and remote control, again from a new terminal, "
+          f"then run: {folder}/guard check")
     return 0
 
 

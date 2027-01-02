@@ -7,7 +7,7 @@
 ```
 
 - **`guard ready`:** go on. With `no private names`, tell the maintainer that names are not checked.
-- **Anything else, or no such command:** say the guard is not ready here, and what it printed. **Write nothing there** until the maintainer has it installed, or says to go on without it, which holds for this thread only. On their yes, install it with `python3 "${CLAUDE_PLUGIN_ROOT}/guard/install.py"`. It works from a new session, so ask them to start one.
+- **Anything else, or no such command:** say the guard is not ready here, and what it printed. **Write nothing there** until the maintainer has it installed, or says to go on without it, which holds for this thread only. On their yes, install it with `python3 "${CLAUDE_PLUGIN_ROOT}/guard/install.py"`. It works in a Claude session started from a new terminal, and `claude remote-control` has to be started again from one too, so ask them to do that.
 
 ## When it refuses
 
