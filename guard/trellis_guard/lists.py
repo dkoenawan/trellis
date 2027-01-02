@@ -1,5 +1,7 @@
 """The two lists only the maintainer can write: private names, and terms allowed in one repository."""
 
+import contextlib
+import fcntl
 import os
 
 from .system import HOME
@@ -44,16 +46,27 @@ def write(path, entries):
     path.chmod(0o600)
 
 
+@contextlib.contextmanager
+def alone():
+    """So that two changes made at once do not undo each other."""
+    HOME.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with open(HOME / "lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 def add(path, entry):
-    entries = lines(path)
-    if entry not in entries:
-        write(path, entries + [entry])
+    with alone():
+        entries = lines(path)
+        if entry not in entries:
+            write(path, entries + [entry])
 
 
 def remove(path, entry):
     """True if the entry was there."""
-    entries = lines(path)
-    kept = [each for each in entries if each.lower() != entry.lower()]
-    if kept != entries:
-        write(path, kept)
-    return kept != entries
+    with alone():
+        entries = lines(path)
+        kept = [each for each in entries if each.lower() != entry.lower()]
+        if kept != entries:
+            write(path, kept)
+        return kept != entries

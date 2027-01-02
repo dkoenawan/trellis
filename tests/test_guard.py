@@ -22,9 +22,9 @@ PUBLIC, PRIVATE = "acme-app", "acme-notes"
 CLIENT = "Zephyr Labs"
 # Put together here, so that this file holds nothing the guard would stop.
 PASSWORD = "Xk9vQ2m" + "LpR7tW4zB"
-EMAIL = "@".join(["jane.roe", "mailhost.test"])
+EMAIL = "@".join(["jane.roe", "acme-post.co"])
 HOME_PATH = "/".join(["", "home", "jroe", "work", "plan.md"])
-SECRET = f"postgres://app:{PASSWORD}" + "@db.internal.test:5432/prod"
+SECRET = f"postgres://app:{PASSWORD}" + "@db.internal.corp:5432/prod"
 
 FAKE_SSH = """#!/usr/bin/env python3
 import os, shlex, sys
@@ -51,7 +51,11 @@ if args[:1] == ["api"] and args[-2:] == ["--jq", ".visibility"]:
 if args[:2] == ["alias", "list"]:
     print("co: pr checkout")
     print("note: issue comment $1 --body")
+    print('bugs: issue create --label "needs triage" --title "New bug"')
+    print("sh1: '!gh issue list | head'")
     sys.exit()
+if "--die" in args:
+    os.kill(os.getpid(), 15)
 given = ""
 if "-" in args or "@-" in " ".join(args) or "--input=-" in args:
     given = sys.stdin.read()
@@ -333,7 +337,9 @@ class PushNotSwitchedOff(Guarded):
 class PushLetThrough(Guarded):
     def test_a_clean_push_says_nothing_of_its_own(self):
         self.commit({"a.txt": "fine\nSee git@github.com:me/acme-app.git, noreply@example.org, a@example.com, "
-                              "logo@2x.png, actions/checkout@v7, /home/user/app and /home/runner/work\n"},
+                              "logo@2x.png, actions/checkout@v7, /home/user/app and /home/runner/work\n"
+                              "Also ann@example.test, git@host.corp:x, getty@tty1.service, this@Label, "
+                              "/home/username/x and /home/.../x\n"},
                     message="Fine\n\nCo-Authored-By: Claude <noreply@anthropic.com>")
         self.assertNotIn("trellis", self.assert_push_goes())
 
@@ -358,6 +364,17 @@ class PushLetThrough(Guarded):
         self.git_in(self.work, "branch", "-q", "next")
         self.assert_push_goes()
         self.assert_push_goes("push", "origin", "next")
+
+    def test_a_shallow_clone(self):
+        for number in range(3):
+            self.commit({f"{number}.txt": "fine\n"})
+        self.assert_push_goes()
+        shallow = self.root / "shallow"
+        self.run_ok(["git", "clone", "-q", "--depth", "1", f"git@github.com:me/{PUBLIC}.git", str(shallow)])
+        self.commit({"z.txt": "fine\n"}, work=shallow)
+        self.run_ok(["git", "push"], cwd=shallow)
+        self.commit({"q.txt": CLIENT}, work=shallow)
+        self.assertIn("trellis guard refused", self.run_in(["git", "push"], cwd=shallow).stderr)
 
     def test_deleting_a_branch(self):
         self.git_in(self.work, "switch", "-qc", "old")
@@ -389,13 +406,13 @@ class AllowedTerms(Guarded):
         self.assertIn("refused", self.run_in(["git", "push"], cwd=other).stderr)
         self.guard("forget", "Zephyr Labs")  # takes it off both lists here
         self.guard("private", "Zephyr Labs")
-        self.commit({"b.txt": "Zephyr Labs\n"})
+        self.commit({"b.txt": "More for Zephyr Labs\n"})
         self.assert_push_refused("private name")
 
     def test_only_the_exact_text(self):
-        self.guard("private", "mailhost.test")
-        self.guard("allow", "mailhost.test")
-        self.commit({"a.txt": f"see mailhost.test, or write to {EMAIL}\n"})
+        self.guard("private", "acme-post.co")
+        self.guard("allow", "acme-post.co")
+        self.commit({"a.txt": f"see acme-post.co, or write to {EMAIL}\n"})
         said = self.assert_push_refused("email address")
         self.assertNotIn("private name", said)
 
@@ -437,6 +454,134 @@ class ProjectHooks(Guarded):
         done = self.git("commit", "--allow-empty", "-m", "x")
         self.assertIn("commit-hook", done.stderr)
         self.assertNotIn(".trellis", done.stderr)
+
+
+class OtherWaysToPush(Guarded):
+    def assert_nothing_sent(self, *args, **environment):
+        before = self.heads()
+        done = self.git(*args, **environment)
+        self.assertIn("trellis guard refused", done.stderr)
+        self.assertEqual(self.heads(), before, "something reached GitHub")
+
+    def test_no_verify_inside_an_alias_and_a_rebase(self):
+        self.commit({"a.txt": CLIENT})
+        self.assert_nothing_sent("-c", "alias.x=!git push --no-verify", "x")
+        self.assert_nothing_sent("rebase", "--exec", "git push --no-verify origin HEAD:main", "HEAD~1")
+
+    def test_send_pack_from_an_alias(self):
+        self.commit({"a.txt": CLIENT})
+        self.assert_nothing_sent("-c", f"alias.s=!git send-pack git@github.com:me/{PUBLIC}.git main", "s")
+
+    def test_git_does_not_correct_a_mistyped_push_into_one(self):
+        self.commit({"a.txt": CLIENT})
+        self.git_in(self.work, "config", "help.autocorrect", "immediate")
+        before = self.heads()
+        self.assertNotEqual(self.git("psuh").returncode, 0)
+        self.assertEqual(self.heads(), before)
+
+    def test_help_for_push_is_still_shown(self):
+        done = self.git("push", "-h")
+        self.assertIn("usage: git push", done.stdout + done.stderr)
+        self.assertNotIn("trellis", done.stderr)
+
+    def test_what_git_starts_finds_the_stand_in_first(self):
+        found = self.git("-c", "alias.w=!command -v git", "w").stdout.strip()
+        self.assertEqual(found, str(self.home / ".trellis/git-core/git"))
+
+    def test_a_gist_pushed_to_with_git(self):
+        self.git_in(self.root, "init", "-q", "--bare", str(self.world / "abc123.git"))
+        self.commit({"a.txt": CLIENT})
+        done = self.git("push", "git@gist.github.com:abc123.git", "main")
+        self.assertIn("trellis guard refused", done.stderr)
+
+    def test_a_name_for_github_that_ssh_does_not_know(self):
+        self.commit({"a.txt": CLIENT})
+        self.git_in(self.work, "remote", "set-url", "origin", f"git@github.com-work:me/{PUBLIC}.git")
+        self.assert_push_refused("private name")
+
+
+class MoreOfWhatGoesOut(Guarded):
+    def test_a_name_far_into_a_long_file(self):
+        rows = "row,1,2,3\n"
+        files = {f"rows{pad}.csv": rows * 12_498 + "y" * pad + f" {CLIENT}\n" + rows * 3_000
+                 for pad in range(0, 40, 6)}
+        files |= {f"line{at}.js": "x " * (at // 2) + CLIENT + " y" * 60_000 for at in (19_996, 99_996, 124_996)}
+        self.commit(files)
+        said = self.assert_push_refused("private name", "line 12499")
+        for name in files:
+            self.assertIn(name, said)
+
+    def test_a_name_over_two_lines_of_a_comment(self):
+        self.commit({"a.py": "# built for Zephyr\n# Labs\n"})
+        self.assert_push_refused("private name")
+
+    def test_a_home_path_in_other_shapes(self):
+        shapes = ("/".join(["", "mnt", "c", "Users", "jroe", "a"]), "/".join(["", "var", "home", "jroe", "a"]),
+                  "/".join([".claude", "projects", "-".join(["", "home", "jroe", "work"]), "a"]))
+        for shape in shapes:
+            with self.subTest(shape):
+                self.commit({"a.txt": shape + "\n"})
+                self.assertNotIn("jroe", self.assert_push_refused("home path"))
+                self.git_in(self.work, "reset", "-q", "--hard", "HEAD~1")
+
+    def test_a_name_with_a_sign_in_it_and_a_picture_named_after_one(self):
+        self.guard("private", "Rocket 🚀 Co")
+        self.commit({"a.txt": "for rocket 🚀 co\n"})
+        self.assert_push_refused("private name")
+        self.git_in(self.work, "reset", "-q", "--hard", "HEAD~1")
+        self.commit({f"{EMAIL}.png": b"\x89PNG\r\n\x1a\n\x00"})
+        self.assertNotIn(EMAIL, self.git("push").stderr)
+
+    def test_a_message_in_another_encoding(self):
+        self.guard("private", "Zéphyr Labs")
+        message = self.root / "message"
+        message.write_bytes("For Zéphyr Labs\n".encode("latin-1"))
+        self.git_in(self.work, "-c", "i18n.commitEncoding=ISO-8859-1", "commit", "-q", "--allow-empty",
+                    "-F", str(message))
+        self.assert_push_refused("private name", "message")
+
+    def test_a_file_that_cannot_be_read_cannot_be_allowed(self):
+        self.commit({"a.pdf": b"%PDF-1.7\n"})
+        said = self.assert_push_refused("unreadable file")
+        self.assertIn("cannot be allowed", said)
+        self.assertNotIn("guard allow", said)
+
+
+class ForksAndRenames(Guarded):
+    def upstream(self, name, files):
+        """A second repository with history of its own, brought into the first."""
+        other = self.repository(name)
+        self.guard("forget", CLIENT)
+        self.commit(files, work=other)
+        self.run_ok(["git", "push", "-q"], cwd=other)
+        self.guard("private", CLIENT)
+        self.git_in(self.work, "remote", "add", "upstream", f"git@github.com:me/{name}.git")
+        self.git_in(self.work, "fetch", "-q", "upstream")
+        self.git_in(self.work, "merge", "-q", "--no-edit", "--allow-unrelated-histories", "-X", "ours",
+                    "upstream/main")
+
+    def test_what_a_public_upstream_already_holds(self):
+        self.upstream("other-app", {"b.txt": CLIENT})
+        self.assert_push_goes()
+
+    def test_what_a_private_upstream_holds_is_not_public_yet(self):
+        self.upstream(PRIVATE, {"b.txt": CLIENT})
+        self.assert_push_refused("private name")
+
+    def test_allow_counts_for_every_remote_of_the_folder(self):
+        self.git_in(self.work, "remote", "add", "upstream", "git@github.com:me/other-app.git")
+        said = self.guard("allow", CLIENT).stdout
+        self.assertIn(f"allowed in me/{PUBLIC}", said)
+        self.assertIn("allowed in me/other-app", said)
+
+    def test_renaming_a_file_that_is_public_already(self):
+        self.guard("forget", CLIENT)
+        self.commit({"a.txt": f"{CLIENT}\n"})
+        self.assert_push_goes()
+        self.guard("private", CLIENT)
+        self.git_in(self.work, "mv", "a.txt", "b.txt")
+        self.git_in(self.work, "commit", "-qm", "Rename")
+        self.assert_push_goes()
 
 
 class Gh(Guarded):
@@ -516,6 +661,80 @@ class Gh(Guarded):
         self.assert_gh_goes("issue", "comment", "3", "--body", CLIENT)
 
 
+class GhEveryWay(Guarded):
+    def setUp(self):
+        super().setUp()
+        self.body = self.root / "body.md"
+        self.body.write_text(f"For {CLIENT}\n")
+
+    def in_a_private_repository(self):
+        self.work = self.repository(PRIVATE)
+
+    def test_the_address_of_something_public_given_from_a_private_repository(self):
+        self.in_a_private_repository()
+        url = f"https://github.com/me/{PUBLIC}/pull/1"
+        self.assert_gh_refused("pr", "comment", url, "--body", CLIENT)
+        self.assert_gh_refused("pr", "comment", "-R", f"me/{PRIVATE}", url, "--body", CLIENT)
+        self.assert_gh_goes("pr", "comment", "1", "--body", CLIENT)
+
+    def test_flags_bunched_together(self):
+        issues = f"repos/me/{PUBLIC}/issues"
+        for args in (("pr", "create", "-dF", str(self.body), "-t", "x"), ("pr", "create", f"-dF{self.body}"),
+                     ("pr", "create", f"-dt{CLIENT}", "-b", "x"), ("pr", "create", "-dF-"),
+                     ("api", "-XPOST", issues, f"-ftitle={CLIENT}"),
+                     ("api", "-iXPOST", issues, "-f", f"title={CLIENT}"),
+                     ("api", issues, f"-iFbody=@{self.body}")):
+            with self.subTest(args):
+                self.assert_gh_refused(*args, data=CLIENT)
+
+    def test_an_api_flag_it_does_not_know(self):
+        done = self.gh("api", f"repos/me/{PUBLIC}/issues", "--new-flag")
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn("does not know the gh api flag --new-flag", done.stderr)
+        self.assertEqual(self.calls(), [])
+
+    def test_what_gh_writes_from_gits_own_messages(self):
+        self.commit({"a.txt": "fine"}, message=f"For {CLIENT}")
+        for fill in ("--fill", "--fill-first", "-f"):
+            self.assert_gh_refused("pr", "create", fill)
+        self.git_in(self.work, "tag", "-a", "v2", "-m", f"for {CLIENT}")
+        self.assert_gh_refused("release", "create", "v2", "--notes-from-tag")
+
+    def test_the_repository_gh_would_fill_in_itself(self):
+        self.in_a_private_repository()
+        self.git_in(self.work, "remote", "add", "upstream", f"git@github.com:me/{PUBLIC}.git")
+        self.assert_gh_refused("api", "repos/{owner}/{repo}/issues", "-f", f"title={CLIENT}")
+
+    def test_another_host_set_for_gh_does_not_cover_an_address_that_names_github(self):
+        done = self.gh("issue", "create", "-R", f"github.com/me/{PUBLIC}", "--title", CLIENT,
+                       GH_HOST="ghe.test")
+        self.assertIn("trellis guard refused", done.stderr)
+
+    def test_graphql_changes(self):
+        def run(query):
+            return "api", "graphql", "-f", f"query={query}"
+
+        self.assert_gh_goes(*run("mutation { addProjectV2ItemById(input: {}) { clientMutationId } }"),
+                            "-f", f"note={CLIENT}")
+        done = self.gh(*run(f'mutation {{ addProjectV2ItemById: createIssue(input: {{body: "{CLIENT}"}}) {{x}} }}'))
+        self.assertIn("private name", done.stderr)
+        self.assertEqual(len(self.calls()), 1)
+        done = self.gh(*run("mutation { convertProjectV2DraftIssueItemToIssue(input: {}) {x} }"))
+        self.assertIn("cannot read the draft", done.stderr)
+        self.assertEqual(len(self.calls()), 1)
+
+    def test_the_maintainers_own_short_names_with_quotes_or_a_shell(self):
+        self.assert_gh_refused("bugs", "--body", CLIENT)
+        self.assert_gh_goes("sh1")
+
+    def test_gh_ended_by_a_signal_is_not_reported_as_well(self):
+        self.assertEqual(self.gh("issue", "comment", "3", "--body", "x", "--die").returncode, 143)
+
+    def test_no_prompt_or_editor_after_the_check(self):
+        self.assertEqual(self.assert_gh_goes("issue", "comment", "3", "--body", "x")["prompt"], "1")
+        self.assertIsNone(self.assert_gh_goes("issue", "comment", "3", "-R", f"me/{PRIVATE}")["prompt"])
+
+
 class Check(Guarded):
     def test_ready_with_and_without_names(self):
         self.assertRegex(self.guard("check").stdout, r"^guard ready, [\d.]+, 1 private name\n")
@@ -534,13 +753,29 @@ class Check(Guarded):
         self.assertEqual((folder / ".gitignore").read_text(), "*\n")
 
     def test_install_twice_then_remove_leaves_the_lists_and_the_shell_files(self):
-        before = (self.home / ".bashrc").read_text().split("# >>>")[0]
+        before = b"# the maintainer's own, not in UTF-8\nexport A='\xe9'\n"
+        block = (self.home / ".bashrc").read_bytes()
+        (self.home / ".bashrc").write_bytes(before + block)
         self.run_ok([sys.executable, "-I", str(ROOT / "guard/install.py")])
         self.assertEqual((self.home / ".profile").read_text().count(">>> trellis guard"), 1)
         self.assertEqual(self.guard("remove").returncode, 0)
-        self.assertEqual((self.home / ".bashrc").read_text(), before)
+        self.assertEqual((self.home / ".bashrc").read_bytes(), before)
         self.assertEqual(sorted(p.name for p in (self.home / ".trellis").iterdir()),
                          [".gitignore", "private-names"])
+
+    def test_linked_into_a_system_folder_for_shells_with_no_profile(self):
+        system = self.root / "system"
+        system.mkdir()
+        code = ("import pathlib, sys; sys.path.insert(0, sys.argv[1]); import install; "
+                "install.install(pathlib.Path.home(), pathlib.Path(sys.argv[2]))")
+        self.run_ok([sys.executable, "-c", code, str(ROOT / "guard"), str(system)], cwd=self.root)
+        self.environment["PATH"] = os.pathsep.join([str(system), str(self.fakes), "/usr/bin", "/bin"])
+        self.commit({"a.txt": CLIENT})
+        self.assert_push_refused("private name")
+        self.assertEqual(self.guard("check").returncode, 0)
+        self.assertEqual(self.guard("remove").returncode, 0)
+        self.assertFalse((system / "git").is_symlink())
+        self.assertFalse((system / "gh").is_symlink())
 
     def test_update_from_a_folder(self):
         self.assertEqual(self.guard("update", str(ROOT)).returncode, 0)

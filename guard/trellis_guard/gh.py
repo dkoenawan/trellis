@@ -1,7 +1,9 @@
 """gh: a write to a public place has every word it would send checked before gh runs.
 
-Reads are passed straight on. Anything not known to be a read counts as a write. Each file or stdin text
-is copied first, and gh is given the copy, so what is checked is what is sent.
+Reads are passed straight on. Anything not known to be a read counts as a write. Rather than knowing
+every flag of every command, the guard reads more than gh would send: every argument, and every file or
+standard input that any argument could name. A file it is sure of is copied first, and gh is given the
+copy, so what is checked is what is sent.
 """
 
 import base64
@@ -9,14 +11,15 @@ import binascii
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 from . import scan
-from .system import (PROOF, CannotCheck, destination, is_closed, main_repository, real_program,
-                     remote_repositories, visibility)
+from .system import (PROOF, CannotCheck, destination, git, is_closed, real_program, remote_repositories,
+                     text_of, visibility)
 
 # Commands that publish nothing: they stay on this machine, or send what only the owner can read.
 LOCAL = ("auth", "config", "alias", "completion", "help", "version", "status", "search", "browse",
@@ -25,15 +28,34 @@ LOCAL = ("auth", "config", "alias", "completion", "help", "version", "status", "
 KNOWN = LOCAL + ("api", "gist", "pr", "issue", "repo", "release", "label", "run", "workflow")
 READS = ("list", "ls", "view", "status", "diff", "checks", "checkout", "clone", "download", "watch", "get",
          "verify", "verify-asset", "set-default", "check", "search")
-VALUED = ("-R", "--repo", "--hostname")
-BODY_COMMANDS = ("pr", "issue")
+ADDRESS_FLAGS = ("-R", "--repo", "--hostname")
+PROMPTS_OFF = ("trellis guard: prompts and editors are off for a public repository, as what is typed there "
+               "could not be checked. Give the text in a flag or a file.")
+
+# gh api's own flags, all of them: one it does not know is refused, as it could not tell what is sent.
+API_SWITCHES = ("-i", "--include", "--paginate", "--silent", "--verbose", "--slurp",
+                "--allow-escape-sequences")
+API_VALUED = {"-X": "method", "--method": "method", "-f": "raw", "--raw-field": "raw", "-F": "typed",
+              "--field": "typed", "--input": "input", "-H": None, "--header": None, "-q": None, "--jq": None,
+              "-t": None, "--template": None, "--hostname": "host", "-p": None, "--preview": None,
+              "--cache": None}
+
+# The GraphQL changes that only touch a board, which is private. Turning a draft into an issue is not one.
+BOARD_CHANGES = {f"{verb}ProjectV2{what}" for verb, what in (
+    ("create", ""), ("update", ""), ("delete", ""), ("copy", ""), ("create", "Field"), ("update", "Field"),
+    ("delete", "Field"), ("create", "View"), ("create", "StatusUpdate"), ("update", "StatusUpdate"),
+    ("delete", "StatusUpdate"), ("delete", "Item"), ("archive", "Item"), ("unarchive", "Item"),
+    ("update", "ItemFieldValue"), ("clear", "ItemFieldValue"), ("update", "ItemPosition"),
+    ("update", "DraftIssue"))} | {"addProjectV2ItemById", "addProjectV2DraftIssue",
+                                  "linkProjectV2ToRepository", "unlinkProjectV2FromRepository",
+                                  "linkProjectV2ToTeam", "unlinkProjectV2FromTeam"}
 
 
 def words_of(args):
     """The command words, and where they are."""
     words, at = [], 0
     while at < len(args) and len(words) < 2:
-        if args[at] in VALUED:
+        if args[at] in ADDRESS_FLAGS:
             at += 1
         elif not args[at].startswith("-"):
             words.append((at, args[at]))
@@ -49,18 +71,15 @@ def expand_alias(gh, args):
     listed = subprocess.run([gh, "alias", "list"], capture_output=True, text=True)
     for line in listed.stdout.splitlines():
         name, colon, value = line.partition(":")
-        value = value.strip().strip("'\"")
-        if colon and name == words[0][1] and not value.startswith("!"):
+        value = value.strip()
+        if colon and name == words[0][1] and not value.lstrip("'\"").startswith("!"):
             rest = args[words[0][0] + 1:]
-            expanded = []
-            for part in value.split():
-                part = part.strip("'\"")
-                slot = re.fullmatch(r"\$(\d+)", part)
-                if slot and 0 < int(slot.group(1)) <= len(rest):
-                    expanded.append(rest[int(slot.group(1)) - 1])
-                else:
-                    expanded.append(part)
-            used = {int(n) for n in re.findall(r"\$(\d+)", value)}
+            expanded, used = [], set()
+            for part in shlex.split(value):
+                for number in map(int, re.findall(r"\$(\d+)", part)):
+                    if 0 < number <= len(rest):
+                        part, used = part.replace(f"${number}", rest[number - 1]), used | {number}
+                expanded.append(part)
             kept = [each for number, each in enumerate(rest, 1) if number not in used]
             return args[:words[0][0]] + expanded + kept
     return args
@@ -79,17 +98,37 @@ def option(args, at, names):
     return None, 0
 
 
-def value_of(args, *names):
-    found = None
+def values_of(args, *names):
+    found = []
     for at in range(len(args)):
         value, took = option(args, at, names)
         if took:
-            found = value
+            found.append(value)
     return found
+
+
+def value_of(args, *names):
+    found = values_of(args, *names)
+    return found[-1] if found else None
 
 
 def has_flag(args, *names):
     return any(each == name or each.startswith(name + "=") for each in args for name in names)
+
+
+def has_letter(args, letter):
+    """A one-letter flag, also when it is bunched with others, as in -df."""
+    return any(re.match(rf"-[A-Za-z]*{letter}", each) for each in args)
+
+
+def repositories_named(args):
+    """Every -R or --repo value, also where the R is bunched with other letters."""
+    found = values_of(args, "--repo")
+    for at, argument in enumerate(args):
+        bunched = re.match(r"-[a-zA-Z]*?R(.*)", argument)
+        if bunched:
+            found.append(bunched.group(1).removeprefix("=") or (args[at + 1] if at + 1 < len(args) else ""))
+    return [each for each in found if each]
 
 
 class Call:
@@ -101,6 +140,7 @@ class Call:
         self.outgoing = scan.Outgoing()
         self.input = None
         self.copies = 0
+        self.seen = set()
 
     def standard_input(self):
         if self.input is None:
@@ -124,6 +164,9 @@ class Call:
         return content, str(copy)
 
     def say_file(self, path, content):
+        if (path, content) in self.seen:
+            return
+        self.seen.add((path, content))
         name = "standard input" if path == "-" else Path(path).name
         self.outgoing.file(name, content, f"file {name}")
 
@@ -139,35 +182,46 @@ class Call:
         return self.text_file(path)
 
 
+# where it goes
+
+
 def repository_in(text):
-    """owner/name from "[HOST/]OWNER/NAME" or a URL: (kind, slug)."""
+    """(kind, owner/name) from "[HOST/]OWNER/NAME" or a URL."""
     if "://" in text or text.startswith("git@"):
         return destination(text)
     parts = text.strip("/").split("/")
     if len(parts) == 3:
         return ("github", "/".join(parts[1:])) if parts[0] == "github.com" else ("other", None)
-    return ("github", text.strip("/")) if len(parts) == 2 else ("unknown", None)
+    if len(parts) != 2:
+        return "unknown", None
+    if os.environ.get("GH_HOST", "github.com") != "github.com":
+        return "other", None
+    return "github", text.strip("/")
 
 
-def targets(args, command_words):
-    """The repositories a command writes to, as (kind, slug)."""
-    chosen = value_of(args, "-R", "--repo") or os.environ.get("GH_REPO")
-    urls = [repository_in(each) for each in args if re.match(r"https?://[^/]+/[^/]+/[^/]+", each)]
-    if command_words[:1] == ["repo"] and command_words[1:] != ["create"]:
-        named = [each for each in args[2:] if re.fullmatch(r"[\w.-]+/[\w.-]+", each)]
-        chosen = chosen or (named[0] if named else None)
-    if chosen:
-        return [repository_in(chosen), *urls]
-    if urls:
-        return urls
-    remotes = remote_repositories()
-    return [("github", each) for values in remotes.values() for each in values] or [("unknown", None)]
+def web_address(text):
+    return re.fullmatch(r"https?://github\.com/[\w.-]+/[\w.-]+(/\S*)?", text)
+
+
+def remotes_or_unknown():
+    return [("github", each) for values in remote_repositories().values() for each in values] \
+        or [("unknown", None)]
+
+
+def targets(args, words):
+    """The repositories a command may write to. Any one of them being public has it checked."""
+    at, group = words[-1][0], words[0][1]
+    if len(words) > 1 and at + 1 < len(args) and web_address(args[at + 1]):
+        return [repository_in(args[at + 1])]
+    chosen = repositories_named(args) or [each for each in [os.environ.get("GH_REPO")] if each]
+    if group == "repo" and not chosen:
+        chosen = [each for each in args[at + 1:] if re.fullmatch(r"[\w.-]+/[\w.-]+", each)][:1]
+    base = [repository_in(each) for each in chosen] if chosen else remotes_or_unknown()
+    return base + [repository_in(each) for each in args if web_address(each)]
 
 
 def judge(found):
     """(has to be checked, the repository whose allowed terms count, how to say why)."""
-    if os.environ.get("GH_HOST", "github.com") != "github.com":
-        return False, None, ""
     open_ones, unsaid = [], []
     for kind, repository in found:
         if kind == "other":
@@ -191,65 +245,84 @@ def make_public_refusal():
 # gh api
 
 
-def api_request(call):
-    """(method, endpoint, fields, JSON body) of a gh api call, with its files read."""
-    args = call.args
-    method, endpoint, fields, body = None, None, [], None
-    at = args.index("api") + 1
+def api_arguments(args, start):
+    """(endpoint, [(kind, value, argument number, what comes before the value)]) of `gh api ...`."""
+    endpoint, found, at = None, [], start
     while at < len(args):
-        value, took = option(args, at, ("-X", "--method"))
-        if took:
-            method, at = value.upper(), at + took
-            continue
-        value, took = option(args, at, ("-f", "--raw-field", "-F", "--field"))
-        if took:
-            typed = args[at].startswith(("-F", "--field"))
+        token = args[at]
+        if token.startswith("--") and token != "--":
+            name, equals, value = token.partition("=")
+            if name in API_SWITCHES:
+                pass
+            elif name in API_VALUED:
+                if not equals:
+                    at += 1
+                    value = args[at] if at < len(args) else ""
+                found.append((API_VALUED[name], value, at, name + equals if equals else ""))
+            else:
+                raise CannotCheck(f"it does not know the gh api flag {name}")
+        elif token.startswith("-") and len(token) > 1 and token != "--":
+            for letter in range(1, len(token)):
+                name = "-" + token[letter]
+                if name in API_SWITCHES:
+                    continue
+                if name not in API_VALUED:
+                    raise CannotCheck(f"it does not know the gh api flag {name}")
+                value = token[letter + 1:]
+                if value:
+                    value = value.removeprefix("=")
+                    found.append((API_VALUED[name], value, at, token[:len(token) - len(value)]))
+                else:
+                    at += 1
+                    found.append((API_VALUED[name], args[at] if at < len(args) else "", at, ""))
+                break
+        elif token != "--" and endpoint is None:
+            endpoint = token
+        at += 1
+    return endpoint or "", found
+
+
+def api_request(call):
+    """(method, endpoint, fields, JSON body, host) of a gh api call, with its files read."""
+    endpoint, flags = api_arguments(call.args, words_of(call.args)[0][0] + 1)
+    method, fields, body, host, sends = None, [], None, None, False
+    for kind, value, at, before in flags:
+        if kind == "method":
+            method = value.upper()
+        elif kind == "host":
+            host = value
+        elif kind in ("raw", "typed"):
+            sends = True
             key, equals, text = value.partition("=")
-            if typed and equals and text.startswith("@"):
+            if kind == "typed" and equals and text.startswith("@"):
                 content, handed = call.read(text[1:])
                 call.say_file(text[1:], content)
                 text = content.decode("utf-8", errors="replace")
-                if handed != "-":
-                    prefix = args[at][:args[at].index(value)] if value in args[at] else ""
-                    args[at + took - 1] = f"{prefix}{key}=@{handed}"
+                call.args[at] = f"{before}{key}=@{handed}"
             fields.append((key, text))
-            at += took
-            continue
-        value, took = option(args, at, ("--input",))
-        if took:
+        elif kind == "input":
+            sends = True
             content, handed = call.read(value)
-            args[at + took - 1] = handed if took == 2 else f"--input={handed}"
+            call.args[at] = before + handed
             call.say_file(value, content)
             try:
                 body = json.loads(content)
             except ValueError:
                 body = None
-            fields.append(("", ""))
-            at += took
-            continue
-        value, took = option(args, at, ("-H", "--header", "-q", "--jq", "-t", "--template", "--hostname",
-                                        "-p", "--preview", "--cache"))
-        if took:
-            at += took
-            continue
-        if not args[at].startswith("-") and endpoint is None:
-            endpoint = args[at]
-        at += 1
-    method = method or ("POST" if fields else "GET")
-    return method, endpoint or "", [each for each in fields if each != ("", "")], body
+    return method or ("POST" if sends else "GET"), endpoint, fields, body, host
 
 
 def top_level_fields(query):
     """The names of what a GraphQL mutation does."""
     names, depth, brackets = [], 0, 0
-    for match in re.finditer(r"[{}()]|[A-Za-z_]\w*(?=\s*:)|[A-Za-z_]\w*", query):
+    for match in re.finditer(r"[{}()]|[A-Za-z_]\w*", query):
         token = match.group(0)
         if token in "{}":
             depth += 1 if token == "{" else -1
         elif token in "()":
             brackets += 1 if token == "(" else -1
         elif depth == 1 and not brackets and not query[match.end():].lstrip().startswith(":"):
-            names.append(token)
+            names.append(token)  # not an alias, which has a colon after it
     return names
 
 
@@ -258,9 +331,10 @@ def graphql_only_reads_or_boards(query):
     if not re.search(r"\bmutation\b", bare):
         return True
     for operation in re.split(r"\b(?=mutation\b)", bare)[1:]:
-        start = operation.find("{", operation.find(")") + 1 if "(" in operation.split("{")[0] else 0)
+        head = operation.split("{")[0]
+        start = operation.find("{", operation.find(")") + 1 if "(" in head else 0)
         names = top_level_fields(operation[start:])
-        if not names or not all("ProjectV2" in name for name in names):
+        if not names or not set(names) <= BOARD_CHANGES:
             return False
     return True
 
@@ -293,19 +367,25 @@ def say_encoded(call, pairs, path):
 
 def check_api(call):
     """None to let it run unchecked, else the repositories it writes to."""
-    method, endpoint, fields, body = api_request(call)
-    endpoint = re.sub(r"^https?://api\.github\.com", "", endpoint).strip("/")
-    path, _, query = endpoint.partition("?")
-    if value_of(call.args, "--hostname") not in (None, "github.com") or method in ("GET", "HEAD"):
+    method, endpoint, fields, body, host = api_request(call)
+    address = re.sub(r"^https?://api\.github\.com", "", endpoint).strip("/")
+    path, _, query = address.partition("?")
+    host = host or os.environ.get("GH_HOST", "github.com")
+    if host != "github.com" and not endpoint.startswith("https://api.github.com"):
+        return None
+    if method in ("GET", "HEAD"):
         return None
     flat = dict(fields)
     if isinstance(body, dict):
         flat |= {key: value for key, value in body.items() if not isinstance(value, (dict, list))}
+    asked = str(flat.get("query", ""))
     if path == "graphql":
-        if graphql_only_reads_or_boards(str(flat.get("query", ""))):
+        if graphql_only_reads_or_boards(asked):
             return None
-        if "cloneTemplateRepository" in str(flat.get("query", "")):
+        if "cloneTemplateRepository" in asked:
             raise CannotCheck(make_public_refusal())
+        if "convertProjectV2DraftIssueItemToIssue" in asked:
+            raise CannotCheck("it cannot read the draft this would publish, so convert it on github.com")
     parts = path.split("/")
     of_repository = parts[0] == "repos" and len(parts) >= 3
     public_asked = (str(flat.get("visibility", "")).lower() == "public"
@@ -317,16 +397,14 @@ def check_api(call):
     decoded = list(strings_in(body)) if body is not None else []
     for key, text in decoded:
         call.outgoing.say(f"request body, {key}", text, numbered="\n" in text)
-    if "contents" in parts or "createCommitOnBranch" in str(flat.get("query", "")) \
-            or str(flat.get("encoding", "")) == "base64":
+    if "contents" in parts or "createCommitOnBranch" in asked or str(flat.get("encoding", "")) == "base64":
         say_encoded(call, fields + decoded, path)
     call.outgoing.say("address", "/".join(parts[3:] if of_repository else parts) + " " + query)
     if of_repository:
         owner, name = parts[1], parts[2]
         if owner in ("{owner}", ":owner") or name in ("{repo}", ":repo"):
             chosen = os.environ.get("GH_REPO")
-            mine = main_repository(remote_repositories())
-            return [repository_in(chosen) if chosen else ("github", mine) if mine else ("unknown", None)]
+            return [repository_in(chosen)] if chosen else remotes_or_unknown()
         return [("github", f"{owner}/{name}")]
     return [("unknown", None)]
 
@@ -334,74 +412,134 @@ def check_api(call):
 # every other command
 
 
+def named_in(argument):
+    """What an argument could name as a file: itself, or what a flag, @ or # in it points at."""
+    if argument.startswith("--"):
+        values = [argument.split("=", 1)[1]] if "=" in argument else []
+    elif argument.startswith("-") and len(argument) > 1:
+        # -Fbody.md, -cF=body.md: the letters before the value are not known, so try each start.
+        values = [argument[at:].removeprefix("=") for at in range(2, min(len(argument), 8))]
+    else:
+        values = [argument]
+    for value in values:
+        for each in (value, value.partition("@")[2], value.partition("#")[0], value.partition("=@")[2]):
+            if each:
+                yield each
+
+
+def reads_stdin(argument):
+    return argument == "-" or argument.endswith(("=-", "@-")) or \
+        bool(re.fullmatch(r"-[a-zA-Z]+-", argument))
+
+
+def say_argument(call, argument, label, unknown):
+    """One argument whose use is not known: its words, and any file it could name."""
+    if reads_stdin(argument):
+        call.text_file("-")
+        return
+    for name in named_in(argument):
+        try:
+            found = Path(name)
+            if found.is_file():
+                content = found.read_bytes()
+                # A value that only happens to be a program's name is not sent: refuse only what
+                # plainly is a file that is read.
+                plainly = unknown or argument.startswith("-") or "@" in argument
+                if as_sent := scan.as_text(content) is not None or plainly:
+                    call.say_file(name, content)
+                if as_sent:
+                    return
+            elif found.exists() and not found.is_dir():
+                raise CannotCheck("it cannot read a pipe or a device named by that flag, so use a file")
+        except OSError:
+            continue
+    if argument.startswith("--"):
+        if "=" in argument:
+            call.outgoing.say(label, argument.split("=", 1)[1])
+        return
+    call.outgoing.say(label, argument, numbered="\n" in argument)
+    if argument.startswith("-"):
+        for at in range(2, min(len(argument), 6)):  # -tTITLE, -dtTITLE
+            call.outgoing.say(label, argument[at:].removeprefix("="))
+
+
+def say_commits(call, words):
+    """gh writes a pull request or release from git's messages, which no argument holds."""
+    group, verb = words[0][1], words[1][1]
+    args = call.args
+    if group == "pr" and verb in ("create", "new") and \
+            (has_flag(args, "--fill", "--fill-first", "--fill-verbose") or has_letter(args, "f")):
+        head = (value_of(args, "-H", "--head") or "HEAD").rpartition(":")[2]
+        base = value_of(args, "-B", "--base")
+        looked = [f"refs/remotes/*/{each}" for each in ([base] if base else ["HEAD", "main", "master"])]
+        bases = text_of(git("for-each-ref", "--format=%(refname)", *looked, check=False).stdout).split()
+        listed = git("log", "--format=%B", head, "--not", *(bases or ["--remotes"]), "--", check=False)
+        if listed.returncode:
+            raise CannotCheck("it cannot read the commits --fill would send, so give --title and --body")
+        call.outgoing.say("commit messages --fill sends", text_of(listed.stdout), numbered=True)
+    if group == "release" and has_flag(args, "--notes-from-tag"):
+        at = words[1][0] + 1
+        tag = args[at] if at < len(args) and not args[at].startswith("-") else ""
+        said = text_of(git("tag", "-l", "--format=%(contents)", tag, check=False).stdout) if tag else ""
+        if not said:
+            raise CannotCheck("it cannot read the tag's notes, so give --notes")
+        call.outgoing.say("tag's notes", said, numbered=True)
+
+
 def collect(call, words):
     """Read every argument and file of a write into `call.outgoing`."""
     group, verb = words[0][1], words[1][1] if len(words) > 1 else None
     args = call.args
-    file_options, upload_options = (), ()
-    if group in BODY_COMMANDS:
-        file_options = ("-F", "--body-file", "--recover")
-        upload_options = ("--attach",)
+    file_flags, upload_flags = (), ()
+    if group in ("pr", "issue"):
+        file_flags = ("-F", "--body-file", "--recover")
+        upload_flags = ("--attach",)
         if group == "pr" and verb in ("create", "new"):
-            file_options += ("-T", "--template")
+            file_flags += ("-T", "--template")
     elif group == "release" and verb in ("create", "edit", "new"):
-        file_options = ("-F", "--notes-file")
+        file_flags = ("-F", "--notes-file")
     elif group == "gist" and verb == "edit":
-        upload_options = ("-a", "--add")
-    elif group == "workflow":
-        if has_flag(args, "--json"):
-            call.text_file("-")
+        upload_flags = ("-a", "--add")
+    if group == "workflow" and has_flag(args, "--json"):
+        call.text_file("-")
+    if len(words) > 1:
+        say_commits(call, words)
     skip = {at for at, _ in words}
-    uploads = group == "gist" and verb in ("create", "new") or \
-        group == "release" and verb in ("create", "upload", "new") or group == "gist" and verb == "edit"
+    takes_files = group == "gist" and verb in ("create", "new", "edit") or \
+        group == "release" and verb in ("create", "upload", "new")
     positionals = []
     label, at = "argument", 0
     while at < len(args):
         if at in skip:
             at += 1
             continue
-        value, took = option(args, at, ("-R", "--repo", "--hostname"))
+        _, took = option(args, at, ADDRESS_FLAGS)
         if took:
             at += took
             continue
-        value, took = option(args, at, file_options)
-        if took:
-            handed = call.text_file(value)
-            args[at + took - 1] = handed if took == 2 else f"{args[at].split('=')[0]}={handed}" \
-                if args[at].startswith("--") else args[at][:2] + handed
-            at += took
-            continue
-        value, took = option(args, at, upload_options)
-        if took:
-            path, mark, alt = value.partition("#")
-            call.outgoing.say("attached file's text", alt)
-            handed = call.upload(path) + mark + alt
-            args[at + took - 1] = handed if took == 2 else f"{args[at].split('=')[0]}={handed}"
-            at += took
-            continue
-        argument = args[at]
-        if argument.startswith("-") and len(argument) > 1:
-            label = argument.split("=")[0]
-            if argument.startswith("--") and "=" in argument:
-                call.outgoing.say(label, argument.split("=", 1)[1])
-            elif not argument.startswith("--") and len(argument) > 2:
-                call.outgoing.say(argument[:2], argument[2:].removeprefix("="))  # -tTITLE
-        elif uploads and not at_value(args, at):
-            positionals.append(at)
+        for flags, is_upload in ((file_flags, False), (upload_flags, True)):
+            value, took = option(args, at, flags)
+            if took:
+                path, mark, alt = value.partition("#") if is_upload else (value, "", "")
+                call.outgoing.say("attached file's text", alt)
+                handed = call.upload(path) + mark + alt if is_upload else call.text_file(path)
+                last = at + took - 1
+                args[last] = handed if took == 2 else args[last][:len(args[last]) - len(value)] + handed
+                break
         else:
-            call.outgoing.say(label, argument, numbered="\n" in argument)
-            label = "argument"
-        at += 1
+            argument = args[at]
+            if takes_files and not argument.startswith("-") and args[at - 1] not in GIST_AND_RELEASE_VALUES:
+                positionals.append(at)
+            else:
+                say_argument(call, argument, label, group not in KNOWN)
+                label = argument.split("=")[0] if argument.startswith("-") and len(argument) > 1 else "argument"
+            took = 1
+        at += took
     publish(call, group, verb, positionals)
 
 
-GIST_AND_RELEASE_VALUES = ("-d", "--desc", "-f", "--filename", "-r", "--remove", "-n", "--notes", "-t", "--title",
-                           "--target", "--discussion-category", "--notes-start-tag", "--tag")
-
-
-def at_value(args, at):
-    """Whether args[at] is the value of the option before it."""
-    return at > 0 and args[at - 1] in GIST_AND_RELEASE_VALUES
+GIST_AND_RELEASE_VALUES = ("-d", "--desc", "-f", "--filename", "-r", "--remove", "-n", "--notes", "-t",
+                           "--title", "--target", "--discussion-category", "--notes-start-tag", "--tag")
 
 
 def publish(call, group, verb, positionals):
@@ -427,15 +565,14 @@ def publish(call, group, verb, positionals):
 
 
 def classify(call):
-    """None when nothing is published, else (targets, whether gists: always checked)."""
+    """None when nothing is published, else the repositories it writes to."""
     args = call.args
     words = words_of(args)
     if not words or has_flag(args, "--help") or words[0][1] in LOCAL:
         return None
     group, verb = words[0][1], words[1][1] if len(words) > 1 else None
     if group == "api":
-        found = check_api(call)
-        return None if found is None else found
+        return check_api(call)
     if verb is None and group in KNOWN or verb in READS:
         return None
     if group == "repo":
@@ -456,7 +593,7 @@ def classify(call):
     if group == "gist" or (group == "repo" and verb in ("create", "new")):
         found = [("unknown", None)]
     else:
-        found = targets(args, [group, verb])
+        found = targets(args, words)
     collect(call, words)
     return found
 
@@ -466,22 +603,26 @@ def run_checked(gh, args):
     with tempfile.TemporaryDirectory(prefix="trellis-gh-") as temporary:
         call = Call(args, Path(temporary))
         found = classify(call)
-        environment = dict(os.environ)
+        environment, checked = dict(os.environ), False
         if found is not None:
             must, repository, reason = judge(found)
             words = words_of(call.args)
             if words and words[0][1] == "gist":
                 must, repository, reason = True, None, "anyone with a gist's link can read it"
             if must:
-                report = scan.check(call.outgoing, repository)
+                report, allowable = scan.check(call.outgoing, repository)
                 for note in scan.notes(call.outgoing):
                     print(note, file=sys.stderr)
                 if report:
-                    print(scan.refusal("gh command", reason, report), file=sys.stderr)
+                    print(scan.refusal("gh command", reason, report, allowable), file=sys.stderr)
                     return 1
                 # Nothing may be typed or edited after the check: gh would send what nobody read.
                 environment |= {"GH_PROMPT_DISABLED": "1", "GH_EDITOR": "false"}
-        return subprocess.run([gh, *call.args], input=call.input, env=environment).returncode
+                checked = True
+        code = subprocess.run([gh, *call.args], input=call.input, env=environment).returncode
+        if code and checked and sys.stdin.isatty():
+            print(PROMPTS_OFF, file=sys.stderr)
+        return code if code >= 0 else 128 - code  # ended by a signal, as a shell would report it
 
 
 def main(argv):

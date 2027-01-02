@@ -11,7 +11,8 @@ import urllib.request
 from pathlib import Path
 
 from . import betterleaks, lists, path, scan
-from .system import BIN, HOME, HOOKS, PROOF, CannotCheck, main_repository, real_program, remote_repositories
+from .system import (BIN, EXEC, HOME, HOOKS, PROOF, CannotCheck, guarded_exec, real_program,
+                     remote_repositories)
 
 SOURCE = "https://codeload.github.com/dkoenawan/trellis/tar.gz/refs/heads/main"
 USAGE = """usage: ~/.trellis/guard COMMAND
@@ -47,6 +48,8 @@ def problems():
                          f"Start a new shell, or put {BIN} first on PATH")
     if not os.access(HOOKS / "pre-push", os.X_OK):
         found.append("the push hook is missing")
+    if not guarded_exec():
+        found.append(f"{EXEC} is missing, so a push made by a hook or a script would not be checked")
     if not betterleaks.is_the_pinned_one(scan.BETTERLEAKS):
         found.append("Betterleaks is missing or is not the pinned version")
         return found
@@ -70,12 +73,13 @@ def check():
     names = f"{count} private name{'s' if count != 1 else ''}" if count else "no private names"
     print(f"guard ready, {version()}, {names}")
     if not real_program("gh"):
-        print("gh is not installed, so only git is guarded, and every public repository is checked")
+        print("gh is not installed, so GitHub cannot be asked, and a push to any GitHub repository is checked")
     return 0
 
 
-def this_repository():
-    found = main_repository(remote_repositories())
+def these_repositories():
+    """Every GitHub repository this folder's remotes point to: in a fork, both."""
+    found = list(dict.fromkeys(each for values in remote_repositories().values() for each in values))
     if not found:
         raise SystemExit("trellis guard: run this in a repository that has a GitHub remote")
     return found
@@ -93,20 +97,19 @@ def add_private(term):
 
 
 def allow(term):
-    repository = this_repository()
-    lists.add(lists.ALLOWED, f"{repository}: {term}")
-    print(f"allowed in {repository}: {term}")
-    in_the_cloud(lists.ALLOWED_VARIABLE, f"{repository}: {term}")
+    for repository in these_repositories():
+        lists.add(lists.ALLOWED, f"{repository}: {term}")
+        print(f"allowed in {repository}: {term}")
+        in_the_cloud(lists.ALLOWED_VARIABLE, f"{repository}: {term}")
 
 
 def forget(term):
-    found = main_repository(remote_repositories())
-    done = lists.remove(lists.NAMES, term)
-    if found and lists.remove(lists.ALLOWED, f"{found}: {term}"):
-        done = True
-    print(f"forgotten: {term}" if done else f"not in either list here: {term}")
-    for variable, entry in ((lists.NAMES_VARIABLE, term), (lists.ALLOWED_VARIABLE, f"{found}: {term}")):
-        if entry.lower() in (each.lower() for each in lists.from_variable(variable)):
+    entries = [f"{each}: {term}" for values in remote_repositories().values() for each in values]
+    removed = [lists.remove(lists.NAMES, term)]
+    removed += [lists.remove(lists.ALLOWED, entry) for entry in entries]
+    print(f"forgotten: {term}" if any(removed) else f"not in either list here: {term}")
+    for variable, wanted in ((lists.NAMES_VARIABLE, [term]), (lists.ALLOWED_VARIABLE, entries)):
+        if {each.lower() for each in wanted} & {each.lower() for each in lists.from_variable(variable)}:
             print(f"It is also in {variable}: take it out of the environment's settings.")
 
 
@@ -124,10 +127,10 @@ def update(folder=None):
 
 def remove():
     path.unlink(HOME / "links", BIN)
-    path.remove(Path.home())
-    for name in ("bin", "hooks", "lib"):
+    path.remove(Path.home(), HOME / "created")
+    for name in ("bin", "hooks", "git-core", "lib"):
         shutil.rmtree(HOME / name, ignore_errors=True)
-    for name in ("guard", "betterleaks", "VERSION"):
+    for name in ("guard", "betterleaks", "VERSION", "lock"):
         (HOME / name).unlink(missing_ok=True)
     print(f"removed. Your two lists are still in {HOME}. Open a new shell for PATH to change.")
 

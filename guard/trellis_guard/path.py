@@ -5,14 +5,15 @@ import re
 from pathlib import Path
 
 OPEN, CLOSE = "# >>> trellis guard >>>", "# <<< trellis guard <<<"
-BLOCK = re.compile(rf"\n?{OPEN}\n.*?{CLOSE}\n", re.S)
+# Bytes, as a shell file need not be UTF-8, and only our own lines: removing leaves the rest as it was.
+BLOCK = re.compile(rf"^{OPEN}\n.*?^{CLOSE}\n".encode(), re.M | re.S)
 NAMES = ("git", "gh")
 
 
 def block(bin_folder):
     return (f"{OPEN}\n"
             f'case "$PATH" in "{bin_folder}:"*) ;; *) export PATH="{bin_folder}:$PATH" ;; esac\n'
-            f"{CLOSE}\n")
+            f"{CLOSE}\n").encode()
 
 
 def shell_files(home):
@@ -23,21 +24,30 @@ def shell_files(home):
     return files
 
 
-def add(home, bin_folder):
+def add(home, bin_folder, created):
+    """Add the block, and note in `created` each file that was not there before."""
+    made = created.read_text().splitlines() if created.exists() else []
     for file, top in shell_files(home):
-        text = BLOCK.sub("", file.read_text()) if file.exists() else ""
-        if text and not text.endswith("\n"):
-            text += "\n"
+        if not file.exists():
+            made.append(str(file))
+        text = BLOCK.sub(b"", file.read_bytes()) if file.exists() else b""
+        if text and not text.endswith(b"\n"):
+            text += b"\n"
         ours = block(bin_folder)
-        file.write_text((ours if top and text else "") + text + ours)
+        file.write_bytes((ours if top and text else b"") + text + ours)
+    created.write_text("".join(f"{each}\n" for each in dict.fromkeys(made)))
 
 
-def remove(home):
+def remove(home, created):
+    made = created.read_text().splitlines() if created.exists() else []
     for file, _ in shell_files(home):
-        if file.exists():
-            text = file.read_text()
-            if OPEN in text:
-                file.write_text(BLOCK.sub("", text))
+        if file.exists() and OPEN.encode() in file.read_bytes():
+            text = BLOCK.sub(b"", file.read_bytes())
+            if text or str(file) not in made:
+                file.write_bytes(text)
+            else:
+                file.unlink()
+    created.unlink(missing_ok=True)
 
 
 def link(bin_folder, system):

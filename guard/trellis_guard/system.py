@@ -2,6 +2,7 @@
 
 import os
 import re
+import shlex
 import subprocess
 import urllib.parse
 from pathlib import Path
@@ -9,6 +10,8 @@ from pathlib import Path
 HOME = Path(__file__).resolve().parents[2]  # ~/.trellis: this file is ~/.trellis/lib/trellis_guard/
 BIN = HOME / "bin"
 HOOKS = HOME / "hooks"
+EXEC = HOME / "git-core"  # git's own folder, with the stand-in as its `git`
+MARK = "trellis-guard-stand-in"  # in every stand-in, so that none of them is taken for the real program
 PROOF = "trellis-guard-proof"
 
 PROXY_HOSTS = ("127.0.0.1", "localhost")
@@ -19,14 +22,41 @@ class CannotCheck(Exception):
     """The guard cannot run or cannot read what is going out, so it refuses."""
 
 
+def is_stand_in(file):
+    try:
+        with open(file, "rb") as opened:
+            return MARK.encode() in opened.read(256)
+    except OSError:
+        return False
+
+
 def real_program(name):
-    """The first `name` on PATH that is not one of the guard's stand-ins."""
-    ours = BIN / name
+    """The first `name` on PATH that is not a stand-in, of this install or another."""
     for folder in os.environ.get("PATH", "").split(os.pathsep) + ["/usr/local/bin", "/usr/bin", "/bin"]:
-        found = Path(folder or ".") / name
-        if found.is_file() and os.access(found, os.X_OK) and found.resolve() != ours.resolve():
-            return str(found.resolve() if found.is_symlink() else found)
+        found = Path(folder or ".").absolute() / name
+        if found.is_file() and os.access(found, os.X_OK) and not is_stand_in(found):
+            return str(found)  # not resolved: some programs go by the name they are started under
     return None
+
+
+def guarded_exec():
+    """Whether git-core is there to use. It follows a newer git's own folder by adding what is new."""
+    try:
+        source, seen = (EXEC / ".source").read_text().split("\n")[:2]
+        now = str(os.stat(source).st_mtime_ns)
+        if now != seen:
+            mirror(Path(source))
+    except (OSError, ValueError):
+        return False
+    return os.access(EXEC / "git", os.X_OK)
+
+
+def mirror(source):
+    """Link every program of git's folder into ours, except git itself."""
+    for each in source.iterdir():
+        if each.name not in ("git", "git-push") and not os.path.lexists(EXEC / each.name):
+            os.symlink(each, EXEC / each.name)
+    (EXEC / ".source").write_text(f"{source}\n{os.stat(source).st_mtime_ns}\n")
 
 
 def run(program, args, **options):
@@ -53,11 +83,19 @@ def slug(path):
     return f"{parts[0]}/{parts[1].removesuffix('.git')}"
 
 
+def ssh_command():
+    """The ssh that git would use, as its settings may name one with settings of its own."""
+    named = os.environ.get("GIT_SSH_COMMAND") or text_of(git("config", "--get", "core.sshCommand",
+                                                              check=False).stdout)
+    return shlex.split(named) if named else [os.environ.get("GIT_SSH") or "ssh"]
+
+
 def ssh_host(alias):
     """The host an SSH name stands for, as ssh's own settings give it."""
     try:
-        done = run("ssh", ["-G", "--", alias], timeout=10)
-    except (OSError, subprocess.TimeoutExpired):
+        program, *options = ssh_command()
+        done = run(program, [*options, "-G", "--", alias], timeout=10)
+    except (OSError, ValueError, subprocess.TimeoutExpired):
         return None
     found = re.search(r"^hostname (\S+)$", done.stdout.decode(errors="replace"), re.M)
     return found.group(1).lower() if done.returncode == 0 and found else None
@@ -82,9 +120,12 @@ def destination(url):
         if not colon or "/" in head:
             return "other", None  # a folder on this machine
         host, ssh = head.rpartition("@")[2].lower(), True
+    if host == "gist.github.com":
+        return "unknown", None  # anyone with its link can read a gist
     if host not in GITHUB_HOSTS and ssh:
-        host = ssh_host(host) or ""
-        if "." not in host:
+        named, host = host, ssh_host(host) or ""
+        # A name like github.com-work that ssh does not know is a setting we cannot see, not a host.
+        if "." not in host or host == named and named.startswith(("github.com-", "github.com_")):
             return "unknown", None
     if host not in GITHUB_HOSTS:
         return "other", None

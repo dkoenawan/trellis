@@ -9,7 +9,7 @@
 
 Drawn with [bpmn.io](https://bpmn.io).
 
-Installing the [plugin](install-the-plugin.md) does not install the guard. It runs on Linux.
+Installing the [plugin](install-the-plugin.md) does not install the guard. It needs Linux, git and Python 3.10 or newer.
 
 ## On your machine
 
@@ -46,7 +46,11 @@ A cloud thread's home folder does not last, so the environment holds the guard a
 
 The refusal names the kind and the place of each match, never the match itself. Claude takes it out, also from commits not yet pushed, and tries again.
 
-For a false alarm, say "allow Atlas". That exact text then passes in that repository only. In a cloud thread, also add it to `TRELLIS_ALLOWED_TERMS`.
+For a false alarm, say "allow Atlas". That exact text then passes in the GitHub repositories the folder's remotes point to, and nowhere else. In a fork that is both of them. In a cloud thread, also add it to `TRELLIS_ALLOWED_TERMS`.
+
+Nothing can be allowed in a gist, and a file the guard cannot read cannot be allowed either. Add such a file on github.com.
+
+After it has checked a `gh` write, `gh` runs with its prompts and editor off, so that nothing unchecked can be added. Claude gives the text in a flag or a file.
 
 ## What you can ask for
 
@@ -63,15 +67,15 @@ For a false alarm, say "allow Atlas". That exact text then passes in that reposi
 | What goes out | The guard |
 |---|---|
 | A push, or a write with `gh`, to a public repository, or one GitHub will not say is private | Checks it |
-| A gist | Checks it, as anyone with the link can read it |
-| Making a repository public with `gh` | Refuses. Do it on github.com, after reading the history |
+| A gist, with `gh` or `git push` | Checks it, as anyone with the link can read it |
+| Making a repository public, or a draft card an issue, with `gh` | Refuses, as it has not read what would be published. Do it on github.com |
 | A project board, a read, a private repository, another host | Leaves it alone |
 
 | Refused | Let through |
 |---|---|
 | A private name as whole words, in any case, also inside `AcmeCorpClient` | The exact text you allowed |
-| An email address | `noreply` addresses, GitHub's own, `example.com` |
-| A path in someone's home folder | The usual home folders of cloud machines |
+| An email address | `noreply` addresses, GitHub's own, and ones kept for examples, such as `@example.com` |
+| A path in someone's home folder | The usual home folders of cloud machines, and placeholders such as `username` |
 | A secret, as [Betterleaks](https://github.com/betterleaks/betterleaks) finds them | |
 | A file that is not text, such as a PDF or a zip | Pictures, which it names so that Claude looks at them |
 
