@@ -55,7 +55,7 @@ Ask GitHub for the default branch and whether the repository is public. Take `OW
 gh api repos/OWNER/REPO --jq '.default_branch, .visibility'
 ```
 
-**If it is public, or you cannot tell, read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) now.** It applies to the branch, commits, issues and pull request as much as to the pages.
+**If it is public, or you cannot tell, read [privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md) and [the guard rule](${CLAUDE_PLUGIN_ROOT}/skills/build/references/guard.md) now,** and follow the rule before your first write. It applies to the branch, commits, issues and pull request as much as to the pages.
 
 Then branch from the default branch. With no remote, leave out the fetch and the last word:
 

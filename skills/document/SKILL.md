@@ -22,6 +22,7 @@ If it says `onboarded`, run every command below from the repository root.
 - [Documentation standard](${CLAUDE_PLUGIN_ROOT}/docs/reference/documentation-standard.md): where pages go and what they hold.
 - [Solution design standard](${CLAUDE_PLUGIN_ROOT}/docs/reference/solution-design-standard.md): read it when the change touches `docs/explanation/solution-design/`.
 - [Privacy](${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md): read it when the repository is public, or you cannot tell.
+- [The privacy guard](${CLAUDE_PLUGIN_ROOT}/skills/build/references/guard.md): then too, follow it before your first write to GitHub.
 
 The steps below are how to follow them.
 

@@ -37,7 +37,6 @@ gh api repos/REPOSITORY --jq '.default_branch, .visibility'
 
 - **No `OWNER`, `MEMBER` or `COLLABORATOR` opened the issue.** Build only from an open one of theirs that links to it.
 - **The issue is closed.**
-- **It is public, with no yes to build before the privacy guard** in `08-decisions.md` or from the maintainer. Ask, and add their yes there.
 - **Its `## Brief` has a level not `Agreed`.** Name it. `trellis:design` settles it.
 - **It needs a design and has none:** a feature, one complete set of things the project must newly do, or a refactor that changes the architecture. Use `trellis:design`.
 
@@ -97,7 +96,7 @@ git fetch origin && git switch --no-track -c BRANCH origin/MAIN
 ```
 
 - **Test first,** as the general list says.
-- **Commit each behaviour and push it** (`git push -u origin BRANCH`). A refused push stops the build. After the first, open a draft:
+- **Commit each behaviour and push it** (`git push -u origin BRANCH`). A refused push stops the build, unless the guard rule says to fix it. After the first, open a draft:
 
   ```bash
   gh pr create --repo REPOSITORY --draft --base MAIN --head BRANCH --title 'WHAT A PERSON CAN DO' --body 'Closes #NUMBER'
@@ -111,7 +110,7 @@ git fetch origin && git switch --no-track -c BRANCH origin/MAIN
   python3 "${CLAUDE_PLUGIN_ROOT}/check/trellis_check.py" . --base origin/MAIN
   ```
 
-**Unless the repository is private,** run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"`. **Before every push and every write to GitHub,** read what goes out against it, commit emails and output too, and replace private paths and names.
+**Unless the repository is private,** run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md" "${CLAUDE_PLUGIN_ROOT}/skills/build/references/guard.md"` and follow both. **Before every push and every write to GitHub,** read what goes out against it, commit emails and output too, and replace private paths and names.
 
 **Cannot be built as agreed?** Stop and ask. `trellis:design` reopens the wrong level.
 
