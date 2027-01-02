@@ -1,6 +1,6 @@
 """The one version of Betterleaks the guard runs, checked against its fixed fingerprints.
 
-It moves only by a pull request here, and is looked at again by 31 March 2027 (D62).
+It moves only by a pull request here, and is looked at again by 31 March 2027 (D60).
 """
 
 import hashlib

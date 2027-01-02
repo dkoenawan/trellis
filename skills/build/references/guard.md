@@ -1,6 +1,6 @@
 # The privacy guard
 
-**Before your first write to a public repository, or one you cannot tell about,** run this on its own:
+**Before your first write to a public repository, or one you cannot tell about,** run this on its own. Write there with `git` and `gh` only, as GitHub connector tools go round the guard.
 
 ```bash
 ~/.trellis/guard check

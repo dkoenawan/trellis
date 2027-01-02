@@ -22,4 +22,4 @@ Code, docs, commit messages, commit author and committer emails, branch names, i
 
 ## Why two layers
 
-A rule that people and models read can be missed. An automated check that knows the private terms catches what the rule misses. The previous version had such a check. **It has not been carried over yet, so for now this rule is checked by hand.** See D5 in the [decisions](solution-design/08-decisions.md).
+A rule that people and models read can be missed. An automated check that knows the private terms catches what the rule misses: the [privacy guard](../how-to/use-the-privacy-guard.md). It knows only what is listed for it, and only sees `git` and `gh`, **so the rule is still followed by hand as well.** See D5 and D59 in the [decisions](solution-design/08-decisions.md).
