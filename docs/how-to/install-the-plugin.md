@@ -11,6 +11,8 @@
 
 `claude plugin list` then shows `trellis@synced`. Install it this way only, not with a second copy from the command line.
 
+The plugin does not install the [privacy guard](use-the-privacy-guard.md), which is a step of its own.
+
 Drawings need Node and Chrome, and fetch their tools when they first run. Maps need [uv](https://docs.astral.sh/uv/), unless Graphify is already installed.
 
 ## Use it in a project

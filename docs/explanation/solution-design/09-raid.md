@@ -11,14 +11,15 @@ What could go wrong.
 - Claude Projects are in beta, so what Trellis relies on can change (C3).
 - Claude loads the opinions for a type and still does not follow them. A design and a build each have a separate review, and checks are not built.
 - Claude skips a step of a build. Only the target branch is checked (T5), and the rest are instructions.
-- Something private is pushed to a public repository, where only a rule stands in the way of a build (D58).
+- Something private reaches a public repository by a way the [guard](../../how-to/use-the-privacy-guard.md) does not cover, such as a place without it, a GitHub connector tool or a name that is not listed.
+- Betterleaks reads everything that goes out. Its version is fixed (D60), so a bad release does not arrive by itself.
 - A design page made in one thread may not be open to update from another, so its link can change.
 
 ## Assumptions
 
 What the design takes as true, and has not tested.
 
-- Plugin hooks run in a Claude Project's cloud sessions. T6 depends on this if it is built as a hook.
+- A cloud environment's setup script can put the guard in front of `git` and `gh`, and its session keeps them there. Not tried in a real one ([#57](https://github.com/dkoenawan/trellis/issues/57)).
 - Borrowed skills work as they come, with their output folded in afterwards.
 - The opinions for an agent harness, which rest on Trellis alone, suit the next harness.
 
@@ -27,7 +28,7 @@ What the design takes as true, and has not tested.
 What is wrong or undecided now.
 
 - Only Trellis runs the check (T5) so far, so other projects can drift.
-- The guards are missing until T6 is carried over, so merges and privacy rely on the rule alone.
+- Nothing stops Claude merging (T6), so that relies on the rule alone.
 - On a private repository without a paid plan, a failed check does not stop a merge (C4).
 - Cloud threads cannot reach the board, so from one a card moves only when the maintainer's machine can be reached (D48).
 - Nothing starts Claude when a card moves, so work starts by hand (D19).

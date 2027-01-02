@@ -20,7 +20,7 @@ Every requirement needs the model (T9) and the harness (T1), and T4 always needs
 
 **What it can do:** get a person ready to use Trellis, once: a Claude account, Trellis with the skills it borrows, and an optional always-on machine with Claude Code and Remote Control.
 
-Not designed yet, so it has no journey or functional requirements. **Also meets:** N1 to N4.
+Not designed yet, so it has no journey or functional requirements. The [privacy guard](../../how-to/use-the-privacy-guard.md) is installed as part of it, once in each place (D59). **Also meets:** N1 to N4.
 
 ### F1. Onboard a project
 
@@ -64,7 +64,7 @@ Drawn with [bpmn.io](https://bpmn.io).
 
 | | It must | Also needs |
 |---|---|---|
-| **F2.1** | Turn an idea into a brief on the issue that starts from an agreed problem: design, what done means and the proof | T1, T2, T3, T4, T5 |
+| **F2.1** | Turn an idea into a brief on the issue that starts from an agreed problem: design, what done means and the proof | T1, T2, T3, T4, T5, T6 |
 | **F2.6** | Build a feature only from a brief whose high and low level both say agreed. A bug or small job needs no brief, only an issue that says what should change (D53) | T3, T4 |
 | **F2.2** | Build test-first until the checks pass | T2, T4, T5 |
 | **F2.3** | Update the docs and decisions in the same pull request | T4 |

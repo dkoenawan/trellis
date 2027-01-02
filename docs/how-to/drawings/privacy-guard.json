@@ -1,0 +1,139 @@
+{
+ "diagram_type": "process",
+ "title": "Every push or post by Claude",
+ "lanes": [
+  {
+   "id": "y",
+   "label": "You",
+   "who": "you"
+  },
+  {
+   "id": "c",
+   "label": "Claude",
+   "who": "given"
+  },
+  {
+   "id": "g",
+   "label": "Privacy guard",
+   "who": "ours"
+  },
+  {
+   "id": "r",
+   "label": "GitHub",
+   "who": "given"
+  }
+ ],
+ "steps": [
+  {
+   "id": "a",
+   "lane": "c",
+   "col": 0,
+   "kind": "start",
+   "label": "Text is ready"
+  },
+  {
+   "id": "s",
+   "lane": "c",
+   "col": 1,
+   "kind": "task",
+   "label": "Pushes or posts"
+  },
+  {
+   "id": "fix",
+   "lane": "c",
+   "col": 3,
+   "kind": "task",
+   "label": "Takes it out, or asks you"
+  },
+  {
+   "id": "pub",
+   "lane": "g",
+   "col": 1,
+   "kind": "question",
+   "label": "Public?"
+  },
+  {
+   "id": "scan",
+   "lane": "g",
+   "col": 2,
+   "kind": "question",
+   "label": "Private text?"
+  },
+  {
+   "id": "no",
+   "lane": "g",
+   "col": 3,
+   "kind": "task",
+   "label": "Refuses, says what and where"
+  },
+  {
+   "id": "ok",
+   "lane": "y",
+   "col": 3,
+   "kind": "task",
+   "label": "Allows a false alarm"
+  },
+  {
+   "id": "goq",
+   "lane": "r",
+   "col": 1,
+   "kind": "end",
+   "label": "Goes out unscanned"
+  },
+  {
+   "id": "go",
+   "lane": "r",
+   "col": 2,
+   "kind": "end",
+   "label": "Goes out"
+  }
+ ],
+ "flows": [
+  [
+   "a",
+   "s"
+  ],
+  [
+   "s",
+   "pub"
+  ],
+  [
+   "pub",
+   "goq",
+   "No"
+  ],
+  [
+   "pub",
+   "scan",
+   "Yes"
+  ],
+  [
+   "scan",
+   "go",
+   "No"
+  ],
+  [
+   "scan",
+   "no",
+   "Yes"
+  ],
+  [
+   "no",
+   "fix"
+  ],
+  [
+   "fix",
+   "ok"
+  ],
+  [
+   "fix",
+   "s",
+   "Again"
+  ],
+  [
+   "ok",
+   "s",
+   "Again"
+  ]
+ ]
+}

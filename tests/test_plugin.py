@@ -311,6 +311,24 @@ class Design(Sample):
                 self.assertIn("**Low level,**", printed)
 
 
+class Guard(unittest.TestCase):
+    """Each skill that writes to a public repository is sent to the guard rule first."""
+
+    RULE = "skills/build/references/guard.md"
+
+    def test_the_four_skills_name_the_rule(self):
+        for skill in ("onboard", "document", "design", "build"):
+            with self.subTest(skill):
+                self.assertIn("${CLAUDE_PLUGIN_ROOT}/" + self.RULE, (ROOT / f"skills/{skill}/SKILL.md").read_text())
+
+    def test_the_rule_checks_installs_and_allows_with_commands_that_are_there(self):
+        rule = (ROOT / self.RULE).read_text()
+        self.assertIn("\n~/.trellis/guard check\n", rule)
+        self.assertTrue((ROOT / re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([\w./-]+)", rule).group(1)).is_file())
+        for command in ("private", "allow", "forget", "update", "remove"):
+            self.assertIn(f"`{command}", rule)
+
+
 class Build(unittest.TestCase):
     """The build skill keeps the agreed steps and stays short."""
 

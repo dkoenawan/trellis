@@ -18,6 +18,7 @@ You need a project that is [onboarded](onboard-a-project.md) and has a [board](u
 | Someone without access opened the issue | Open an issue of your own that links to it |
 | Another feature is being built or waits for your review | Say "build #12" once that one is merged or closed. A fix need not wait |
 | It needs work you have not merged | Merge that first. It never stacks pull requests |
+| A public repository has no privacy guard | [Install it](use-the-privacy-guard.md), or say to go on without it for that thread |
 | The board cannot be reached | Say "build #12" when it can. A finished build stays a draft until its card moves |
 | It cannot be built as agreed | Answer its question, and agree the changed level again |
 | Your usage ran out | Say "build #12". Work is pushed as it goes |
@@ -25,7 +26,7 @@ You need a project that is [onboarded](onboard-a-project.md) and has a [board](u
 
 Nothing is merged or deployed for you.
 
-**On a public repository** nothing checks for private things yet, so Claude reads everything it pushes or posts against the [privacy page](../explanation/privacy.md). It asks you once before the first build there, and records your yes in the project's decisions.
+**On a public repository** Claude checks that the [privacy guard](use-the-privacy-guard.md) is ready before its first write, and still reads what it sends against the [privacy page](../explanation/privacy.md). It fixes what the guard refuses and tries again.
 
 ## What good code is
 

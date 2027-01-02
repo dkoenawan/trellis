@@ -97,7 +97,7 @@ Note two things as you read:
 gh api repos/REPOSITORY --jq .visibility
 ```
 
-On a public repository, or if you cannot tell, run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md"` and go by it, in every issue, comment and brief. Anything private stays on the page, and the brief says that something was left out.
+On a public repository, or if you cannot tell, run `cat "${CLAUDE_PLUGIN_ROOT}/docs/explanation/privacy.md" "${CLAUDE_PLUGIN_ROOT}/skills/build/references/guard.md"`, and go by both, in every issue, comment and brief. Anything private stays on the page, and the brief says that something was left out.
 
 ### Its card
 

@@ -2,7 +2,7 @@
 
 An opinionated standard, with skills that guide Claude and guardrails that hold a project to it, for a one-person team.
 
-> **Status:** being rebuilt from scratch. There is a docs check and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on [a made-up project](#see-it-work).
+> **Status:** being rebuilt from scratch. There is a docs check, a [privacy guard](docs/how-to/use-the-privacy-guard.md), not yet tried in a cloud environment ([#57](https://github.com/dkoenawan/trellis/issues/57)), and five skills: `onboard` and `document`, tried on three real projects, `design`, tried on one, `board`, which sets up and moves a project's GitHub board, and `build`, tried only on [a made-up project](#see-it-work).
 
 ## North Star
 
@@ -20,6 +20,7 @@ The `build` skill has a [showcase](https://github.com/dkoenawan/trellis-build-pr
 |---|---|
 | What is Trellis, why, how does it work, and what was decided? | [Solution design](docs/explanation/solution-design/) |
 | What must never go public? | [Privacy](docs/explanation/privacy.md) |
+| How is it kept out of a public repository? | [Use the privacy guard](docs/how-to/use-the-privacy-guard.md) |
 | What must every project's docs look like? | [Documentation standard](docs/reference/documentation-standard.md) |
 | What makes a good solution design? | [Solution design standard](docs/reference/solution-design-standard.md) |
 | How do I install it? | [Install the Trellis plugin](docs/how-to/install-the-plugin.md) |
@@ -38,6 +39,7 @@ The `build` skill has a [showcase](https://github.com/dkoenawan/trellis-build-pr
 | [`tdd`](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581/skills/engineering/tdd) and [`code-review`](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581/skills/engineering/code-review) by Matt Pocock | A shortened copy: [the general list](skills/build/references/general-list.md) of test rules and code smells, and reviewing against both the brief and the standards. [Licence](THIRD_PARTY_NOTICES.md) |
 | [`implement`](https://github.com/mattpocock/skills/tree/558baad362af1352fb24c7998d758ba15ed8d581/skills/engineering/implement) by Matt Pocock | The order of a build: test-first, the whole suite, then a review |
 | [`perfect-docs`](https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb/skills/in-progress/perfect-docs) by Matt Pocock | The idea that a script checks the shape and a review judges the prose |
+| [Betterleaks](https://github.com/betterleaks/betterleaks) by Zach Rice | Finds secrets and private terms for the privacy guard, downloaded and used as it is |
 | [Archify](https://github.com/tt-a1i/archify) by tt-a1i | Draws, used as it is |
 | [Graphify](https://github.com/safishamsi/graphify) by safishamsi | Finds pages, used as it is |
 | [bpmn-js](https://bpmn.io/toolkit/bpmn-js/) by bpmn.io | Draws a process. [Licence](THIRD_PARTY_NOTICES.md) |
