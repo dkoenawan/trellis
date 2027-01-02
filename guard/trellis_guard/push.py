@@ -34,6 +34,7 @@ BUILTIN = (
 )
 UNSENT = ("send-pack", "http-push")
 SERVED = ("receive-pack", "upload-pack", "upload-archive")  # the far end of someone's push or fetch
+MANY = 200  # more new commits than this, and it pays to fetch before reading them all
 TAKES_VALUE = ("-C", "-c", "--git-dir", "--work-tree", "--namespace", "--super-prefix", "--config-env",
                "--attr-source", "--shallow-file")
 NO_VERIFY = "TRELLIS_GUARD_NO_VERIFY"
@@ -179,11 +180,16 @@ def already_there(url, refs, remote_oids):
 
 
 def public_elsewhere(destination_url):
-    """Commits another public remote holds, such as a fork's upstream: they are public already."""
+    """Commits another public remote holds, such as a fork's upstream: they are public already.
+
+    What is read is the address a remote fetches from, which need not be the one it pushes to, so it is
+    that address GitHub has to call public.
+    """
     found = set()
-    for name, repositories in remote_repositories().items():
+    for name in text_of(git("remote", check=False).stdout).split():
         address = text_of(git("remote", "get-url", "--", name, check=False).stdout)
-        if address and address != destination_url and visibility(repositories[0]) == "public":
+        kind, repository = destination(address) if address else (None, None)
+        if kind == "github" and address != destination_url and visibility(repository) == "public":
             found |= already_there(address, destination_refs(address), [])
     return found
 
@@ -222,6 +228,13 @@ def decoded(raw):
 def blobs_of(commits):
     rows = b"".join(git("ls-tree", "-r", "-z", commit) for commit in commits).split(b"\x00")
     return {row.split()[2].decode() for row in rows if row}
+
+
+def new_commits(commits, there):
+    if not commits:
+        return []
+    wanted = "".join(f"{c}\n" for c in commits) + "".join(f"^{c}\n" for c in sorted(there))
+    return git("rev-list", "--ignore-missing", "--stdin", data=wanted.encode()).decode().split()
 
 
 class Push:
@@ -312,7 +325,10 @@ class Push:
                         self.outgoing.file(name, self.objects.read(meta.split()[2].decode())[1])
         return None
 
-    def collect(self, url, updates):
+    def collect(self, url, updates, widely):
+        """`widely` also downloads what the destination and other public remotes hold and this
+        repository does not, so that less counts as new. It is done only to clear a finding, as it
+        can be most of a large project's history."""
         refs = destination_refs(url)
         commits = []
         for _, local, remote_ref, _ in updates:
@@ -321,13 +337,14 @@ class Push:
             commit = self.tip(local)
             if commit:
                 commits.append(commit)
-        there = already_there(url, refs, [old for *_, old in updates if not is_nothing(old)])
-        if commits:
-            there |= public_elsewhere(url)
-            wanted = "".join(f"{c}\n" for c in commits) + "".join(f"^{c}\n" for c in sorted(there))
-            listed = git("rev-list", "--ignore-missing", "--stdin", data=wanted.encode()).decode().split()
-            for oid in listed:
-                self.commit(oid)
+        olds = [old for *_, old in updates if not is_nothing(old)]
+        there = present({*refs.values(), *olds})
+        listed = new_commits(commits, there)
+        if listed and (widely or len(listed) > MANY):
+            there = already_there(url, refs, olds) | public_elsewhere(url)
+            listed = new_commits(commits, there)
+        for oid in listed:
+            self.commit(oid)
         return self.outgoing
 
 
@@ -344,8 +361,11 @@ def check_push(url, lines):
         updates = [row for row in rows if len(row) == 4 and not is_nothing(row[1])]
         if not updates:
             return 0
-        outgoing = Push().collect(url, updates)
-        report, allowable = scan.check(outgoing, repository)
+        for widely in (False, True):
+            outgoing = Push().collect(url, updates, widely)
+            report, allowable = scan.check(outgoing, repository)
+            if not report:
+                break
         for note in scan.notes(outgoing):
             print(note, file=sys.stderr)
         if not report:

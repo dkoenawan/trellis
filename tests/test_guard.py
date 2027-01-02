@@ -51,7 +51,7 @@ if args[:1] == ["api"] and args[-2:] == ["--jq", ".visibility"]:
 if args[:2] == ["alias", "list"]:
     print("co: pr checkout")
     print("note: issue comment $1 --body")
-    print('bugs: issue create --label "needs triage" --title "New bug"')
+    print('bugs: \\'issue create --label "needs triage" --title "New: $1"\\'')
     print("sh1: '!gh issue list | head'")
     sys.exit()
 if "--die" in args:
@@ -376,6 +376,22 @@ class PushLetThrough(Guarded):
         self.commit({"q.txt": CLIENT}, work=shallow)
         self.assertIn("trellis guard refused", self.run_in(["git", "push"], cwd=shallow).stderr)
 
+    def test_a_shallow_clone_downloads_nothing_for_a_clean_push(self):
+        self.git_in(self.work, "switch", "-qc", "other")
+        self.commit({"big.txt": "fine\n"})
+        self.assert_push_goes("push", "origin", "other")
+        shallow = self.root / "shallow"
+        self.run_ok(["git", "clone", "-q", "--depth", "1", f"git@github.com:me/{PUBLIC}.git", str(shallow)])
+        self.commit({"z.txt": "fine\n"}, work=shallow)
+        objects = self.git_in(shallow, "count-objects", "-v")
+        self.run_ok(["git", "push", "origin", "HEAD:new"], cwd=shallow)
+        self.assertEqual(self.git_in(shallow, "count-objects", "-v"), objects)
+
+    def test_a_host_on_the_home_network(self):
+        self.git_in(self.root, "init", "-q", "--bare", str(self.world / "repo.git"))
+        self.commit({"a.txt": CLIENT})
+        self.assertEqual(self.git("push", "nas:repo.git", "main").returncode, 0)
+
     def test_deleting_a_branch(self):
         self.git_in(self.work, "switch", "-qc", "old")
         self.assert_push_goes("push", "origin", "old")
@@ -484,6 +500,12 @@ class OtherWaysToPush(Guarded):
         self.assertIn("usage: git push", done.stdout + done.stderr)
         self.assertNotIn("trellis", done.stderr)
 
+    def test_gits_own_commands_need_no_python_when_git_starts_them(self):
+        wrapper = (self.home / ".trellis/git-core/git").read_text()
+        straight = wrapper.split('case "$1" in ')[1].split(")")[0].split("|")
+        self.assertLessEqual({"status", "config", "checkout", "submodule--helper", "rev-parse"}, set(straight))
+        self.assertFalse({"push", "send-pack", "http-push"} & set(straight))
+
     def test_what_git_starts_finds_the_stand_in_first(self):
         found = self.git("-c", "alias.w=!command -v git", "w").stdout.strip()
         self.assertEqual(found, str(self.home / ".trellis/git-core/git"))
@@ -514,6 +536,13 @@ class MoreOfWhatGoesOut(Guarded):
     def test_a_name_over_two_lines_of_a_comment(self):
         self.commit({"a.py": "# built for Zephyr\n# Labs\n"})
         self.assert_push_refused("private name")
+
+    def test_a_name_marked_up_or_dotted(self):
+        for text in ("**Zephyr** Labs", "zephyr.labs", "Zephyr&nbsp;Labs", "`Zephyr` Labs"):
+            with self.subTest(text):
+                self.commit({"a.md": text + "\n"})
+                self.assert_push_refused("private name")
+                self.git_in(self.work, "reset", "-q", "--hard", "HEAD~1")
 
     def test_a_home_path_in_other_shapes(self):
         shapes = ("/".join(["", "mnt", "c", "Users", "jroe", "a"]), "/".join(["", "var", "home", "jroe", "a"]),
@@ -567,6 +596,14 @@ class ForksAndRenames(Guarded):
     def test_what_a_private_upstream_holds_is_not_public_yet(self):
         self.upstream(PRIVATE, {"b.txt": CLIENT})
         self.assert_push_refused("private name")
+
+    def test_a_remote_that_fetches_from_a_private_place_and_pushes_to_a_public_one(self):
+        private = self.repository(PRIVATE)
+        self.commit({"a.txt": CLIENT}, work=private)
+        self.run_ok(["git", "push", "-q"], cwd=private)
+        self.git_in(private, "remote", "set-url", "--push", "origin", f"git@github.com:me/{PUBLIC}.git")
+        self.work = private
+        self.assert_push_refused("private name", args=("push", "-f", "origin", "main"))
 
     def test_allow_counts_for_every_remote_of_the_folder(self):
         self.git_in(self.work, "remote", "add", "upstream", "git@github.com:me/other-app.git")
@@ -724,8 +761,49 @@ class GhEveryWay(Guarded):
         self.assertEqual(len(self.calls()), 1)
 
     def test_the_maintainers_own_short_names_with_quotes_or_a_shell(self):
-        self.assert_gh_refused("bugs", "--body", CLIENT)
+        self.assert_gh_refused("bugs", "crash", "--body", CLIENT)
+        call = self.assert_gh_goes("bugs", "crash", "--body", "x")
+        self.assertEqual(call["args"][:6], ["issue", "create", "--label", "needs triage", "--title", "New: crash"])
         self.assert_gh_goes("sh1")
+
+    def test_a_gist_opened_in_the_browser_is_published_at_once(self):
+        self.assert_gh_refused("gist", "create", "--web", str(self.body))
+        self.assert_gh_goes("issue", "create", "--web", "--title", CLIENT)
+
+    def test_a_mention_of_a_file_does_not_hide_the_text_around_it(self):
+        (self.work / "CLAUDE.md").write_text("Rules.\n")
+        for args in (("issue", "comment", "5", "--body", f"Ask {CLIENT} about @CLAUDE.md"),
+                     ("issue", "comment", "5", f"--body=Ask {CLIENT} about @CLAUDE.md"),
+                     ("issue", "create", "--title", f"{CLIENT}: update @README.md", "--body", "x"),
+                     ("issue", "create", "--title", f"README.md#{CLIENT}", "--body", "x")):
+            with self.subTest(args):
+                self.assert_gh_refused(*args)
+
+    def test_what_goes_to_a_private_repository_is_not_even_read(self):
+        asset = self.root / "build.bin"
+        asset.write_bytes(b"\x00" * 1000)
+        call = self.assert_gh_goes("release", "upload", "v1", str(asset), "-R", f"me/{PRIVATE}")
+        self.assertEqual(call["args"][3], str(asset))
+
+    def test_cloning_labels(self):
+        done = self.gh("label", "clone", f"me/{PRIVATE}", "-R", f"me/{PUBLIC}")
+        self.assertIn("cannot read the labels", done.stderr)
+        self.assertEqual(self.calls(), [])
+        self.assert_gh_goes("label", "clone", f"me/{PUBLIC}", "-R", f"me/{PRIVATE}")
+
+    def test_a_sync_into_a_private_repository_or_into_this_folder(self):
+        self.assert_gh_goes("repo", "sync", f"me/{PRIVATE}", "--source", f"me/{PUBLIC}")
+        self.assert_gh_goes("repo", "sync", "--source", f"me/{PRIVATE}")
+        done = self.gh("repo", "sync", "--source", f"me/{PRIVATE}", f"me/{PUBLIC}")
+        self.assertIn("cannot read what a sync", done.stderr)
+
+    def test_a_folder_whose_remotes_are_all_elsewhere(self):
+        self.git_in(self.work, "remote", "set-url", "origin", "git@ghe.corp.test:me/app.git")
+        self.assert_gh_goes("issue", "comment", "3", "--body", CLIENT)
+
+    def test_a_write_that_names_no_repository(self):
+        done = self.gh("api", "graphql", "-f", f"query=mutation {{ addComment(body: \"{CLIENT}\") {{ id }} }}")
+        self.assertIn("cannot tell which repository", done.stderr)
 
     def test_gh_ended_by_a_signal_is_not_reported_as_well(self):
         self.assertEqual(self.gh("issue", "comment", "3", "--body", "x", "--die").returncode, 143)

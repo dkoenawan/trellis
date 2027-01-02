@@ -90,8 +90,9 @@ def as_text(content):
         return None
 
 
-# Between the words of a name: spaces, dashes, and the mark a comment or quote starts its next line with.
-BETWEEN = r"(?:[\s_-]|\n[ \t]*(?://+|#+|>+|\*+|--|;+))*"
+# Between the words of a name: spaces, dashes, dots, Markdown's marks, and the mark a comment or quote
+# starts its next line with.
+BETWEEN = r"(?:[\s_.*~`-]|&nbsp;|\n[ \t]*(?://+|#+|>+|\*+|--|;+))*"
 
 
 def name_pattern(name):
@@ -199,9 +200,10 @@ def line_of(piece, finding, first_line=1):
     secret = finding.get("Secret") or ""
     spans = []
     start = piece.text.find(secret) if secret else -1
+    line, counted = 1, 0
     while start >= 0:
-        first = piece.text.count("\n", 0, start) + 1
-        spans.append(range(first, first + secret.rstrip("\n").count("\n") + 1))
+        line, counted = line + piece.text.count("\n", counted, start), start
+        spans.append(range(line, line + secret.rstrip("\n").count("\n") + 1))
         start = piece.text.find(secret, start + 1)
     if not spans:  # found inside something encoded: go by what Betterleaks says, less our first line
         before = first_line - 2
@@ -219,7 +221,7 @@ def findings_in(outgoing, names, allowed):
         return []
     if not os.access(BETTERLEAKS, os.X_OK):
         raise CannotCheck("Betterleaks is missing")
-    found = []
+    found, seen = [], set()
     with tempfile.TemporaryDirectory(prefix="trellis-guard-") as temporary:
         folder = Path(temporary)
         inputs = folder / "in"
@@ -236,8 +238,16 @@ def findings_in(outgoing, names, allowed):
             for finding in betterleaks(folder, inputs, settings):
                 piece, first_line = written[int(Path(finding["File"]).name)]
                 kind, secret = kind_of(finding["RuleID"]), finding.get("Secret") or ""
+                if lets_through(kind, secret, allowed):
+                    continue
+                # Once for each match in a piece: its line is found by searching the whole of it.
+                key = (id(piece), kind, secret)
+                if secret and secret in piece.text:
+                    if key in seen:
+                        continue
+                    seen.add(key)
                 line = line_of(piece, finding, first_line)
-                if line is not None and not lets_through(kind, secret, allowed):
+                if line is not None:
                     found.append((kind, piece, line, secret))
     return found
 

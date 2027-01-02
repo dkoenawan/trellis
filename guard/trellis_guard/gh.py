@@ -63,6 +63,18 @@ def words_of(args):
     return words
 
 
+def unquoted(value):
+    """gh lists an alias that holds quotes inside quotes of its own, as YAML does."""
+    if len(value) > 1 and value[0] == value[-1] == "'":
+        return value[1:-1].replace("''", "'")
+    if len(value) > 1 and value[0] == value[-1] == '"':
+        try:
+            return json.loads(value)
+        except ValueError:
+            return value[1:-1]
+    return value
+
+
 def expand_alias(gh, args):
     """A short name of the maintainer's own, as the command it stands for."""
     words = words_of(args)
@@ -71,8 +83,8 @@ def expand_alias(gh, args):
     listed = subprocess.run([gh, "alias", "list"], capture_output=True, text=True)
     for line in listed.stdout.splitlines():
         name, colon, value = line.partition(":")
-        value = value.strip()
-        if colon and name == words[0][1] and not value.lstrip("'\"").startswith("!"):
+        value = unquoted(value.strip())
+        if colon and name == words[0][1] and not value.startswith("!"):
             rest = args[words[0][0] + 1:]
             expanded, used = [], set()
             for part in shlex.split(value):
@@ -83,6 +95,12 @@ def expand_alias(gh, args):
             kept = [each for number, each in enumerate(rest, 1) if number not in used]
             return args[:words[0][0]] + expanded + kept
     return args
+
+
+def is_read(words):
+    """A command that publishes nothing. `label clone` is the one clone that writes."""
+    group, verb = words[0][1], words[1][1] if len(words) > 1 else None
+    return verb in READS and (group, verb) != ("label", "clone")
 
 
 def option(args, at, names):
@@ -204,8 +222,13 @@ def web_address(text):
 
 
 def remotes_or_unknown():
-    return [("github", each) for values in remote_repositories().values() for each in values] \
-        or [("unknown", None)]
+    """The folder's GitHub remotes. One whose remotes are all elsewhere has gh write elsewhere too."""
+    found = [("github", each) for values in remote_repositories().values() for each in values]
+    if found:
+        return found
+    listed = text_of(git("remote", "-v", check=False).stdout).splitlines()
+    kinds = {destination(line.partition("\t")[2].rsplit(" ", 1)[0])[0] for line in listed}
+    return [("other", None)] if kinds == {"other"} else [("unknown", None)]
 
 
 def targets(args, words):
@@ -232,8 +255,10 @@ def judge(found):
     if open_ones:
         return True, open_ones[0], f"{open_ones[0]} is public"
     if unsaid:
-        who = unsaid[0] or "the destination"
-        return True, unsaid[0], f"GitHub did not say that {who} is private"
+        if not unsaid[0]:
+            return True, None, ("it cannot tell which repository this writes to. Use a command or address "
+                                "that names it, such as gh api repos/OWNER/NAME/...")
+        return True, unsaid[0], f"GitHub did not say that {unsaid[0]} is private"
     return False, None, ""
 
 
@@ -432,6 +457,14 @@ def reads_stdin(argument):
         bool(re.fullmatch(r"-[a-zA-Z]+-", argument))
 
 
+def only_names(argument, name):
+    """Whether the argument is nothing but a file's name, with the flag or key that takes it."""
+    if not argument.endswith(name):
+        return False
+    before = argument[:len(argument) - len(name)]
+    return bool(re.fullmatch(r"|-[A-Za-z]{1,6}=?|--[\w-]+=|(?:-[A-Za-z]{1,6}|--[\w-]+=)?(?:[\w.\[\]-]+=)?@", before))
+
+
 def say_argument(call, argument, label, unknown):
     """One argument whose use is not known: its words, and any file it could name."""
     if reads_stdin(argument):
@@ -448,7 +481,9 @@ def say_argument(call, argument, label, unknown):
                 if as_sent := scan.as_text(content) is not None or plainly:
                     call.say_file(name, content)
                 if as_sent:
-                    return
+                    if only_names(argument, name):
+                        return
+                    break
             elif found.exists() and not found.is_dir():
                 raise CannotCheck("it cannot read a pipe or a device named by that flag, so use a file")
         except OSError:
@@ -573,7 +608,7 @@ def classify(call):
     group, verb = words[0][1], words[1][1] if len(words) > 1 else None
     if group == "api":
         return check_api(call)
-    if verb is None and group in KNOWN or verb in READS:
+    if verb is None and group in KNOWN or is_read(words):
         return None
     if group == "repo":
         visible = (value_of(args, "--visibility") or "").lower()
@@ -584,16 +619,28 @@ def classify(call):
                 return None  # private and internal repositories publish nothing
             if has_flag(args, "--source", "--push", "--template") or value_of(args, "-s", "-p"):
                 raise CannotCheck(make_public_refusal())
-        if verb == "sync" and value_of(args, "-s", "--source"):
-            raise CannotCheck("it cannot read what a sync from another repository would publish")
-    if group == "label" and verb == "clone":
-        raise CannotCheck("it cannot read the labels a clone would publish")
-    if has_flag(args, "-w", "--web") and verb in ("create", "comment", "new"):
+        if verb == "sync":
+            named, at = [], words[1][0] + 1
+            while at < len(args):
+                took = option(args, at, ("-s", "--source", "-b", "--branch"))[1]
+                if not took and not args[at].startswith("-"):
+                    named.append(args[at])
+                at += took or 1
+            if not named:
+                return None  # brings the clone on this machine up to date, and publishes nothing
+            if value_of(args, "-s", "--source") and judge([repository_in(named[0])])[0]:
+                raise CannotCheck("it cannot read what a sync from another repository would publish")
+            return [repository_in(named[0])]
+    if group in ("pr", "issue") and verb in ("create", "comment", "new") and has_flag(args, "-w", "--web"):
         return None  # nothing is sent until the person submits it in their own browser
     if group == "gist" or (group == "repo" and verb in ("create", "new")):
         found = [("unknown", None)]
     else:
         found = targets(args, words)
+    if (group, verb) == ("label", "clone") and judge(found)[0]:
+        raise CannotCheck("it cannot read the labels a clone would publish")
+    if group != "gist" and not judge(found)[0]:
+        return None  # it stays private, so nothing is read: gh gets what was typed, however large
     collect(call, words)
     return found
 
@@ -636,7 +683,7 @@ def main(argv):
     try:
         args = expand_alias(gh, argv)
         words = words_of(args)
-        if not words or words[0][1] in LOCAL or len(words) > 1 and words[1][1] in READS and words[0][1] != "api":
+        if not words or words[0][1] in LOCAL or words[0][1] != "api" and is_read(words):
             os.execv(gh, ["gh", *argv])
         return run_checked(gh, args)
     except CannotCheck as problem:

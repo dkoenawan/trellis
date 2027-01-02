@@ -1,5 +1,6 @@
 """Where the guard lives, the real git and gh behind its stand-ins, and the GitHub behind a URL."""
 
+import functools
 import os
 import re
 import shlex
@@ -125,7 +126,7 @@ def destination(url):
     if host not in GITHUB_HOSTS and ssh:
         named, host = host, ssh_host(host) or ""
         # A name like github.com-work that ssh does not know is a setting we cannot see, not a host.
-        if "." not in host or host == named and named.startswith(("github.com-", "github.com_")):
+        if not host or host == named and "github" in named:
             return "unknown", None
     if host not in GITHUB_HOSTS:
         return "other", None
@@ -133,6 +134,7 @@ def destination(url):
     return ("github", found) if found else ("unknown", None)
 
 
+@functools.lru_cache  # asked once for each repository: a guarded command is a short process
 def visibility(repository):
     """"public", "private" or "internal", or None when GitHub does not say."""
     gh = real_program("gh")

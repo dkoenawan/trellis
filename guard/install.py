@@ -40,11 +40,14 @@ def script(file, library, module, call):
     file.chmod(0o700)
 
 
-# git's own errands, which go straight to the real git so that a push or fetch stays quick
-ERRANDS = ("pack-objects", "index-pack", "unpack-objects", "upload-pack", "receive-pack", "fetch-pack", "remote-*", "rev-list", "maintenance", "gc", "prune", "repack", "pack-refs",
-           "reflog", "commit-graph", "multi-pack-index", "rerere", "upload-archive", "credential*",
-           "http-fetch", "checkout--worker", "fsmonitor--daemon",
-           "--shallow-file")  # the last is an option, which git gives its errands on a shallow clone
+# git's own commands that send something out, which the stand-in has to see.
+SENDS = ("push", "send-pack", "http-push")
+
+
+def commands(real):
+    """Every command of git's own. None of them can be an alias, so they need no look."""
+    listed = subprocess.run([real, "--list-cmds=main,builtins"], capture_output=True, text=True, check=True)
+    return sorted(set(listed.stdout.split()) - set(SENDS))
 
 
 def exec_folder(folder, real):
@@ -55,10 +58,12 @@ def exec_folder(folder, real):
     shutil.rmtree(folder / "git-core", ignore_errors=True)
     (folder / "git-core").mkdir()
     wrapper = folder / "git-core/git"
+    # Python starts only for what may send. git's children run its other commands as quickly as before.
+    straight = "|".join([*commands(real), "--shallow-file"])  # git gives this option on a shallow clone
     wrapper.write_text("#!/bin/sh\n"
                        f"# {MARK}\n"
                        f'case "${{0##*/}}" in git-push) exec {shlex.quote(str(folder / "bin/git"))} push "$@" ;; esac\n'
-                       f'case "$1" in {"|".join(ERRANDS)}) exec {shlex.quote(str(source / "git"))} "$@" ;; esac\n'
+                       f'case "$1" in {straight}) exec {shlex.quote(str(source / "git"))} "$@" ;; esac\n'
                        f'exec {shlex.quote(str(folder / "bin/git"))} "$@"\n')
     wrapper.chmod(0o700)
     (folder / "git-core/git-push").symlink_to("git")

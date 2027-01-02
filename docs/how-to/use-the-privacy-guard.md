@@ -50,6 +50,8 @@ For a false alarm, say "allow Atlas". That exact text then passes in the GitHub 
 
 Nothing can be allowed in a gist, and a file the guard cannot read cannot be allowed either. Add such a file on github.com.
 
+Git's correcting of a mistyped command is off, as it would run the corrected one unchecked.
+
 After it has checked a `gh` write, `gh` runs with its prompts and editor off, so that nothing unchecked can be added. Claude gives the text in a flag or a file.
 
 ## What you can ask for
@@ -81,4 +83,4 @@ After it has checked a `gh` write, `gh` runs with its prompts and editor off, so
 
 ## What it does not see
 
-It does not see names you have not listed, text inside pictures, edits on github.com, GitHub connector tools, or any program that calls `git` by its full path. It looks at what is added, not at what is already public. Claude still reads what it sends against the [privacy page](../explanation/privacy.md).
+It does not see names you have not listed, text inside pictures, edits on github.com, files `git lfs` uploads on its own, GitHub connector tools, or any program that calls `git` by its full path. It looks at what is added, not at what is already public. Claude still reads what it sends against the [privacy page](../explanation/privacy.md).
