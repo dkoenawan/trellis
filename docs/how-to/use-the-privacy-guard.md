@@ -14,8 +14,8 @@ Installing the [plugin](install-the-plugin.md) does not install the guard. It ne
 ## On your machine
 
 1. Ask Claude to "install the trellis guard", or run `python3 guard/install.py` in a copy of Trellis. Each user account on the machine needs its own install.
-2. Open a new terminal or tmux window, and start Claude from it. A Claude session takes its `PATH` from what started it, so also stop anything long-running, such as `claude remote-control`, and start it again from the new one. Starting it again in a terminal that was open before the install leaves it unguarded.
-3. Run `~/.trellis/guard check`. It prints `guard ready`, the version and how many private names it has.
+2. Stop your Claude sessions and `claude remote-control`, which interrupts their work. Open a new terminal or tmux window and start them again by typing the command there. A Claude session takes its `PATH` from what started it, so one started from a terminal that was open before the install is not guarded.
+3. Ask a new Claude session, started as you normally start one, to run `~/.trellis/guard check`. It prints `guard ready`, the version and how many private names it has, and it answers only for where it runs.
 4. Say "keep Acme Corp private", or write one name on each line of `~/.trellis/private-names`.
 
 Programs that set their own `PATH`, such as scheduled jobs, go round it.

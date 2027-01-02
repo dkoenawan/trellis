@@ -45,7 +45,8 @@ def problems():
     for name in path.NAMES:
         if real_program(name) and not goes_through(name):
             found.append(f"{name} does not go through the guard: it is {shutil.which(name)}. "
-                         f"Open a new terminal, and start Claude or remote control again from it")
+                         f"{BIN} must come first on PATH. On your own machine, open a new terminal and "
+                         f"start Claude or remote control again from it")
     if not os.access(HOOKS / "pre-push", os.X_OK):
         found.append("the push hook is missing")
     if not guarded_exec():
